@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Juegos de la Familia</title>
+<meta name="claude:search" content="A Christmas game hub for a family of four, styled like a retro arcade with neon colors and cartoon 3D characters. It has a collectible card album with flippable cards, a party voting game where players guess who is most likely to do something, and a family awards gala with envelopes, trophies and a spoken host. Similar to party games and award ceremonies.">
+
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#fff;
+    background:linear-gradient(180deg,#0b0418 0%,#2a0b3d 45%,#6d1442 62%,#12030f 63%,#07020a 100%);
+    min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;position:relative;
+    display:flex;flex-direction:column;align-items:center;
+    padding:calc(28px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+  .estrellas{position:fixed;inset:0 0 45% 0;pointer-events:none;
+    background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),
+      radial-gradient(1.5px 1.5px at 70% 15%,#fff,transparent),radial-gradient(1px 1px at 88% 30%,#fff,transparent),
+      radial-gradient(1px 1px at 55% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 40%,#fff,transparent);
+    animation:titila 2.4s steps(2) infinite}
+  @keyframes titila{50%{opacity:.4}}
+  .suelo{position:fixed;left:-50%;right:-50%;top:63%;bottom:0;transform-origin:50% 0;transform:perspective(260px) rotateX(58deg);
+    background-image:linear-gradient(rgba(0,240,255,.8) 2px,transparent 2px),linear-gradient(90deg,rgba(255,60,200,.8) 2px,transparent 2px);
+    background-size:40px 40px;animation:avanza .9s linear infinite;pointer-events:none;
+    -webkit-mask:linear-gradient(transparent,#000 25%);mask:linear-gradient(transparent,#000 25%)}
+  @keyframes avanza{to{background-position:0 40px}}
+  .scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);z-index:5}
+
+  .cab{position:relative;z-index:2;text-align:center}
+  .moneda{font:800 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;color:#00f0ff;text-shadow:0 0 8px #00f0ff;animation:titila 1s steps(2) infinite}
+  h1{margin-top:10px;font-size:clamp(34px,11vw,52px);font-weight:900;line-height:.95;letter-spacing:.03em;
+    background:linear-gradient(180deg,#fff 0%,#ffe08a 45%,#ff4f8b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 #3b0a3f) drop-shadow(0 0 18px rgba(255,79,139,.5))}
+  .sub{margin-top:8px;font:700 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.25em;color:#ffd36b}
+
+  .menu{position:relative;z-index:2;width:min(100%,380px);display:flex;flex-direction:column;gap:12px;margin-top:28px}
+  .btn{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;padding:16px 18px;border-radius:16px;
+    background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);
+    box-shadow:0 4px 0 rgba(0,0,0,.35),0 0 24px -8px var(--g);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    transition:transform .12s}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.35)}
+  .btn i{font-style:normal;font-size:30px;width:44px;text-align:center;filter:drop-shadow(0 0 8px var(--g))}
+  .btn b{display:block;font-size:17px;font-weight:800}
+  .btn span{display:block;font-size:12px;opacity:.7;margin-top:2px}
+  .btn.off{opacity:.45;pointer-events:none}
+
+  .equipo{position:fixed;left:0;right:0;bottom:calc(8px + env(safe-area-inset-bottom));z-index:1;display:flex;justify-content:center;align-items:flex-end;
+    pointer-events:none;--w:min(31vw,22.6vh)}
+  .equipo img{width:var(--w);height:calc(var(--w) * 1.5);margin:0 calc(var(--w) * -.12);animation:bota 1.6s ease-in-out infinite;transform-origin:50% 100%;
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
+  .equipo img:nth-child(2){animation-delay:-.4s}.equipo img:nth-child(3){animation-delay:-.8s}.equipo img:nth-child(4){animation-delay:-1.2s}
+  @keyframes bota{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px) scale(.98,1.02)}}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+</head>
+<body>
+  <div class="estrellas"></div><div class="suelo"></div><div class="scan"></div>
+
+  <header class="cab">
+    <div class="moneda">INSERT COIN · NAVIDAD 2026</div>
+    <h1>JUEGOS DE<br>LA FAMILIA</h1>
+    <div class="sub">4 JUGADORES · 1 MÓVIL</div>
+  </header>
+
+  <nav class="menu">
+    <a class="btn" href="cartas.html" style="--g:#e9c46a"><i>🃏</i><div><b>Cartas de la Familia</b><span>La colección de cromos</span></div></a>
+    <a class="btn" href="quien.html" style="--g:#ff4f8b"><i>🤔</i><div><b>¿Quién es más probable…?</b><span>Votad en secreto y que no se enfade nadie</span></div></a>
+    <a class="btn" href="premios.html" style="--g:#00f0ff"><i>🏆</i><div><b>Premios de la Familia</b><span>La gala del año, con sobres</span></div></a>
+  </nav>
+
+  <div class="equipo" id="equipo"></div>
+
+<script src="familia.js"></script>
+<script>
+  // orden visual: hijos a los lados, padres en el centro
+  const orden = ["dictadora","jefe","reina","player404"];
+  document.getElementById('equipo').innerHTML =
+    orden.map(id => FAMILIA.find(p => p.id === id)).map(p => `<img src="${p.img}" alt="${p.nombre}">`).join('');
+</script>
+</body>
+</html>

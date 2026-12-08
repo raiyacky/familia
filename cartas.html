@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Cartas de la Familia</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(ellipse at 50% 20%,#22141c 0%,#0a0608 70%);
+    color:#fff;min-height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;
+    display:flex;flex-direction:column;justify-content:center;
+    padding:calc(12px + env(safe-area-inset-top)) 0 calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .volver{position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top));left:12px;
+    font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:#fff;text-decoration:none;
+    padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+  .voces{position:fixed;z-index:10;top:calc(10px + env(safe-area-inset-top));right:12px;cursor:pointer;
+    font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#fff;
+    padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+  .voces.on{background:rgba(255,224,138,.2);border-color:#ffe08a}
+  /* ---------- álbum ---------- */
+  .album{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;
+    -webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .album::-webkit-scrollbar{display:none}
+  .slide{flex:0 0 100%;scroll-snap-align:center;display:flex;justify-content:center;padding:18px 0 24px}
+  .puntos{display:flex;justify-content:center;gap:8px}
+  .puntos i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.25);transition:.3s}
+  .puntos i.on{background:#fff;width:22px;border-radius:5px}
+  .pista{margin-top:12px;text-align:center;font-size:13px;color:#c9a9b4;letter-spacing:.04em;opacity:.85}
+
+  /* ---------- carta ---------- */
+  .escena{width:min(84vw,360px,calc((100vh - 200px) * 5 / 7.4));aspect-ratio:5/7.4;perspective:1400px;container-type:inline-size}
+  /* Giro plano (se encoge y se abre): en iPhone el giro 3D dejaba restos del frente */
+  .carta{position:relative;width:100%;height:100%;cursor:pointer;transition:transform .2s cubic-bezier(.3,0,.2,1)}
+  .carta.girando{transform:scaleX(0) scaleY(.94);transition-timing-function:cubic-bezier(.6,0,.9,.6)}
+  .cara{position:absolute;inset:0;border-radius:22px;overflow:hidden;
+    padding:9px;
+    background:var(--marco);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.15) inset,0 0 40px -10px var(--aura)}
+  .dorso{visibility:hidden}
+  .carta.girada .frente{visibility:hidden}
+  .carta.girada .dorso{visibility:visible}
+  .interior{position:relative;width:100%;height:100%;border-radius:15px;overflow:hidden;
+    background:linear-gradient(170deg,var(--fondo1) 0%,var(--fondo2) 100%)}
+
+  .brillo{position:absolute;inset:0;pointer-events:none;mix-blend-mode:color-dodge;opacity:.55;z-index:5;
+    background:
+      radial-gradient(circle at var(--bx,30%) var(--by,20%),rgba(255,255,255,.55),transparent 40%),
+      linear-gradient(115deg,transparent 30%,rgba(255,0,170,.25) 42%,rgba(0,220,255,.25) 50%,rgba(255,230,0,.25) 58%,transparent 70%);
+    background-size:100% 100%,250% 250%;background-position:0 0,var(--hx,50%) var(--hy,50%)}
+
+  /* ---------- FRENTE: escenario arcade ---------- */
+  .arcade{position:absolute;inset:0;overflow:hidden;background:var(--cielo)}
+  .sol{position:absolute;left:50%;top:30%;width:62%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+    background:repeating-linear-gradient(180deg,var(--sol1) 0 9%,var(--sol2) 9% 10.5%),linear-gradient(var(--sol1),var(--sol2));
+    background-blend-mode:multiply;filter:drop-shadow(0 0 22px var(--sol2));
+    -webkit-mask:linear-gradient(#000 0 52%,transparent 52%);mask:linear-gradient(#000 0 52%,transparent 52%)}
+  .estrellas{position:absolute;inset:0 0 50% 0;
+    background-image:radial-gradient(1.5px 1.5px at 12% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 8%,#fff,transparent),
+      radial-gradient(1.5px 1.5px at 70% 15%,#fff,transparent),radial-gradient(1px 1px at 88% 30%,#fff,transparent),
+      radial-gradient(1px 1px at 55% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 40%,#fff,transparent),
+      radial-gradient(1px 1px at 80% 6%,#fff,transparent);animation:titila 2.4s steps(2) infinite}
+  @keyframes titila{50%{opacity:.4}}
+  .suelo{position:absolute;left:-50%;right:-50%;top:55.5%;bottom:0;transform-origin:50% 0;
+    transform:perspective(220px) rotateX(58deg);
+    background-image:linear-gradient(var(--rejilla1) 2px,transparent 2px),linear-gradient(90deg,var(--rejilla2) 2px,transparent 2px);
+    background-size:34px 34px;animation:avanza .9s linear infinite;
+    -webkit-mask:linear-gradient(transparent,#000 25%);mask:linear-gradient(transparent,#000 25%)}
+  @keyframes avanza{to{background-position:0 34px}}
+  .scan{position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:repeating-linear-gradient(180deg,rgba(0,0,0,.18) 0 2px,transparent 2px 4px)}
+  .sombra-suelo{position:absolute;left:var(--pjx,40%);bottom:13%;width:42%;height:5%;transform:translateX(-50%);
+    border-radius:50%;background:radial-gradient(rgba(0,0,0,.7),transparent 70%);animation:sombra 1.6s ease-in-out infinite}
+  @keyframes sombra{50%{transform:translateX(-50%) scale(.82);opacity:.7}}
+  .pj{position:absolute;left:var(--pjx,40%);bottom:14%;height:72%;transform:translateX(-50%);z-index:1;
+    filter:drop-shadow(0 0 10px var(--aura))}
+  .pj img{display:block;height:100%;width:auto;animation:bota 1.6s ease-in-out infinite;transform-origin:50% 100%}
+  @keyframes bota{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-7px) scale(.98,1.02)}55%{transform:translateY(-7px)}}
+  .pj .falta{height:100%;aspect-ratio:2/3;display:grid;place-items:center;font-size:90px;font-weight:900;
+    color:rgba(255,255,255,.35);border:3px dashed rgba(255,255,255,.25);border-radius:20px}
+  .velo{position:absolute;inset:0;z-index:2;pointer-events:none;
+    background:linear-gradient(180deg,transparent 62%,var(--velo) 82%,var(--fondo2) 100%)}
+
+  .bocadillo{position:absolute;z-index:3;right:4%;top:24%;width:31%;text-align:center;
+    background:#fff;color:#16080d;font:800 10px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    padding:7px 9px;border-radius:10px;box-shadow:3px 3px 0 var(--acento2);text-transform:uppercase;
+    animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+  .bocadillo::after{content:"";position:absolute;left:-7px;top:10px;border:7px solid transparent;border-left:0;border-right-color:#fff}
+  @keyframes pop{from{transform:scale(.3);opacity:0}}
+  .p1{position:absolute;z-index:3;left:50%;top:15px;transform:translateX(-50%);
+    font:900 10px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.2em;color:var(--neon);
+    text-shadow:0 0 6px var(--neon);animation:titila 1s steps(2) infinite;white-space:nowrap}
+  .media{position:absolute;top:14px;left:14px;z-index:3;text-align:center;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
+  .media b{display:block;font-size:56px;line-height:.9;font-weight:900;background:var(--metal);
+    -webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:-.03em}
+  .media span{display:block;font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--claro);margin-top:2px}
+  .media i{display:block;font-style:normal;font-size:26px;margin-top:6px}
+  .rareza{position:absolute;top:16px;right:14px;z-index:3;font-size:10px;font-weight:800;letter-spacing:.18em;
+    padding:6px 10px;border-radius:999px;color:var(--rareza-txt);background:var(--rareza-bg);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+  .pie{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:0 12px 18px;text-align:center}
+  .titulo{font-size:clamp(28px,9.5vw,40px);font-weight:900;letter-spacing:.06em;line-height:1;background:var(--metal-titulo);
+    -webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.5))}
+  .subtitulo{margin-top:8px;font-size:clamp(9px,2.9vw,12px);white-space:nowrap;font-weight:700;letter-spacing:.1em;color:var(--claro);opacity:.9}
+
+  /* ---------- DORSO ---------- */
+  .dorso .interior{padding:4cqw 4cqw 3cqw;display:flex;flex-direction:column;font-size:3.4cqw}
+  .cab{display:flex;align-items:center;justify-content:space-between;
+    border-bottom:1px solid var(--linea);padding-bottom:6px;margin-bottom:6px}
+  .cab h2{font-size:1.5em;font-weight:900;letter-spacing:.08em;color:var(--acento)}
+  .cab .mini{font-size:2.2em;font-weight:900;color:var(--claro)}
+  .stats{list-style:none;display:flex;flex-direction:column;gap:3px}
+  .stat{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:8px}
+  .stat .n{font-size:1em;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stat .n small{display:inline;margin-left:5px;font-size:.78em;font-weight:500;font-style:italic;color:var(--suave);opacity:.85}
+  .stat .v{font-size:1.2em;font-weight:900;min-width:30px;text-align:right}
+  .barra{grid-column:1/-1;height:3px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:2px}
+  .barra i{display:block;height:100%;width:0;border-radius:4px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+  .alta .v{color:#7ef0a0} .alta .barra i{background:linear-gradient(90deg,#2fbf71,#9bf6b8)}
+  .baja .v{color:#ff7b7b} .baja .barra i{background:linear-gradient(90deg,#c0262d,#ff8a8a)}
+  .max .v{color:var(--claro)} .max .barra i{background:var(--metal)}
+  .hab-t{margin-top:.7em;font-size:.87em;font-weight:800;letter-spacing:.2em;color:var(--acento)}
+  .habs{list-style:none;display:flex;flex-direction:column;gap:4px;margin-top:4px}
+  .habs li{font-size:.92em;line-height:1.25;background:rgba(0,0,0,.25);border:1px solid var(--linea);border-radius:8px;padding:4px 7px}
+  .habs b{color:var(--claro)}
+  .letra{margin-top:auto;padding-top:.5em;font-size:.83em;font-style:italic;text-align:center;color:var(--suave);opacity:.8}
+
+  /* ---------- temas ---------- */
+  .tema-oro{
+    --marco:linear-gradient(135deg,#fff1c1,#e9c46a 25%,#b8862b 50%,#e9c46a 75%,#fff1c1);
+    --aura:rgba(0,240,255,.35); --fondo1:#7a0f1c; --fondo2:#3a050c; --velo:rgba(11,2,16,.85);
+    --cielo:linear-gradient(180deg,#14051f 0%,#3b0a3f 38%,#7a1240 55%,#1a0412 56%,#0b0210 100%);
+    --sol1:#ffd36b; --sol2:#ff4f8b; --rejilla1:rgba(0,240,255,.85); --rejilla2:rgba(255,60,200,.85);
+    --neon:#00f0ff; --acento:#e9c46a; --acento2:#ff3dbb; --claro:#fff1c1; --suave:#e4bfc4; --linea:rgba(233,196,106,.35);
+    --metal:linear-gradient(180deg,#fff1c1,#e9c46a 50%,#b8862b);
+    --metal-titulo:linear-gradient(180deg,#fff 0%,#fff1c1 40%,#e9c46a 70%,#b8862b);
+    --rareza-bg:linear-gradient(135deg,#fff1c1,#e9c46a,#b8862b); --rareza-txt:#1b0a0d;
+  }
+  .tema-matrix{
+    --marco:linear-gradient(135deg,#f3e1ff,#b46bff 22%,#5b1fd1 45%,#39ff88 62%,#b46bff 80%,#f3e1ff);
+    --aura:rgba(57,255,136,.4); --fondo1:#0d1a2b; --fondo2:#03070d; --velo:rgba(2,8,6,.85);
+    --cielo:linear-gradient(180deg,#02060c 0%,#0a1f2e 38%,#0f3b3a 55%,#020a07 56%,#010503 100%);
+    --sol1:#b6ff6b; --sol2:#19c46a; --rejilla1:rgba(57,255,136,.85); --rejilla2:rgba(180,107,255,.85);
+    --neon:#39ff88; --acento:#39ff88; --acento2:#b46bff; --claro:#e6ffef; --suave:#a8d8c0; --linea:rgba(57,255,136,.3);
+    --metal:linear-gradient(180deg,#f3e1ff,#c58bff 45%,#39ff88);
+    --metal-titulo:linear-gradient(180deg,#fff 0%,#e6ffef 35%,#39ff88 70%,#13a85a);
+    --rareza-bg:linear-gradient(135deg,#d7b2ff,#8a3dff,#5b1fd1); --rareza-txt:#fff;
+  }
+  .tema-rosa{
+    --marco:linear-gradient(135deg,#fff0f3,#f7c6cf 22%,#d98b9b 45%,#f3d1a6 62%,#f7c6cf 80%,#fff0f3);
+    --aura:rgba(255,170,200,.45); --fondo1:#6b2d4a; --fondo2:#2a0f1f; --velo:rgba(30,10,24,.85);
+    --cielo:linear-gradient(180deg,#1d1030 0%,#4a2a5e 38%,#c0607e 55%,#2a1026 56%,#160812 100%);
+    --sol1:#ffe2b8; --sol2:#ff8fb1; --rejilla1:rgba(255,190,220,.8); --rejilla2:rgba(200,160,255,.8);
+    --neon:#ffb3cf; --acento:#ffc7d6; --acento2:#c89bff; --claro:#fff0f3; --suave:#f0c9d6; --linea:rgba(255,199,214,.35);
+    --metal:linear-gradient(180deg,#fff0f3,#f7c6cf 45%,#d98b9b);
+    --metal-titulo:linear-gradient(180deg,#fff 0%,#fff0f3 35%,#f7c6cf 65%,#d98b9b);
+    --rareza-bg:linear-gradient(135deg,#fff0f3,#f7c6cf,#d98b9b); --rareza-txt:#3a0f22;
+  }
+  .tema-rojiblanco{
+    --marco:repeating-linear-gradient(90deg,#d81e2c 0 14px,#f4f4f4 14px 28px);
+    --aura:rgba(255,60,70,.45); --fondo1:#7a0d16; --fondo2:#14162e; --velo:rgba(12,14,36,.88);
+    --cielo:linear-gradient(180deg,#0b1030 0%,#1f2a6b 38%,#c1272d 55%,#12142c 56%,#080a1c 100%);
+    --sol1:#ffffff; --sol2:#e3242b; --rejilla1:rgba(255,255,255,.8); --rejilla2:rgba(227,36,43,.9);
+    --neon:#ff4650; --acento:#ff5a63; --acento2:#2a3fa8; --claro:#ffffff; --suave:#c9cfee; --linea:rgba(255,255,255,.3);
+    --metal:linear-gradient(180deg,#ffffff,#f1d3d5 45%,#e3242b);
+    --metal-titulo:linear-gradient(180deg,#fff 0%,#fff 40%,#ffb3b7 65%,#e3242b);
+    --rareza-bg:linear-gradient(135deg,#ff5a63,#d81e2c,#8f0f18); --rareza-txt:#fff;
+  }
+  .compartir{display:block;margin:12px auto 0;appearance:none;cursor:pointer;font:800 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    color:#fff;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
+  .compartir:active{transform:scale(.96)}
+  .visor{position:fixed;inset:0;z-index:50;background:rgba(5,2,8,.94);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+    padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));text-align:center}
+  .visor.on{display:flex}
+  .visor img{max-width:100%;max-height:70vh;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.7);-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+  .visor p{font-size:14px;line-height:1.4;opacity:.85;max-width:320px}
+  .visor button{appearance:none;cursor:pointer;font:800 15px -apple-system,sans-serif;color:#1a0620;background:#fff;border:0;border-radius:999px;padding:11px 26px}
+  .tema-rojiblanco .cara{box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 3px #2a3fa8 inset,0 0 40px -10px var(--aura)}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+</head>
+<body>
+<a class="volver" href="index.html">← MENÚ</a>
+<button class="voces" id="btnVoces" onclick="alternarVoces()">🔈 Voces</button>
+
+<div class="album" id="album"></div>
+<div class="puntos" id="puntos"></div>
+<div class="pista">Desliza para ver más · Toca la carta para darle la vuelta</div>
+<button class="compartir" onclick="compartir()">📤 Compartir esta carta</button>
+<div class="visor" id="visor"><img id="visorImg" alt="Carta para compartir"><p id="visorTxt">Pulsa <b>Copiar imagen</b> y pégala en WhatsApp o donde quieras.</p><div style="display:flex;gap:10px"><button onclick="copiar()">📋 Copiar imagen</button><button style="background:rgba(255,255,255,.15);color:#fff" onclick="document.getElementById('visor').classList.remove('on')">Cerrar</button></div></div>
+
+<script src="voces/indice.js"></script>
+<script src="conexion.js"></script>
+<script>
+  /* =====================================================
+     LAS CARTAS DE LA FAMILIA
+     Para añadir una carta nueva, copia un bloque y cámbialo.
+     ===================================================== */
+  const CARTAS = [
+    {
+      tema: "tema-oro",
+      nombre: "LA DICTADORA",
+      media: 99, icono: "👑",
+      rareza: "LEGENDARIA",
+      subtitulo: "🚔 CABO PRIMERO (EN PRÁCTICAS)",
+      jugador: "PLAYER 1",
+      img: "img/dictadora.png", quien: "dictadora",
+      frases: ["¡Porque lo digo yo!","Documentación, por favor","Esto no se negocia","Aquí mando yo","Silencio en la sala","Decreto Ley aprobado ✅"],
+      stats: [
+        ["🫡","Dar órdenes",99],
+        ["📺","Control del mando de la tele",98],
+        ["🗣️","Tener la última palabra",97],
+        ["📋","Organización",95,"aunque nadie se lo haya pedido"],
+        ["🙄","Paciencia",14],
+        ["🤝","Negociación",3,"«Esto no se negocia»"],
+        ["🚫","Aceptar un «no»",8],
+        ["🧠","Ganar discusiones",96],
+        ["👀","Mirada asesina",99],
+        ["❤️","Corazón (en el fondo)",100],
+      ],
+      habilidades: [
+        ["⚖️","Decreto Ley","su palabra es definitiva, sin derecho a réplica."],
+        ["🔨","Golpe de Estado","toma el control de cualquier plan familiar en menos de 5 minutos."],
+        ["📜","Veto Supremo","anula cualquier decisión de los demás."],
+      ],
+      letra: "Cualquier parecido con una democracia es pura coincidencia.",
+    },
+    {
+      tema: "tema-matrix",
+      nombre: "PLAYER 404",
+      media: 99, icono: "🎮",
+      rareza: "MÍTICA",
+      subtitulo: "💻 CREADOR DE ESTA APP",
+      jugador: "PLAYER 2",
+      img: "img/player404.png", quien: "player404",
+      frases: ["Yo no he tocado nada","¿Has probado a reiniciarlo?","Ya voy…","¡Ha sido culpa del internet!","Cinco minutos más","Error 404: ganas de fregar no encontradas"],
+      stats: [
+        ["📱","Tiempo pegado a una pantalla",99],
+        ["🛠️","Arreglar el wifi de todos",98,"gratis"],
+        ["⏰","Decir «ya voy» y tardar 30 min",97],
+        ["😤","Enfadarse cuando pierde",95],
+        ["🍕","Comer sin levantarse de la silla",94],
+        ["🧑‍🏫","Paciencia con el móvil de papá y mamá",11],
+        ["🌞","Ver la luz del sol",4],
+        ["🌙","Irse a dormir pronto",3,"«¿Ya son las 4?»"],
+        ["🎧","Oír algo con los cascos puestos",2],
+        ["❤️","Ayudar siempre que se le pide",100],
+      ],
+      habilidades: [
+        ["🔁","¿Has probado a apagarlo y encenderlo?","arregla el 90 % de los problemas sin levantarse del sofá."],
+        ["👻","Modo Fantasma","desaparece en su cuarto y nadie le ve hasta la hora de comer."],
+        ["⏳","Cinco minutos más","convierte «5 minutos» en 4 horas sin que nadie se dé cuenta."],
+      ],
+      letra: "Todas las cartas tienen 99 para evitar una guerra familiar. Idea del creador.",
+    },
+    {
+      tema: "tema-rosa",
+      nombre: "LA REINA",
+      media: 99, icono: "🌸",
+      rareza: "ÚNICA",
+      subtitulo: "👑 REINA DE LA CASA (EN LA SOMBRA)",
+      jugador: "PLAYER 3",
+      img: "img/reina.png", quien: "reina",
+      frases: ["¿Has comido?","Coge una chaqueta","Ya lo hago yo","¡Ay, qué cosita! 🐶","Llévate un táper","Mandar… cuando yo quiera"],
+      stats: [
+        ["🐾","Amor por los animales",100],
+        ["🩹","Cuidar de todos",100],
+        ["👑","Poder de reina",100],
+        ["🧹","Casa como los chorros del oro",99],
+        ["🍲","Cocinar para un regimiento",98,"por si acaso"],
+        ["🐶","Querer adoptar a todos los animales",97],
+        ["📢","Usar su poder para mandar",6],
+        ["🛋️","Sentarse a descansar",5,"«ahora me siento…»"],
+        ["🙋","Pedir ayuda",4,"«ya lo hago yo»"],
+        ["🧺","Que otro ponga la lavadora",2],
+      ],
+      habilidades: [
+        ["👑","Poder Dormido","deja gobernar a los demás… hasta que dice «basta»."],
+        ["🍱","Táper Infinito","nadie sale de su casa sin comida para tres días."],
+        ["🐾","Susurradora de Animales","cualquier perro o gato la adora en 5 segundos."],
+        ["📡","Radar de Madre","sabe que te pasa algo antes que tú."],
+      ],
+      letra: "Media 99, como todos… pero todos saben quién manda de verdad.",
+    },
+    {
+      tema: "tema-rojiblanco",
+      nombre: "EL JEFE CALERO",
+      media: 99, icono: "⚽",
+      rareza: "LEYENDA",
+      subtitulo: "💀 BOSS FINAL (JUBILADO)",
+      jugador: "FINAL BOSS",
+      img: "img/jefe-calero.png", quien: "jefe",
+      frases: ["¡Esto en mis tiempos no pasaba!","¡Árbitro, a la calle!","¡Aúpa Atleti!","Yo ya estoy jubilado","Pregúntale a tu madre","No estaba dormido, estaba viendo el partido"],
+      stats: [
+        ["⚽","Sufrir con el Atleti",100],
+        ["❤️","Ser el pilar de la familia",100],
+        ["🖐️","Mano voladora (en sus tiempos)",99,"versión retro"],
+        ["📺","Gritar a la tele en los partidos",99],
+        ["👔","Controlar el cotarro (antes)",98],
+        ["😴","Siesta con la tele puesta",98],
+        ["🗣️","Contar batallitas de su época",96],
+        ["👔","Controlar el cotarro (ahora)",12,"desde La Dictadora"],
+        ["🤐","Contradecir a La Dictadora",3,"aprendió la lección"],
+        ["🟨","Darle la razón al árbitro",1],
+      ],
+      habilidades: [
+        ["🖐️","La Mano Legendaria","levantarla acababa cualquier discusión. Hoy, jubilada."],
+        ["🔴","Corazón Rojiblanco","cree hasta el último minuto, aunque vayan 3-0."],
+        ["😴","Siesta de Campeón","dormido en 3 minutos… pero «estaba viendo la tele»."],
+        ["💀","Ex-Boss Final","mandó hasta el golpe de Estado de La Dictadora."],
+      ],
+      letra: "Boss Final derrotado por La Dictadora. Actualmente en modo jubilado.",
+    },
+  ];
+
+  /* ---------- construir el álbum ---------- */
+  const album = document.getElementById('album');
+  const puntos = document.getElementById('puntos');
+  const nivel = v => v>=100 ? 'max' : v>=50 ? 'alta' : 'baja';
+
+  album.innerHTML = CARTAS.map((c,i) => `
+  <section class="slide">
+    <div class="escena ${c.tema}">
+      <div class="carta" aria-label="Carta de ${c.nombre}. Toca para girar.">
+        <div class="cara frente">
+          <div class="interior">
+            <div class="arcade">
+              <div class="estrellas"></div><div class="sol"></div><div class="suelo"></div>
+              <div class="sombra-suelo"></div>
+              <div class="pj"><img src="${c.img}" alt="" onerror="this.outerHTML='<div class=falta>?</div>'"></div>
+              <div class="velo"></div><div class="scan"></div>
+            </div>
+            <div class="p1">${c.jugador}</div>
+            <div class="bocadillo">${c.frases[0]}</div>
+            <div class="media"><b>${c.media}</b><span>MEDIA</span><i>${c.icono}</i></div>
+            <div class="rareza">${c.rareza}</div>
+            <div class="pie"><div class="titulo">${c.nombre}</div><div class="subtitulo">${c.subtitulo}</div></div>
+          </div>
+          <div class="brillo"></div>
+        </div>
+        <div class="cara dorso">
+          <div class="interior">
+            <div class="cab"><h2>${c.nombre}</h2><span class="mini">${c.media}</span></div>
+            <ul class="stats">${c.stats.map(([e,n,v,nota]) => `
+              <li class="stat ${nivel(v)}">
+                <span class="n">${e} ${n}${nota?`<small>${nota}</small>`:''}</span>
+                <span class="v">${v}</span>
+                <span class="barra"><i data-w="${v}"></i></span>
+              </li>`).join('')}
+            </ul>
+            <div class="hab-t">HABILIDADES ESPECIALES</div>
+            <ul class="habs">${c.habilidades.map(([e,t,d]) => `<li>${e} <b>${t}</b>: ${d}</li>`).join('')}</ul>
+            <div class="letra">${c.letra}</div>
+          </div>
+          <div class="brillo"></div>
+        </div>
+      </div>
+    </div>
+  </section>`).join('');
+  puntos.innerHTML = CARTAS.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('');
+
+  /* ---------- que el dorso siempre quepa ---------- */
+  function ajustarDorsos(){
+    document.querySelectorAll('.dorso .interior').forEach(el => {
+      el.style.fontSize = '';
+      let f = parseFloat(getComputedStyle(el).fontSize);
+      while (el.scrollHeight > el.clientHeight + 1 && f > 7) { f -= .25; el.style.fontSize = f + 'px'; }
+    });
+  }
+  ajustarDorsos();
+  addEventListener('resize', ajustarDorsos);
+
+  /* ---------- puntos del álbum ---------- */
+  let actual = 0;
+  album.addEventListener('scroll', () => {
+    const i = Math.round(album.scrollLeft / album.clientWidth);
+    if (i !== actual) {
+      actual = i;
+      puntos.querySelectorAll('i').forEach((p,j) => p.classList.toggle('on', j===i));
+      if (typeof hablarCarta === 'function') hablarCarta(i);
+    }
+  }, {passive:true});
+
+  /* ---------- girar cartas ---------- */
+  document.querySelectorAll('.carta').forEach(carta => {
+    carta.addEventListener('click', () => {
+      if (carta.classList.contains('girando')) return;
+      carta.classList.add('girando');
+      pedirGiroscopio();
+      setTimeout(() => {
+        carta.classList.toggle('girada');
+        carta.classList.remove('girando');
+        const g = carta.classList.contains('girada');
+        carta.querySelectorAll('.barra i').forEach((b,i) =>
+          setTimeout(() => b.style.width = g ? b.dataset.w+'%' : '0', g ? 150 + i*60 : 0));
+      }, 200);
+    });
+  });
+
+  /* ---------- bocadillos ---------- */
+  const bocs = [...document.querySelectorAll('.bocadillo')];
+  const idx = CARTAS.map(() => 0);
+  /* Con las voces activadas, el personaje de la carta que estás viendo dice su frase en alto */
+  let voces = false;
+  function hablarCarta(i){ if (voces) Narrador.decir(bocs[i].textContent, CARTAS[i].quien); }
+  function alternarVoces(){
+    voces = !voces;
+    const b = document.getElementById('btnVoces'); b.textContent = voces ? '🔊 Voces' : '🔈 Voces'; b.classList.toggle('on', voces);
+    if (voces) hablarCarta(actual); else if (window.speechSynthesis) speechSynthesis.cancel();
+  }
+  setInterval(() => {
+    bocs.forEach((b,i) => {
+      idx[i] = (idx[i] + 1) % CARTAS[i].frases.length;
+      b.textContent = CARTAS[i].frases[idx[i]];
+      b.style.animation = 'none'; b.offsetWidth; b.style.animation = '';
+    });
+    hablarCarta(actual);
+  }, 3400);
+
+  /* ---------- compartir: dibuja la carta en una imagen ---------- */
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function(x,y,w,h){ this.rect(x,y,w,h); };
+  function cargarImg(src){ return new Promise((ok,ko)=>{ const im=new Image(); im.onload=()=>ok(im); im.onerror=ko; im.src=src; }); }
+  function recortar(x, t, max){ if (x.measureText(t).width <= max) return t; while (t.length && x.measureText(t+'…').width > max) t = t.slice(0,-1); return t+'…'; }
+  async function dibujarCarta(c, esc){
+    const W=1080, H=1920, cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+    const x=cv.getContext('2d'), v=n=>getComputedStyle(esc).getPropertyValue(n).trim();
+    const F='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif';
+    // marco y fondo
+    let g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,v('--claro')); g.addColorStop(.5,v('--acento')); g.addColorStop(1,v('--claro'));
+    x.fillStyle=g; x.fillRect(0,0,W,H);
+    g=x.createLinearGradient(0,0,0,H); g.addColorStop(0,v('--fondo1')); g.addColorStop(1,v('--fondo2'));
+    x.fillStyle=g; x.beginPath(); x.roundRect(28,28,W-56,H-56,44); x.fill();
+    // sol y personaje
+    x.save(); x.beginPath(); x.roundRect(28,28,W-56,H-56,44); x.clip();
+    g=x.createRadialGradient(W/2,560,40,W/2,560,520); g.addColorStop(0,v('--sol1')); g.addColorStop(.55,v('--sol2')); g.addColorStop(1,'rgba(0,0,0,0)');
+    x.globalAlpha=.55; x.fillStyle=g; x.fillRect(0,0,W,1100); x.globalAlpha=1;
+    try { const im=await cargarImg(c.img); const h=900, w=im.width*h/im.height; x.shadowColor=v('--aura'); x.shadowBlur=60; x.drawImage(im,W/2-w/2,120,w,h); x.shadowBlur=0; } catch(e){}
+    g=x.createLinearGradient(0,820,0,1060); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,v('--fondo2')); x.fillStyle=g; x.fillRect(0,820,W,240);
+    x.restore();
+    // media y rareza
+    x.textAlign='center'; x.fillStyle=v('--claro'); x.font='900 150px '+F; x.fillText(c.media,170,210);
+    x.font='800 34px '+F; x.fillText('MEDIA',170,255); x.font='70px '+F; x.fillText(c.icono,170,345);
+    x.font='800 32px '+F; const rw=x.measureText(c.rareza).width+60;
+    x.fillStyle=v('--acento'); x.beginPath(); x.roundRect(W-80-rw,90,rw,64,32); x.fill();
+    x.fillStyle=v('--fondo2'); x.fillText(c.rareza,W-80-rw/2,134);
+    // nombre
+    x.fillStyle='#fff'; x.font='900 104px '+F; x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=14; x.fillText(c.nombre,W/2,1050,W-120); x.shadowBlur=0;
+    x.fillStyle=v('--claro'); x.font='700 38px '+F; x.fillText(c.subtitulo,W/2,1110,W-120);
+    // stats
+    x.textAlign='left'; let y=1190;
+    c.stats.forEach(([e,n,val])=>{
+      x.fillStyle='#fff'; x.font='600 38px '+F; x.fillText(recortar(x,e+' '+n,760),90,y);
+      x.textAlign='right'; x.font='900 44px '+F; x.fillStyle = val>=100 ? v('--claro') : val>=50 ? '#7ef0a0' : '#ff7b7b'; x.fillText(val,W-90,y); x.textAlign='left';
+      x.fillStyle='rgba(255,255,255,.14)'; x.fillRect(90,y+14,W-180,8); x.fillStyle = val>=50 ? (val>=100 ? v('--acento') : '#2fbf71') : '#e0464d'; x.fillRect(90,y+14,(W-180)*Math.min(val,100)/100,8);
+      y+=62;
+    });
+    x.textAlign='center'; x.fillStyle=v('--suave'); x.font='italic 500 30px '+F; if (x.measureText(c.letra).width <= W-140) x.fillText(c.letra,W/2,H-110);
+    else { const p=c.letra.split(' '), m=Math.ceil(p.length/2); x.fillText(p.slice(0,m).join(' '),W/2,H-138); x.fillText(p.slice(m).join(' '),W/2,H-100); }
+    x.fillStyle=v('--acento'); x.font='800 28px '+F; x.fillText('CARTAS DE LA FAMILIA · NAVIDAD 2026',W/2,H-62);
+    return cv;
+  }
+  /* La imagen se prepara ANTES de tocar el botón: el iPhone solo deja compartir justo al tocar */
+  const listas = {};
+  async function preparar(i){
+    if (listas[i]) return listas[i];
+    const cv = await dibujarCarta(CARTAS[i], document.querySelectorAll('.escena')[i]);
+    const jpg = await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));
+    const png = await new Promise(r=>cv.toBlob(r,'image/png'));
+    return listas[i] = { jpg, png, url: cv.toDataURL('image/jpeg',.85) };
+  }
+  addEventListener('load', async () => { for (let i=0;i<CARTAS.length;i++){ await preparar(actual); await preparar(i); } });
+  let visorCarta = 0;
+  function abrirVisor(i){
+    visorCarta = i;
+    document.getElementById('visorImg').src = listas[i].url;
+    document.getElementById('visorTxt').innerHTML = 'Pulsa <b>Copiar imagen</b> y pégala en WhatsApp o donde quieras.';
+    document.getElementById('visor').classList.add('on');
+  }
+  function compartir(){
+    const i = actual, L = listas[i], btn = document.querySelector('.compartir');
+    if (!L) { btn.textContent = 'Preparando…'; preparar(i).then(() => { btn.textContent = '📤 Compartir esta carta'; abrirVisor(i); }); return; }
+    try {
+      const f = new File([L.jpg], CARTAS[i].nombre.toLowerCase().replace(/\s+/g,'-')+'.jpg', {type:'image/jpeg'});
+      if (navigator.canShare && navigator.canShare({files:[f]})) {
+        navigator.share({files:[f], title:CARTAS[i].nombre}).catch(e => { if (!e || e.name !== 'AbortError') abrirVisor(i); });
+        return;
+      }
+    } catch(e){}
+    abrirVisor(i);
+  }
+  function copiar(){
+    const t = document.getElementById('visorTxt');
+    const fallo = () => t.innerHTML = 'Aquí dentro de Claude el iPhone no deja sacar la imagen 😅 Haz una <b>captura de pantalla</b>. Cuando la app esté en Safari, el botón de compartir funcionará directamente.';
+    try {
+      navigator.clipboard.write([new ClipboardItem({'image/png': listas[visorCarta].png})])
+        .then(() => t.innerHTML = '✅ ¡Copiada! Ahora pégala en WhatsApp (mantén pulsado el cuadro de texto → Pegar).', fallo);
+    } catch(e){ fallo(); }
+  }
+
+  /* ---------- brillo holográfico (dedo y giroscopio) ---------- */
+  function brillo(px, py, raiz=document){
+    raiz.querySelectorAll('.brillo').forEach(el=>{
+      el.style.setProperty('--bx', px+'%'); el.style.setProperty('--by', py+'%');
+      el.style.setProperty('--hx', px+'%'); el.style.setProperty('--hy', py+'%');
+    });
+  }
+  document.querySelectorAll('.escena').forEach(esc => esc.addEventListener('pointermove', e=>{
+    const r = esc.getBoundingClientRect();
+    brillo((e.clientX-r.left)/r.width*100, (e.clientY-r.top)/r.height*100, esc);
+  }));
+  let giroPedido = false;
+  function pedirGiroscopio(){
+    if (giroPedido) return; giroPedido = true;
+    const activar = () => addEventListener('deviceorientation', e=>{
+      const x = Math.max(0,Math.min(100, 50 + (e.gamma||0)*1.5));
+      const y = Math.max(0,Math.min(100, 50 + ((e.beta||45)-45)*1.5));
+      brillo(x,y);
+    });
+    if (typeof DeviceOrientationEvent!=='undefined' && DeviceOrientationEvent.requestPermission){
+      DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') activar(); }).catch(()=>{});
+    } else activar();
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+/* Conexión entre la tele y los móviles a través de un servidor MQTT público y gratuito.
+   La primera letra del código de sala indica qué servidor se usa, para que todos coincidan. */
+var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
+var LETRAS_BROKER = ['ABCDEFGH', 'JKMNPQRS'];
+var LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+function nuevoCodigo(b) {
+  var L = LETRAS_BROKER[b], c = L.charAt(Math.floor(Math.random() * L.length));
+  for (var i = 0; i < 3; i++) c += LETRAS.charAt(Math.floor(Math.random() * LETRAS.length));
+  return c;
+}
+function brokerDe(codigo) { return LETRAS_BROKER[1].indexOf(codigo.charAt(0)) >= 0 ? 1 : 0; }
+function temasDe(codigo) {
+  var base = 'juegos-familia-navidad-2026/' + codigo;
+  return { sube: base + '/sube', baja: base + '/baja' };
+}
+
+/* Dirección corta para escribir en la tele (la misma para los dos juegos).
+   Devuelve null dentro de Claude, donde la tele no se puede conectar. */
+function dentroDeClaude() { return /claude/i.test(location.hostname + ' ' + (document.referrer || '')); }
+function urlTele() {
+  if (dentroDeClaude()) return null;
+  var base = location.href.replace(/[?#].*$/, '').replace(/[^\/]*$/, '');
+  var local = location.protocol === 'file:' || /^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
+  return (base + (local ? 'tv.html' : 'tv')).replace(/^https?:\/\//, '').replace(/^www\./, '');
+}
+function htmlTele() {
+  var u = urlTele();
+  if (!u) return '<p class="texto" style="background:rgba(255,255,255,.1);padding:12px 14px;border-radius:12px">📺 Dentro de Claude la tele no se puede conectar. Funcionará cuando la app esté subida a internet; de momento, jugad pasando un móvil.</p>';
+  return '<p class="texto"><b>1.</b> En el navegador de la tele escribe:</p>' +
+    '<p style="background:#fff;color:#1a0620;padding:10px 16px;border-radius:12px;font:800 18px ui-monospace,Menlo,Consolas,monospace;word-break:break-all">' + u + '</p>' +
+    '<p class="texto" style="font-size:13px;opacity:.65">Guárdala en favoritos de la tele y la próxima vez es un clic. Ahí se elige el juego con el mando.</p>';
+}
+
+/* Conecta al servidor b. cb(cliente) si conecta; cb(null) si no lo consigue en 8 s. */
+function conectarBroker(b, cb) {
+  var listo = false;
+  var c = mqtt.connect(BROKERS[b], {
+    clientId: 'jf_' + Math.random().toString(16).slice(2, 10),
+    keepalive: 30, reconnectPeriod: 2000, connectTimeout: 7000, clean: true
+  });
+  var t = setTimeout(function () { if (!listo) { listo = true; c.end(true); cb(null); } }, 8000);
+  c.on('connect', function () { if (!listo) { listo = true; clearTimeout(t); cb(c); } });
+  return c;
+}
+
+/* VOCES: el presentador y cada personaje con su propia voz.
+   - Elige las voces más naturales del dispositivo ("Mejorada/Premium/Natural/Neural")
+     y evita las robóticas tipo Loquendo (Eddy, Flo, Grandpa, Rocko...).
+   - Cada personaje: voz de hombre o mujer + su tono y su velocidad.
+   - Habla a trozos: chispa en las exclamaciones, pausa dramática en los "…".
+   Uso: Narrador.decir(texto)                      → presentador (corta lo anterior)
+        Narrador.decir(texto, 'jefe')              → con la voz de El Jefe Calero
+        Narrador.decir(texto, 'reina', true)       → lo dice cuando acabe lo anterior */
+var Narrador = {
+  M: [], F: [], X: [],
+  turno: 0, cola: [], hablando: false,
+  perfiles: {
+    presentador: { g: 'm', alt: 0, rate: 1.08, pitch: 1.0 },
+    jefe:        { g: 'm', alt: 0, rate: .92,  pitch: .74 },
+    reina:       { g: 'f', alt: 0, rate: .98,  pitch: 1.02 },
+    dictadora:   { g: 'f', alt: 1, rate: 1.12, pitch: 1.22 },
+    player404:   { g: 'm', alt: 1, rate: 1.18, pitch: 1.28 }
+  },
+  puntos: function (v) {
+    var n = (v.name + ' ' + (v.voiceURI || '')).toLowerCase(), s = 0;
+    if (/^es[-_]es/i.test(v.lang)) s += 40; else if (/^es/i.test(v.lang)) s += 10; else return -1;
+    if (/natural|neural|online|premium|enhanced|mejorad|siri/.test(n)) s += 50;
+    if (/google/.test(n)) s += 25;
+    if (/compact|eloquence|espeak|grandpa|grandma|abuel|rocko|shelley|flo\b|reed|sandy|eddy|bells|bubbles|organ|zarvox|whisper|trinoids|bahh|boing|jester|superstar|wobble/.test(n)) s -= 60;
+    if (v.localService === false) s += 3;
+    return s;
+  },
+  genero: function (v) {
+    var n = (v.name + ' ' + (v.voiceURI || '')).toLowerCase();
+    if (/jorge|pablo|alvaro|álvaro|juan|diego|carlos|enrique|raul|raúl|dario|darío|sergio|jaime|arnau|elias|saul|teo\b|nil\b|male|hombre/.test(n) && !/female/.test(n)) return 'm';
+    if (/monica|mónica|paulina|helena|laura|marisol|elvira|lucia|lucía|carmen|sara|conchita|ximena|dalia|marta|isabel|abril|estrella|irene|vera|triana|laia|lia\b|female|mujer/.test(n)) return 'f';
+    return 'x';
+  },
+  elegir: function () {
+    if (!window.speechSynthesis) return;
+    var vs = speechSynthesis.getVoices().filter(function (v) { return Narrador.puntos(v) > 0; })
+      .sort(function (a, b) { return Narrador.puntos(b) - Narrador.puntos(a); });
+    Narrador.M = []; Narrador.F = []; Narrador.X = [];
+    vs.forEach(function (v) { Narrador[Narrador.genero(v).toUpperCase()].push(v); });
+    Narrador.voz = vs[0] || null;
+  },
+  /* Devuelve { voz, pitch } para un perfil; si no hay voz del género pedido, ajusta el tono */
+  vozDe: function (pf) {
+    var mismo = pf.g === 'm' ? Narrador.M : Narrador.F, otro = pf.g === 'm' ? Narrador.F : Narrador.M;
+    var l = mismo.concat(Narrador.X), v = l[pf.alt] || l[0], tono = pf.pitch;
+    if (!v) { v = otro[0] || null; if (v) tono = pf.g === 'm' ? tono * .78 : tono * 1.22; }
+    return { voz: v, pitch: Math.max(.1, Math.min(2, tono)) };
+  },
+  /* Grabaciones: cada trozo de frase grabado está en voces/<quien>-<hash>.mp3 (ver voces/indice.js) */
+  clave: function (quien, t) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = (h + ((h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24))) >>> 0; }
+    return quien + '-' + ('0000000' + h.toString(16)).slice(-8);
+  },
+  audio: null,
+  trocear: function (txt, pf, quien) {
+    var limpio = String(txt).replace(/\.\.\./g, '…')
+      .replace(/[☀-➿️‍]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]/g, '');
+    var trozos = limpio.match(/[^.!?…]+[.!?…]*/g) || [], out = [], vt = Narrador.vozDe(pf);
+    trozos.forEach(function (t) {
+      t = t.replace(/^\s+|\s+$/g, '');
+      if (!t || !/[0-9a-záéíóúüñ]/i.test(t)) return;
+      var fin = t.charAt(t.length - 1), r = (Math.random() - .5) * .06, rf = 1 + r, tf = 1 + r, pausa = 170;
+      if (fin === '…') { rf = .86; tf = .96; pausa = 700; }          // suspense
+      else if (fin === '!') { rf = 1.06 + r; tf = 1.1 + r; pausa = 260; } // subidón
+      else if (fin === '?') { rf = .97; tf = 1.08; pausa = 350; }
+      var k = Narrador.clave(quien || 'presentador', t), clip = (typeof VOCES !== 'undefined' && VOCES[k]) ? 'voces/' + k + '.mp3' : null;
+      out.push({ t: t, clip: clip, voz: vt.voz, rate: pf.rate * rf, pitch: Math.max(.1, Math.min(2, vt.pitch * tf)), pausa: clip ? Math.round(pausa * .6) : pausa });
+    });
+    return out;
+  },
+  /* En iPhone, aviso una vez de que el modo silencio también calla las voces */
+  aviso: function () {
+    if (Narrador.avisado || !/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
+    Narrador.avisado = true;
+    var d = document.createElement('div');
+    d.innerHTML = '🔊 ¿No oyes las voces? Quita el <b>modo silencio</b> del iPhone (el botón del lateral) y sube el volumen.';
+    d.style.cssText = 'position:fixed;z-index:99;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));padding:12px 14px;border-radius:14px;' +
+      'background:rgba(20,10,30,.94);border:1px solid rgba(255,255,255,.25);color:#fff;font:600 14px/1.35 -apple-system,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+    d.onclick = function () { d.remove(); };
+    document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.remove(); }, 7000);
+  },
+  decir: function (txt, quien, encolar) {
+    if (!window.speechSynthesis || !txt) return;
+    if (!Narrador.voz) Narrador.elegir();
+    // Safari 16.4+: que suene como un vídeo, aunque el iPhone esté en silencio
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    var q = Narrador.perfiles[quien] ? quien : 'presentador';
+    var partes = Narrador.trocear(txt, Narrador.perfiles[q], q);
+    if (!encolar) {
+      Narrador.turno++; Narrador.cola = []; Narrador.hablando = false;
+      try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
+      try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {}
+    }
+    Narrador.cola = Narrador.cola.concat(partes);
+    if (!Narrador.hablando) Narrador.siguiente(Narrador.turno);
+  },
+  /* Tele: ¿deja el navegador sonar sin pulsar nada? Prueba con un audio casi sin volumen.
+     Si sí, llama a cb() (y nos saltamos el «PULSA OK»). */
+  probarAutoplay: function (cb) {
+    try {
+      var ks = typeof VOCES !== 'undefined' ? Object.keys(VOCES) : [];
+      if (!ks.length) return;
+      var a = new Audio('voces/' + ks[0] + '.mp3'); a.volume = 0.001;
+      var pr = a.play();
+      if (pr && pr.then) pr.then(function () { a.pause(); cb(); }, function () {});
+    } catch (e) {}
+  },
+  siguiente: function (yo) {
+    if (yo !== Narrador.turno) return;
+    var p = Narrador.cola.shift();
+    if (!p) { Narrador.hablando = false; return; }
+    Narrador.hablando = true;
+    var hecho = false;
+    function fin() { if (hecho) return; hecho = true; setTimeout(function () { Narrador.siguiente(yo); }, p.pausa); }
+    function sintetica() { Narrador.hablarSintetico(p, fin); }
+    if (p.clip) {
+      // Grabación realista: suena aunque el iPhone esté en silencio
+      try {
+        var a = Narrador.audio || (Narrador.audio = new Audio());
+        a.onended = fin; a.onerror = function () { if (!hecho && yo === Narrador.turno) sintetica(); };
+        a.src = p.clip;
+        var pr = a.play();
+        if (pr && pr.catch) pr.catch(function () { if (!hecho && yo === Narrador.turno) sintetica(); });
+        setTimeout(fin, 7000 + p.t.length * 100);
+      } catch (e) { sintetica(); }
+      return;
+    }
+    sintetica();
+  },
+  /* Voz del propio móvil o tele, para lo que no está grabado */
+  hablarSintetico: function (p, fin) {
+    if (!window.speechSynthesis) { fin(); return; }
+    Narrador.aviso();
+    try {
+      var u = new SpeechSynthesisUtterance(p.t);
+      u.lang = (p.voz && p.voz.lang) || 'es-ES'; if (p.voz) u.voice = p.voz;
+      u.rate = p.rate; u.pitch = p.pitch;
+      u.onend = fin; u.onerror = fin;
+      speechSynthesis.speak(u);
+    } catch (e) { fin(); }
+    setTimeout(fin, 1800 + p.t.length * 120 / p.rate);   // por si el navegador no avisa al terminar
+  }
+};
+if (window.speechSynthesis) {
+  Narrador.elegir();
+  speechSynthesis.onvoiceschanged = Narrador.elegir;
+}

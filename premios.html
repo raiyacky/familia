@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Premios de la Familia</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% 110%,#5a3a08 0%,#1d1206 45%,#07050a 80%);
+    min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+  .barra-sup{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+  .barra-sup a,.barra-sup button{font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#fff;text-decoration:none;
+    padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+  .barra-sup button.on{background:rgba(255,211,107,.2);border-color:#ffd36b}
+  .pantalla{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;
+    padding:calc(60px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));animation:entra .35s ease-out}
+  @keyframes entra{from{opacity:0;transform:translateY(10px)}}
+  .etq{font:800 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;color:#ffd36b;text-shadow:0 0 8px #ff9f43}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,8vw,38px);font-weight:900;line-height:1.05;
+    background:linear-gradient(180deg,#fff8e0 0%,#ffd36b 50%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .texto{font-size:15px;opacity:.8;line-height:1.4;max-width:330px}
+  .boton{appearance:none;border:0;cursor:pointer;font:900 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;
+    color:#1a0620;padding:16px 30px;border-radius:16px;min-width:220px;background:linear-gradient(180deg,#fff1c1,#e9c46a);box-shadow:0 5px 0 #8a5a12,0 0 30px -6px #ffd36b}
+  .boton:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a12}
+  .boton.sec{min-width:0;padding:10px 18px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+  .avatar{width:var(--t,72px);height:var(--t,72px);border-radius:50%;background-color:#21102e;background-repeat:no-repeat;border:3px solid var(--c);box-shadow:0 0 18px -4px var(--c);flex:none}
+  .fila{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .opciones{display:flex;flex-direction:column;gap:10px;width:min(100%,360px)}
+  .opciones button{appearance:none;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;border-radius:18px;
+    display:flex;align-items:center;gap:14px;padding:10px 14px;cursor:pointer;font:800 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .opciones button.on{border-color:#ffd36b;background:rgba(255,211,107,.16)}
+  .cat{font-size:58px;line-height:1;filter:drop-shadow(0 0 20px #ffd36b)}
+  .progreso{display:flex;gap:4px}
+  .progreso i{width:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
+  .progreso i.on{background:#ffd36b}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .pasa .avatar{animation:late 1.2s ease-in-out infinite}
+  @keyframes late{50%{transform:scale(1.05)}}
+
+  .sobre{position:relative;width:250px;height:160px;margin-top:10px;animation:tiembla .25s ease-in-out infinite}
+  @keyframes tiembla{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+  .sobre .cuerpo{position:absolute;inset:0;border-radius:10px;background:linear-gradient(135deg,#fff1c1,#e9c46a 40%,#b8862b);box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 50px -10px #ffd36b}
+  .sobre .solapa{position:absolute;left:0;right:0;top:0;height:60%;transform-origin:50% 0;background:linear-gradient(180deg,#f6d98a,#c9952e);clip-path:polygon(0 0,100% 0,50% 100%);animation:abre 2.8s ease-in forwards}
+  @keyframes abre{0%,70%{transform:rotateX(0)}100%{transform:rotateX(180deg)}}
+  .sobre .sello{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#8f0f18);display:flex;align-items:center;justify-content:center;font-size:24px;z-index:2}
+  .cuerpos{display:flex;align-items:flex-end;justify-content:center;height:34vh}
+  .cuerpos img{height:100%;width:auto;filter:drop-shadow(0 0 24px var(--c));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
+  .cuerpos.varios img{height:80%;margin:0 -4%}
+  @keyframes salta{from{transform:translateY(30vh) scale(.6);opacity:0}}
+  .trofeo{font-size:54px;animation:gira 1s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes gira{from{transform:rotate(-200deg) scale(0)}}
+  .votos-cat{display:flex;gap:12px}
+  .votos-cat div{display:flex;align-items:center;gap:6px;font-weight:900}
+  .medallero{display:flex;flex-direction:column;gap:10px;width:min(100%,360px);max-height:56vh;overflow:auto}
+  .puesto{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,211,107,.08);border:1px solid rgba(255,211,107,.25);animation:entra .4s both}
+  .puesto b{display:block;font-size:16px}
+  .puesto span{display:block;font-size:12px;opacity:.8;margin-top:2px;line-height:1.35}
+  .puesto em{margin-left:auto;font-style:normal;font-size:18px;white-space:nowrap}
+  #confeti{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+</head>
+<body>
+<div class="barra-sup">
+  <a href="index.html">← MENÚ</a>
+  <button id="btnVoz" class="on" onclick="alternarVoz()">🔊 Voz</button>
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="familia.js"></script>
+<script src="premios-datos.js"></script>
+<script src="voces/indice.js"></script>
+<script src="conexion.js"></script>
+<script>
+var app = document.getElementById('app');
+var J = FAMILIA, voz = true;
+var G = null;   // { turno, votos:{id:{cat:id}}, cat, actual:{}, rec, i }
+
+function porId(id) { for (var i = 0; i < J.length; i++) if (J[i].id === id) return J[i]; return null; }
+function av(p, t) { return '<div class="avatar" style="' + estiloAvatar(p) + ';--t:' + t + 'px"></div>'; }
+function mostrar(h) { app.innerHTML = '<section class="pantalla">' + h + '</section>'; }
+function decir(t) { if (voz) Narrador.decir(t); }
+function nombres(ids) { var n = ids.map(function (id) { return porId(id).nombre; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0]; }
+function alternarVoz() { voz = !voz; var b = document.getElementById('btnVoz'); b.textContent = voz ? '🔊 Voz' : '🔈 Voz'; b.classList.toggle('on', voz); if (!voz && window.speechSynthesis) speechSynthesis.cancel(); }
+
+/* ---------- inicio ---------- */
+function inicio() {
+  mostrar('<div class="etq">GALA 2026</div><div class="cat">🏆</div><h1>Premios de<br>la Familia</h1>' +
+    '<div class="fila">' + J.map(function (p) { return av(p, 54); }).join('') + '</div>' +
+    '<p class="texto">' + CATEGORIAS.length + ' categorías, votación secreta y una gala con sobres. Nadie puede votarse a sí mismo.</p>' +
+    '<button class="boton" onclick="modoTele()">📺 CON LA TELE</button>' +
+    '<button class="boton" style="background:linear-gradient(180deg,#e9e3ff,#b9a7ff);box-shadow:0 5px 0 #5b4aa8" onclick="empezar()">📱 PASANDO UN MÓVIL</button>');
+}
+function modoTele() {
+  mostrar('<div class="etq">MODO TELE</div><h1>Cómo se juega</h1>' + htmlTele() +
+    '<p class="texto"><b>2.</b> Escanead el <b>código QR</b> de la tele con la cámara del iPhone y elegid quién sois.</p>' +
+    '<p class="texto"><b>3.</b> Cada uno vota las categorías en su móvil y la gala se ve en la tele.</p>' +
+    '<button class="boton" onclick="location.href=\'premios-mando.html\'">TENGO EL CÓDIGO</button>' +
+    '<button class="boton sec" onclick="inicio()">← Volver</button>');
+}
+
+/* ---------- votación pasando el móvil ---------- */
+function empezar() { G = { turno: 0, votos: {}, cat: 0, actual: {} }; pasa(); }
+function pasa() {
+  var p = J[G.turno];
+  mostrar('<div class="pasa"><div class="etq">VOTANTE ' + (G.turno + 1) + ' DE ' + J.length + '</div><h1 style="margin:12px 0 16px">Pasa el móvil a</h1>' + av(p, 140) + '<h1 style="margin-top:12px;font-size:28px">' + p.nombre + '</h1></div>' +
+    '<p class="texto" style="font-size:13px;opacity:.6">🙈 Que nadie más mire la pantalla</p>' +
+    '<button class="boton" onclick="G.cat=0;G.actual={};votarCat()">SOY YO, VOTAR</button>');
+}
+function votarCat() {
+  var yo = J[G.turno], c = CATEGORIAS[G.cat];
+  mostrar('<div class="progreso">' + CATEGORIAS.map(function (x, i) { return '<i class="' + (i <= G.cat ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+    '<div class="etq">' + yo.nombre.toUpperCase() + ' VOTA · ' + (G.cat + 1) + '/' + CATEGORIAS.length + '</div>' +
+    '<div class="cat">' + c.e + '</div><h1>' + c.t + '</h1><p class="texto" style="font-style:italic">«' + c.d + '»</p>' +
+    '<div class="opciones">' + J.filter(function (p) { return p.id !== yo.id; }).map(function (p) {
+      return '<button class="' + (G.actual[G.cat] === p.id ? 'on' : '') + '" onclick="elegirCat(\'' + p.id + '\')">' + av(p, 56) + p.nombre + '</button>';
+    }).join('') + '</div>' +
+    (G.cat > 0 ? '<button class="boton sec" onclick="G.cat--;votarCat()">← Anterior</button>' : ''));
+}
+function elegirCat(id) {
+  G.actual[G.cat] = id;
+  if (G.cat + 1 < CATEGORIAS.length) { G.cat++; votarCat(); return; }
+  G.votos[J[G.turno].id] = G.actual;
+  G.turno++;
+  if (G.turno < J.length) pasa(); else listos();
+}
+function listos() {
+  mostrar('<div class="cat">🎬</div><h1>¡Todos han votado!</h1><p class="texto">Dejad el móvil donde lo veáis todos y subid el volumen. Empieza la gala.</p>' +
+    '<button class="boton" onclick="empezarGala()">EMPEZAR LA GALA</button>');
+}
+
+/* ---------- gala en el móvil ---------- */
+function empezarGala() {
+  G.rec = recuentoPremios(G.votos, J.map(function (p) { return p.id; }));
+  G.i = 0;
+  decir(GALA.bienvenida);
+  setTimeout(nominados, 6500);
+}
+function nominados() {
+  var c = CATEGORIAS[G.i];
+  decir((G.i === CATEGORIAS.length - 1 ? GALA.ultimo : '') + premioAl(c) + ', ' + c.d + '. ' + azarDe(GALA.nominados));
+  mostrar('<div class="etq">PREMIO ' + (G.i + 1) + ' DE ' + CATEGORIAS.length + '</div><div class="cat">' + c.e + '</div><h1>' + c.t + '</h1>' +
+    '<p class="texto" style="font-style:italic">«' + c.d + '»</p><div class="etq" style="margin-top:8px">LOS NOMINADOS</div>' +
+    '<div class="fila">' + J.map(function (p) { return '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:800;font-size:12px">' + av(p, 66) + p.nombre + '</div>'; }).join('') + '</div>' +
+    '<button class="boton" style="margin-top:10px" onclick="abrirSobre()">✉️ ABRIR EL SOBRE</button>');
+}
+function abrirSobre() {
+  var c = CATEGORIAS[G.i];
+  decir(azarDe(GALA.sobre));
+  mostrar('<div class="etq">' + c.e + ' ' + c.t.toUpperCase() + '</div><h1>Y el premio es para…</h1><div class="sobre"><div class="cuerpo"></div><div class="solapa"></div><div class="sello">🏆</div></div>');
+  setTimeout(ganador, 5200);
+}
+function ganador() {
+  var c = CATEGORIAS[G.i], r = G.rec.porCat[G.i], varios = r.gan.length > 1, ultima = G.i + 1 >= CATEGORIAS.length;
+  if (!r.gan.length) decir(GALA.desierto);
+  else if (varios) decir('¡' + nombres(r.gan) + '! ' + GALA.empate);
+  else { decir('¡' + porId(r.gan[0]).nombre + '! ' + azarDe(GALA.ganador)); if (voz) Narrador.decir(reaccionDe(r.gan[0]), r.gan[0], true); }
+  mostrar('<div class="etq">' + c.e + ' ' + c.t.toUpperCase() + '</div>' +
+    '<div class="cuerpos' + (varios ? ' varios' : '') + '">' + (r.gan.length ? r.gan.map(function (id) { var p = porId(id); return '<img src="' + p.img + '" style="--c:' + p.color + '">'; }).join('') : '<div class="cat">🦗</div>') + '</div>' +
+    '<div class="trofeo">🏆</div><h1 style="font-size:28px">' + (r.gan.length ? nombres(r.gan) : 'Desierto') + '</h1>' +
+    '<div class="votos-cat">' + J.map(function (p) { return '<div>' + av(p, 30) + r.conteo[p.id] + '</div>'; }).join('') + '</div>' +
+    '<button class="boton" onclick="' + (ultima ? 'final()' : 'G.i++;nominados()') + '">' + (ultima ? 'VER MEDALLERO 🏅' : 'SIGUIENTE PREMIO ▶') + '</button>');
+  confeti(r.gan.map(function (id) { return porId(id).color; }));
+}
+function final() {
+  var med = G.rec.medallero, top = med[0];
+  decir(GALA.cierre(top.premios.length, porId(top.id).nombre));
+  mostrar('<div class="etq">FIN DE LA GALA</div><h1>Medallero 2026</h1><div class="medallero">' + med.map(function (x, i) {
+    var p = porId(x.id);
+    return '<div class="puesto" style="animation-delay:' + (i * .15) + 's">' + av(p, 52) + '<div><b>' + p.nombre + '</b><span>' +
+      (x.premios.length ? x.premios.map(function (ci) { return CATEGORIAS[ci].e + ' ' + CATEGORIAS[ci].t; }).join('<br>') : 'Este año, a aplaudir 👏') + '</span></div>' +
+      '<em>' + (x.premios.length ? x.premios.length + ' 🏆' : '') + '</em></div>';
+  }).join('') + '</div><p class="texto" style="font-size:13px">Feliz Navidad 🎄</p>' +
+    '<button class="boton" onclick="inicio()">OTRA GALA</button>');
+  confeti(J.map(function (p) { return p.color; }), 240);
+}
+
+/* ---------- confeti ---------- */
+var confetiId = 0;
+function confeti(colores, cuantos) {
+  cuantos = cuantos || 150;
+  var yo = ++confetiId, c = document.getElementById('confeti'), x = c.getContext('2d'), dpr = devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.scale(dpr, dpr);
+  var paleta = colores.concat(['#ffd36b', '#fff1c1', '#ffffff']), ps = [];
+  for (var i = 0; i < cuantos; i++) ps.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .5, vx: (Math.random() - .5) * 2, vy: Math.random() * 2 + 1.5,
+    r: Math.random() * 7 + 4, g: Math.random() * 6, vg: (Math.random() - .5) * .3, col: paleta[Math.floor(Math.random() * paleta.length)] });
+  var f = 0;
+  (function anim() {
+    if (yo !== confetiId) return;
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach(function (p) { p.vy += .04; p.x += p.vx + Math.sin(f / 15 + p.g) * .6; p.y += p.vy; p.g += p.vg;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.g); x.fillStyle = p.col; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (++f < 300) requestAnimationFrame(anim); else x.clearRect(0, 0, innerWidth, innerHeight);
+  })();
+}
+
+inicio();
+</script>
+</body>
+</html>

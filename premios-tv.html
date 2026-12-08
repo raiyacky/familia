@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Premios de la Familia · TV</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% 120%,#5a3a08 0%,#1d1206 40%,#07050a 75%)}
+  /* telón y focos */
+  .telon{position:fixed;top:0;bottom:0;width:9vw;z-index:1;pointer-events:none;
+    background:repeating-linear-gradient(90deg,#5c0a14 0 1.4vw,#8f1222 1.4vw 2.6vw,#5c0a14 2.6vw 3.4vw);box-shadow:0 0 4vw rgba(0,0,0,.8)}
+  .telon.izq{left:0;border-right:.4vw solid #3a050c}.telon.der{right:0;border-left:.4vw solid #3a050c}
+  .foco{position:fixed;top:-20vh;width:40vw;height:140vh;pointer-events:none;z-index:1;opacity:.18;
+    background:linear-gradient(180deg,#fff7d6,transparent 80%);filter:blur(2vw);transform-origin:50% 0}
+  .foco.a{left:10vw;animation:barre 7s ease-in-out infinite}.foco.b{right:10vw;animation:barre 7s ease-in-out infinite reverse}
+  @keyframes barre{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+  .scan{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(180deg,rgba(0,0,0,.1) 0 2px,transparent 2px 4px)}
+
+  #app{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2}
+  .pantalla{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:4vh 11vw;animation:entra .5s ease-out}
+  @keyframes entra{from{opacity:0;transform:scale(.97)}}
+  .col{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .etq{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.5vw;letter-spacing:.35em;color:#ffd36b;text-shadow:0 0 10px #ff9f43}
+  h1{font-weight:900;line-height:1;font-size:5.6vw;font-family:Georgia,"Times New Roman",serif;
+    background:linear-gradient(180deg,#fff8e0 0%,#ffd36b 45%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 .4vw 0 #3a2405)}
+  .texto{font-size:1.9vw;opacity:.85}
+  .avatar{border-radius:50%;background-color:#21102e;background-repeat:no-repeat;border:.35vw solid var(--c);box-shadow:0 0 24px -6px var(--c);width:var(--t);height:var(--t)}
+
+  .sala{display:flex;gap:5vw;align-items:center;justify-content:center;margin-top:3vh}
+  .qr{background:#fff;padding:1.2vw;border-radius:1.6vw;box-shadow:0 0 50px -10px #ffd36b}
+  .qr svg{display:block;width:21vw;height:21vw}
+  .codigo{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;font-size:7vw;letter-spacing:.15em;color:#ffd36b;text-shadow:0 0 30px #ff9f43}
+  .url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.2vw;opacity:.7}
+  .equipo{display:flex;align-items:flex-end;justify-content:center;gap:1vw;height:32vh;margin-top:3vh}
+  .pj{height:100%;display:flex;flex-direction:column;align-items:center;transition:.4s}
+  .pj img{height:86%;width:auto;filter:drop-shadow(0 1vh 1.2vh rgba(0,0,0,.6))}
+  .pj span{font-weight:800;font-size:1.3vw;margin-top:.5vh;white-space:nowrap}
+  .pj.fuera{opacity:.22;filter:grayscale(1)}
+  .pj.dentro img{animation:bota 1.4s ease-in-out infinite}
+  .pj.listo span::after{content:" ✓";color:#39ff88}
+  @keyframes bota{0%,100%{transform:translateY(0)}45%{transform:translateY(-1.4vh)}}
+
+  /* gala */
+  .categoria{font-size:9vw;line-height:1;filter:drop-shadow(0 0 30px #ffd36b)}
+  .nominados{display:flex;gap:3vw;margin-top:5vh}
+  .nominado{display:flex;flex-direction:column;align-items:center;gap:1.2vh;font-weight:800;font-size:1.5vw;animation:entra .5s both}
+  .sobre{position:relative;width:34vw;height:22vw;margin-top:4vh;animation:tiembla .25s ease-in-out infinite}
+  @keyframes tiembla{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+  .sobre .cuerpo{position:absolute;inset:0;border-radius:1vw;background:linear-gradient(135deg,#fff1c1,#e9c46a 40%,#b8862b);box-shadow:0 2vh 6vh rgba(0,0,0,.6),0 0 60px -10px #ffd36b}
+  .sobre .solapa{position:absolute;left:0;right:0;top:0;height:60%;transform-origin:50% 0;
+    background:linear-gradient(180deg,#f6d98a,#c9952e);clip-path:polygon(0 0,100% 0,50% 100%);animation:abre 3.2s ease-in forwards}
+  @keyframes abre{0%,70%{transform:rotateX(0)}100%{transform:rotateX(180deg)}}
+  .sobre .sello{position:absolute;left:50%;top:50%;width:6vw;height:6vw;margin:-3vw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#8f0f18);
+    display:flex;align-items:center;justify-content:center;font-size:3vw;box-shadow:0 .5vh 1vh rgba(0,0,0,.5);z-index:2}
+  .ganador{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%}
+  .cuerpos{display:flex;align-items:flex-end;height:76vh;position:relative}
+  .cuerpos img{height:100%;width:auto;filter:drop-shadow(0 0 40px var(--c));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
+  .cuerpos.varios img{height:78%}
+  @keyframes salta{from{transform:translateY(40vh) scale(.6);opacity:0}}
+  .trofeo{font-size:9vw;filter:drop-shadow(0 0 40px #ffd36b);animation:gira 1s cubic-bezier(.2,1.6,.4,1) both,flota 2s 1s ease-in-out infinite}
+  @keyframes gira{from{transform:rotate(-200deg) scale(0)}}
+  @keyframes flota{50%{transform:translateY(-1.5vh)}}
+  .votos-cat{display:flex;gap:2vw;margin-top:3vh}
+  .votos-cat div{display:flex;align-items:center;gap:.8vw;font-weight:900;font-size:1.8vw}
+
+  .medallero{display:flex;align-items:flex-end;gap:2vw;height:64vh;margin-top:2vh}
+  .puesto{display:flex;flex-direction:column;align-items:center;width:19vw;animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
+  .puesto img{width:auto;height:58%;filter:drop-shadow(0 1vh 1.5vh rgba(0,0,0,.6))}
+  .puesto .caja{flex:1;width:100%;border-radius:1vw 1vw 0 0;padding:1.2vh .8vw;text-align:center;
+    background:linear-gradient(180deg,rgba(255,211,107,.28),rgba(255,211,107,.05));border:1px solid rgba(255,211,107,.4)}
+  .puesto b{display:block;font-size:1.6vw}
+  .puesto em{display:block;font-style:normal;font-size:2.4vw;margin:.4vh 0}
+  .puesto span{display:block;font-size:1vw;opacity:.85;line-height:1.3}
+
+  .estado{position:fixed;z-index:60;right:1.5vw;bottom:1.5vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1vw;opacity:.75;display:flex;gap:1vw;align-items:center}
+  .estado button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.5vh 1vw;cursor:pointer}
+  .punto{display:inline-block;width:.8vw;height:.8vw;border-radius:50%;background:#ff4f4f;margin-right:.4vw;vertical-align:middle}
+  .punto.ok{background:#39ff88;box-shadow:0 0 8px #39ff88}
+  #arranque{position:fixed;z-index:70;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;
+    background:rgba(7,5,10,.94);cursor:pointer;text-align:center}
+  .boton{font-weight:900;font-size:2.4vw;color:#1a0620;padding:2vh 4vw;border-radius:1.4vw;border:0;cursor:pointer;
+    background:linear-gradient(180deg,#fff1c1,#e9c46a);box-shadow:0 .6vh 0 #8a5a12,0 0 40px -6px #ffd36b}
+  #confeti{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+</head>
+<body>
+<div class="foco a"></div><div class="foco b"></div>
+<div class="telon izq"></div><div class="telon der"></div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+<div class="scan"></div>
+<div class="estado"><span id="conx"><i class="punto"></i>Conectando…</span><button id="btnVoz" onclick="alternarVoz()">🔊 Voz</button></div>
+<div id="arranque" onclick="arrancar()">
+  <div style="font-size:9vw">🏆</div>
+  <h1>PREMIOS DE LA FAMILIA</h1>
+  <p class="texto">Gala 2026 · Pantalla de la tele</p>
+  <button class="boton">PULSA OK PARA EMPEZAR</button>
+  <p class="texto" style="font-size:1.4vw;opacity:.6">(así se activa la voz del presentador)</p>
+</div>
+
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="familia.js"></script>
+<script src="premios-datos.js"></script>
+<script src="voces/indice.js"></script>
+<script src="conexion.js"></script>
+<script>
+var app = document.getElementById('app');
+var cliente = null, temas = null, codigo = null, vozTele = true;
+var S = { f: 'sala', jug: {}, votos: {}, i: 0, paso: 'nominados', rec: null, narra: { n: 0, txt: '' } };
+var temporizador = null;
+
+function porId(id) { for (var i = 0; i < FAMILIA.length; i++) if (FAMILIA[i].id === id) return FAMILIA[i]; return null; }
+function av(p, t) { return '<div class="avatar" style="' + estiloAvatar(p) + ';--t:' + t + '"></div>'; }
+function idsJugando() { var r = []; for (var c in S.jug) if (r.indexOf(S.jug[c]) < 0) r.push(S.jug[c]); return FAMILIA.map(function (p) { return p.id; }).filter(function (id) { return r.indexOf(id) >= 0; }); }
+function listos() { return Object.keys(S.votos); }
+function nombres(ids) { var n = ids.map(function (id) { return porId(id).nombre; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0]; }
+
+var arrancado = false;
+function arrancar() { if (arrancado) return; arrancado = true; document.getElementById('arranque').style.display = 'none'; Narrador.decir(GALA.bienvenida); }
+function alternarVoz() { vozTele = !vozTele; document.getElementById('btnVoz').textContent = vozTele ? '🔊 Voz' : '🔇 Sin voz'; if (!vozTele && window.speechSynthesis) speechSynthesis.cancel(); }
+function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
+function narrar(txt) { S.narra = { n: S.narra.n + 1, txt: txt }; if (vozTele) Narrador.decir(txt); }
+
+function conectar() {
+  var guardado = sessionStorage.getItem('premios_sala');
+  var intentar = function (b) {
+    conectarBroker(b, function (c) {
+      if (!c) { if (b === 0) return intentar(1); estadoConexion(false, 'Sin conexión. Reintentando…'); return setTimeout(function () { intentar(0); }, 3000); }
+      cliente = c;
+      codigo = (guardado && brokerDe(guardado) === b) ? guardado : nuevoCodigo(b);
+      sessionStorage.setItem('premios_sala', codigo);
+      temas = temasDe('P' + codigo);
+      cliente.subscribe(temas.sube, { qos: 1 });
+      cliente.on('message', function (t, m) { try { recibir(JSON.parse(m.toString())); } catch (e) {} });
+      cliente.on('connect', function () { estadoConexion(true, 'Sala ' + codigo); publicar(); });
+      cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
+      estadoConexion(true, 'Sala ' + codigo);
+      publicar(); pintar();
+    });
+  };
+  intentar(guardado ? brokerDe(guardado) : 0);
+}
+
+function publicar() {
+  if (!cliente) return;
+  var r = S.rec ? S.rec.porCat[S.i] : null;
+  var vista = { juego: 'premios', f: S.f, sala: codigo, jug: S.jug, listos: listos(), i: S.i, total: CATEGORIAS.length, paso: S.paso,
+    gan: (S.f === 'gala' && S.paso === 'ganador' && r) ? r.gan : null,
+    medallero: S.f === 'final' ? S.rec.medallero : null, narra: S.narra, t: Date.now() };
+  cliente.publish(temas.baja, JSON.stringify(vista), { qos: 1, retain: true });
+}
+
+function recibir(m) {
+  if (!m || !m.cid) return;
+  if (m.t === 'unir') {
+    var p = porId(m.id); if (!p) return;
+    for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) return publicar();
+    if (S.f !== 'sala' && !S.jug[m.cid]) return publicar();
+    var nuevo = S.jug[m.cid] !== m.id;
+    S.jug[m.cid] = m.id;
+    if (nuevo) narrar(azarDe([p.nombre + ' llega a la alfombra roja. ¡Qué elegancia!', 'Ojo, que acaba de llegar ' + p.nombre + '. Flashes, por favor.', '¡' + p.nombre + ' pisa la alfombra roja! Y viene con hambre de premio.']));
+    publicar(); pintar();
+  } else if (m.t === 'salir') {
+    if (S.f === 'sala') { var id = S.jug[m.cid]; delete S.jug[m.cid]; delete S.votos[id]; publicar(); pintar(); }
+  } else if (m.t === 'empezar') {
+    if (S.f === 'sala' && idsJugando().length >= 2) { S.f = 'votacion'; S.votos = {}; narrar('¡Se abren las votaciones! Votad en vuestro móvil. Y recordad… nadie puede votarse a sí mismo. Sí, va por ti.'); publicar(); pintar(); }
+  } else if (m.t === 'votos') {
+    var yo = S.jug[m.cid];
+    if (S.f === 'votacion' && yo && m.v && !S.votos[yo]) {
+      S.votos[yo] = m.v;
+      if (listos().length >= idsJugando().length) {
+        narrar('Todos han votado. Pues nada… ¡que empiece la gala!');
+        publicar(); pintar();
+        setTimeout(empezarGala, 3500);
+      } else { narrar(azarDe([porId(yo).nombre + ' ya ha votado. Muy rápido. Sospechoso.', porId(yo).nombre + ' ya ha votado. Sin presiones para el resto, ¿eh?', 'Votos de ' + porId(yo).nombre + ' entregados. Esto avanza.'])); publicar(); pintar(); }
+    } else publicar();
+  } else if (m.t === 'siguiente') {
+    if (S.f === 'gala' && S.paso === 'ganador' && m.i === S.i) siguientePremio();
+  } else if (m.t === 'otra') {
+    if (S.f === 'final') { S.f = 'sala'; S.votos = {}; S.rec = null; publicar(); pintar(); }
+  }
+}
+
+/* ---------- gala ---------- */
+function empezarGala() {
+  S.rec = recuentoPremios(S.votos, FAMILIA.map(function (p) { return p.id; }));
+  S.f = 'gala'; S.i = 0;
+  nominados();
+}
+function nominados() {
+  var c = CATEGORIAS[S.i];
+  S.paso = 'nominados';
+  narrar((S.i === CATEGORIAS.length - 1 ? GALA.ultimo : '') + premioAl(c) + ', ' + c.d + '. ' + azarDe(GALA.nominados));
+  publicar(); pintar();
+  clearTimeout(temporizador); temporizador = setTimeout(sobre, 11000);
+}
+function sobre() {
+  S.paso = 'sobre'; narrar(azarDe(GALA.sobre)); publicar(); pintar();
+  clearTimeout(temporizador); temporizador = setTimeout(ganador, 5200);
+}
+function ganador() {
+  var r = S.rec.porCat[S.i];
+  S.paso = 'ganador';
+  if (!r.gan.length) narrar(GALA.desierto);
+  else if (r.gan.length > 1) narrar('¡' + nombres(r.gan) + '! ' + GALA.empate);
+  else { narrar('¡' + porId(r.gan[0]).nombre + '! ' + azarDe(GALA.ganador)); if (vozTele) Narrador.decir(reaccionDe(r.gan[0]), r.gan[0], true); }
+  publicar(); pintar();
+  confeti(r.gan.map(function (id) { return porId(id).color; }));
+}
+function siguientePremio() {
+  if (S.i + 1 < CATEGORIAS.length) { S.i++; nominados(); }
+  else {
+    S.f = 'final';
+    var top = S.rec.medallero[0];
+    narrar(GALA.cierre(top.premios.length, porId(top.id).nombre));
+    publicar(); pintar();
+    confeti(FAMILIA.map(function (p) { return p.color; }), 300);
+  }
+}
+
+/* ---------- dibujar ---------- */
+function pintar() {
+  var h = '', jugando = idsJugando(), L = listos();
+  if (S.f === 'sala' || S.f === 'votacion') {
+    var sala = S.f === 'sala';
+    var url = location.href.replace(/premios-tv\.html.*$/, 'premios-mando.html?sala=' + codigo);
+    var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    h = '<div class="pantalla"><div class="col" style="width:100%">' +
+      '<div class="etq">GALA 2026</div><h1 style="margin-top:1vh">Premios de la Familia</h1>' +
+      (sala ? '<div class="sala"><div class="qr">' + qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + '</div>' +
+        '<div class="col"><p class="texto">Escanead el QR con la cámara del iPhone<br>o escribid el código:</p><div class="codigo">' + (codigo || '····') + '</div>' +
+        '<p class="url">' + url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '</p>' +
+        '<p class="texto" style="margin-top:2vh">' + (jugando.length >= 2 ? 'Cuando estéis todos, pulsad <b>¡ESTAMOS TODOS!</b> en un móvil' : 'Esperando a los invitados…') + '</p></div></div>'
+      : '<p class="texto" style="margin-top:3vh;font-size:2.4vw">📱 Votad las ' + CATEGORIAS.length + ' categorías en vuestro móvil</p>' +
+        '<p class="texto" style="margin-top:1vh">Han votado ' + L.length + ' de ' + jugando.length + '</p>') +
+      '<div class="equipo">' + FAMILIA.map(function (p) {
+        var dentro = jugando.indexOf(p.id) >= 0;
+        return '<div class="pj ' + (dentro ? 'dentro' : 'fuera') + (L.indexOf(p.id) >= 0 ? ' listo' : '') + '"><img src="' + p.img + '"><span>' + p.nombre + '</span></div>';
+      }).join('') + '</div></div></div>';
+  } else if (S.f === 'gala') {
+    var c = CATEGORIAS[S.i], r = S.rec.porCat[S.i];
+    var cab = '<div class="etq">PREMIO ' + (S.i + 1) + ' DE ' + CATEGORIAS.length + '</div>';
+    if (S.paso === 'nominados') {
+      h = '<div class="pantalla"><div class="col">' + cab + '<div class="categoria" style="margin-top:2vh">' + c.e + '</div>' +
+        '<h1 style="margin-top:1vh">' + c.t + '</h1><p class="texto" style="margin-top:1.5vh;font-style:italic">«' + c.d + '»</p>' +
+        '<div class="etq" style="margin-top:5vh">LOS NOMINADOS</div><div class="nominados">' + FAMILIA.map(function (p, i) {
+          return '<div class="nominado" style="animation-delay:' + (.6 + i * .35) + 's">' + av(p, '11vw') + p.nombre + '</div>';
+        }).join('') + '</div></div></div>';
+    } else if (S.paso === 'sobre') {
+      h = '<div class="pantalla"><div class="col">' + cab + '<h1 style="margin-top:1vh;font-size:4.4vw">' + c.e + ' ' + c.t + '</h1>' +
+        '<p class="texto" style="margin-top:2vh;font-size:2.6vw">Y el premio es para…</p>' +
+        '<div class="sobre"><div class="cuerpo"></div><div class="solapa"></div><div class="sello">🏆</div></div></div></div>';
+    } else {
+      var varios = r.gan.length > 1;
+      h = '<div class="pantalla"><div class="ganador">' +
+        '<div class="cuerpos' + (varios ? ' varios' : '') + '">' + (r.gan.length ? r.gan.map(function (id, i) {
+          var p = porId(id); return '<img src="' + p.img + '" style="--c:' + p.color + ';animation-delay:' + (i * .15) + 's">';
+        }).join('') : '<div class="categoria">🦗</div>') + '</div>' +
+        '<div class="col" style="max-width:44vw">' + cab + '<div class="trofeo" style="margin-top:1vh">🏆</div>' +
+          '<p class="texto" style="margin-top:1vh">' + c.e + ' ' + c.t + '</p>' +
+          '<h1 style="margin-top:1.5vh;font-size:5vw">' + (r.gan.length ? nombres(r.gan) : 'Desierto') + '</h1>' +
+          (varios ? '<p class="texto" style="margin-top:1vh">¡EMPATE!</p>' : '') +
+          '<div class="votos-cat">' + FAMILIA.map(function (p) { return '<div>' + av(p, '3.6vw') + r.conteo[p.id] + '</div>'; }).join('') + '</div>' +
+          '<p class="texto" style="margin-top:3vh;font-size:1.4vw;opacity:.6">Pulsad <b>SIGUIENTE PREMIO</b> en un móvil</p>' +
+        '</div></div></div>';
+    }
+  } else if (S.f === 'final') {
+    var med = S.rec.medallero, alturas = ['100%', '84%', '70%', '58%'], pos = [3, 1, 0, 2];
+    h = '<div class="pantalla"><div class="col"><div class="etq">FIN DE LA GALA</div><h1 style="margin-top:1vh">Medallero 2026</h1>' +
+      '<div class="medallero">' + pos.filter(function (k) { return med[k]; }).map(function (k, i) {
+        var x = med[k], p = porId(x.id);
+        return '<div class="puesto" style="height:' + alturas[k] + ';animation-delay:' + (i * .2) + 's"><img src="' + p.img + '">' +
+          '<div class="caja"><b>' + p.nombre + '</b><em>' + (x.premios.length ? x.premios.map(function () { return '🏆'; }).join('') : '—') + '</em>' +
+          '<span>' + x.premios.map(function (ci) { return CATEGORIAS[ci].e + ' ' + CATEGORIAS[ci].t; }).join('<br>') + '</span></div></div>';
+      }).join('') + '</div>' +
+      '<p class="texto" style="margin-top:1.5vh;font-size:1.4vw;opacity:.6">Feliz Navidad 🎄 · Pulsad OTRA GALA en un móvil</p></div></div>';
+  }
+  app.innerHTML = h;
+}
+
+var confetiId = 0;
+function confeti(colores, cuantos) {
+  cuantos = cuantos || 220;
+  var yo = ++confetiId, c = document.getElementById('confeti'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  var paleta = colores.concat(['#ffd36b', '#fff1c1', '#ffffff']), ps = [];
+  for (var i = 0; i < cuantos; i++) ps.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .5, vx: (Math.random() - .5) * 3, vy: Math.random() * 3 + 2,
+    r: Math.random() * 10 + 6, g: Math.random() * 6, vg: (Math.random() - .5) * .3, col: paleta[Math.floor(Math.random() * paleta.length)] });
+  var frames = 0;
+  (function anim() {
+    if (yo !== confetiId) return;
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(function (p) { p.vy += .05; p.x += p.vx + Math.sin(frames / 15 + p.g) * .8; p.y += p.vy; p.g += p.vg;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.g); x.fillStyle = p.col; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (++frames < 320) requestAnimationFrame(anim); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+pintar();
+conectar();
+Narrador.probarAutoplay(arrancar);   // si la tele deja sonar sola, sin pulsar OK
+</script>
+</body>
+</html>

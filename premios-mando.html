@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mando · Premios de la Familia</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% 110%,#5a3a08 0%,#1d1206 45%,#07050a 80%);
+    min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+  .barra-sup{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 8px}
+  .barra-sup a,.barra-sup button{font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#fff;text-decoration:none;
+    padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);cursor:pointer}
+  .barra-sup button.on{background:rgba(255,211,107,.2);border-color:#ffd36b}
+  .conx{font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.8}
+  .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
+  .punto.ok{background:#39ff88;box-shadow:0 0 8px #39ff88}
+  .pantalla{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;
+    padding:calc(60px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));animation:entra .3s ease-out}
+  @keyframes entra{from{opacity:0;transform:translateY(10px)}}
+  .etq{font:800 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;color:#ffd36b;text-shadow:0 0 8px #ff9f43}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(26px,8vw,36px);font-weight:900;line-height:1.05;
+    background:linear-gradient(180deg,#fff8e0 0%,#ffd36b 50%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .texto{font-size:15px;opacity:.8;line-height:1.4;max-width:320px}
+  .boton{appearance:none;border:0;cursor:pointer;font:900 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;
+    color:#1a0620;padding:16px 30px;border-radius:16px;min-width:220px;background:linear-gradient(180deg,#fff1c1,#e9c46a);box-shadow:0 5px 0 #8a5a12,0 0 30px -6px #ffd36b}
+  .boton:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a12}
+  .boton:disabled{opacity:.4}
+  .boton.sec{min-width:0;padding:10px 18px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;box-shadow:none}
+  input{font:900 34px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:220px;padding:12px;border-radius:14px;
+    border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#ffd36b;outline:none}
+  .avatar{width:var(--t,72px);height:var(--t,72px);border-radius:50%;background-color:#21102e;background-repeat:no-repeat;border:3px solid var(--c);box-shadow:0 0 18px -4px var(--c);flex:none}
+  .rejilla{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,360px)}
+  .rejilla button,.opciones button{appearance:none;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;border-radius:18px;
+    padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:800 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .rejilla button:disabled{opacity:.3}
+  .rejilla button small{font-size:11px;opacity:.7;font-weight:600}
+  .opciones{display:flex;flex-direction:column;gap:10px;width:min(100%,360px)}
+  .opciones button{flex-direction:row;justify-content:flex-start;gap:14px;padding:10px 14px;font-size:17px}
+  .opciones button.on{border-color:#ffd36b;background:rgba(255,211,107,.16)}
+  .opciones button:active{transform:scale(.97)}
+  .cat{font-size:54px;line-height:1;filter:drop-shadow(0 0 20px #ffd36b)}
+  .progreso{display:flex;gap:4px}
+  .progreso i{width:18px;height:5px;border-radius:3px;background:rgba(255,255,255,.2)}
+  .progreso i.on{background:#ffd36b}
+  .grande{font-size:64px;line-height:1}
+  .fila{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+</head>
+<body>
+<div class="barra-sup">
+  <a href="index.html">← MENÚ</a>
+  <span class="conx" id="conx"><i class="punto"></i>Sin conectar</span>
+  <!-- En modo tele el sonido sale solo por la tele: el móvil solo vota -->
+</div>
+<div id="app"></div>
+
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="familia.js"></script>
+<script src="premios-datos.js"></script>
+<script src="conexion.js"></script>
+<script>
+var app = document.getElementById('app');
+var cid = sessionStorage.getItem('pm_cid') || ('p' + Math.random().toString(36).slice(2, 10));
+sessionStorage.setItem('pm_cid', cid);
+var sala = (new URLSearchParams(location.search).get('sala') || sessionStorage.getItem('pm_sala') || '').toUpperCase();
+var miId = null, cliente = null, temas = null, V = null, vozMovil = false, ultimaNarracion = 0, ultimaClave = '', reenvio = null;
+var misVotos = {}, cat = 0, enviados = false;
+
+function porId(id) { for (var i = 0; i < FAMILIA.length; i++) if (FAMILIA[i].id === id) return FAMILIA[i]; return null; }
+function av(p, t) { return '<div class="avatar" style="' + estiloAvatar(p) + ';--t:' + t + 'px"></div>'; }
+function mostrar(h) { app.innerHTML = '<section class="pantalla">' + h + '</section>'; }
+function enviar(m) { if (cliente && temas) { m.cid = cid; cliente.publish(temas.sube, JSON.stringify(m), { qos: 1 }); } }
+function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
+function guardar() { sessionStorage.setItem('pm_votos_' + sala, JSON.stringify({ v: misVotos, cat: cat, enviados: enviados })); }
+
+function alternarVoz() {
+  vozMovil = !vozMovil;
+  var b = document.getElementById('btnVoz'); b.textContent = vozMovil ? '🔊 Voz' : '🔈 Voz'; b.classList.toggle('on', vozMovil);
+  if (vozMovil) { Narrador.decir('Voz activada en este móvil'); if (V && V.narra) ultimaNarracion = V.narra.n; }
+  else if (window.speechSynthesis) speechSynthesis.cancel();
+}
+
+function pedirCodigo(error) {
+  mostrar('<div class="etq">GALA 2026</div><h1>Premios de la Familia</h1><p class="texto">Escribe el código que sale en la tele</p>' +
+    '<input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" value="' + (sala || '') + '">' +
+    (error ? '<p class="texto" style="color:#ff8a8a">' + error + '</p>' : '') +
+    '<button class="boton" onclick="entrar(document.getElementById(\'cod\').value)">ENTRAR</button>');
+}
+function entrar(c) {
+  c = (c || '').trim().toUpperCase();
+  if (c.length !== 4) return pedirCodigo('El código tiene 4 letras o números');
+  sala = c; sessionStorage.setItem('pm_sala', sala);
+  miId = sessionStorage.getItem('pm_id_' + sala);
+  try { var g = JSON.parse(sessionStorage.getItem('pm_votos_' + sala)); if (g) { misVotos = g.v || {}; cat = g.cat || 0; enviados = !!g.enviados; } } catch (e) {}
+  mostrar('<div class="etq">SALA ' + sala + '</div><h1>Conectando…</h1><div class="grande">📡</div>');
+  temas = temasDe('P' + sala);
+  conectarBroker(brokerDe(sala), function (c2) {
+    if (!c2) { estadoConexion(false, 'Sin conexión'); return pedirCodigo('No se ha podido conectar. ¿Hay internet?'); }
+    cliente = c2;
+    cliente.subscribe(temas.baja, { qos: 1 });
+    cliente.on('message', function (t, m) { try { recibir(JSON.parse(m.toString())); } catch (e) {} });
+    cliente.on('connect', function () { estadoConexion(true, 'Sala ' + sala); });
+    cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
+    estadoConexion(true, 'Sala ' + sala);
+    setTimeout(function () { if (!V) mostrar('<div class="etq">SALA ' + sala + '</div><h1>Buscando la tele…</h1><div class="grande">📺</div><p class="texto">Comprueba que la gala está abierta en la tele y que el código es correcto.</p><button class="boton sec" onclick="cambiarSala()">Cambiar código</button>'); }, 4000);
+  });
+}
+function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('pm_sala'); pedirCodigo(); }
+function elegir(id) { miId = id; sessionStorage.setItem('pm_id_' + sala, id); enviar({ t: 'unir', id: id }); ultimaClave = ''; pintar(); }
+function cambiarPersonaje() { enviar({ t: 'salir' }); miId = null; sessionStorage.removeItem('pm_id_' + sala); ultimaClave = ''; pintar(); }
+
+function recibir(v) {
+  if (v.juego !== 'premios') return;
+  var antes = V ? V.f : null;
+  V = v;
+  if (vozMovil && v.narra && v.narra.n > ultimaNarracion) { ultimaNarracion = v.narra.n; Narrador.decir(v.narra.txt); }
+  if (v.f === 'sala' && antes && antes !== 'sala') { misVotos = {}; cat = 0; enviados = false; guardar(); }   // nueva gala
+  if (miId && v.jug[cid] !== miId) {
+    var cogido = false; for (var c in v.jug) if (v.jug[c] === miId && c !== cid) cogido = true;
+    if (cogido) { miId = null; sessionStorage.removeItem('pm_id_' + sala); }
+  }
+  programarReenvio(); pintar();
+}
+function programarReenvio() {
+  clearInterval(reenvio); reenvio = null;
+  if (!V || !miId) return;
+  var p = null;
+  if (V.jug[cid] !== miId) p = { t: 'unir', id: miId };
+  else if (V.f === 'votacion' && enviados && V.listos.indexOf(miId) < 0) p = { t: 'votos', v: misVotos };
+  if (p) reenvio = setInterval(function () { enviar(p); }, 2000);
+}
+
+function pintar() {
+  if (!V) return;
+  var dentro = miId && V.jug[cid] === miId;
+  var clave = [V.f, V.i, V.paso, dentro, miId, JSON.stringify(V.jug), V.listos.indexOf(miId) >= 0, cat, enviados].join('|');
+  if (clave === ultimaClave) return;
+  if (ultimaClave === 'revisando' && V.f === 'votacion' && !enviados) return;   // no tapar la revisión
+  ultimaClave = clave;
+  var cogidos = {}; for (var c in V.jug) if (c !== cid) cogidos[V.jug[c]] = true;
+  var nJug = Object.keys(V.jug).length;
+
+  if (!dentro) {
+    if (V.f !== 'sala' && !miId) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>La gala ya ha empezado</h1><div class="grande">🎬</div>');
+    return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>¿Quién eres?</h1><div class="rejilla">' + FAMILIA.map(function (p) {
+      return '<button ' + (cogidos[p.id] ? 'disabled' : '') + ' onclick="elegir(\'' + p.id + '\')">' + av(p, 88) + p.nombre + (cogidos[p.id] ? '<small>Ya está cogido</small>' : '') + '</button>';
+    }).join('') + '</div>');
+  }
+  var yo = porId(miId);
+  if (V.f === 'sala') {
+    return mostrar('<div class="etq">ALFOMBRA ROJA</div>' + av(yo, 110) + '<h1>¡Ya estás aquí,<br>' + yo.nombre + '!</h1>' +
+      '<p class="texto">Invitados: ' + nJug + ' de 4. Mira la tele 📺</p>' +
+      '<button class="boton" ' + (nJug < 2 ? 'disabled' : '') + ' onclick="enviar({t:\'empezar\'})">' + (nJug < 2 ? 'FALTAN INVITADOS' : '¡ESTAMOS TODOS!') + '</button>' +
+      '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>');
+  }
+  if (V.f === 'votacion') {
+    if (enviados) return mostrar('<div class="grande">🗳️</div><h1>' + (V.listos.indexOf(miId) >= 0 ? '¡Votos entregados!' : 'Entregando votos…') + '</h1>' +
+      '<p class="texto">Han votado ' + V.listos.length + ' de ' + nJug + '. Cuando voten todos, empieza la gala en la tele 📺</p>');
+    return pantallaVoto();
+  }
+  if (V.f === 'gala') {
+    if (V.paso === 'ganador') {
+      var g = (V.gan || []).map(porId), ultima = V.i + 1 >= V.total;
+      return mostrar('<div class="etq">PREMIO ' + (V.i + 1) + ' DE ' + V.total + '</div><div class="grande">🏆</div>' +
+        '<div class="fila">' + g.map(function (p) { return av(p, g.length > 1 ? 72 : 96); }).join('') + '</div>' +
+        '<h1 style="font-size:26px">' + (g.length ? g.map(function (p) { return p.nombre; }).join(' y ') : 'Desierto') + '</h1>' +
+        (g.some(function (p) { return p.id === miId; }) ? '<p class="texto">¡Es para ti! Toca dar un discurso 🎤</p>' : '') +
+        '<button class="boton" onclick="enviar({t:\'siguiente\',i:' + V.i + '})">' + (ultima ? 'VER MEDALLERO 🏅' : 'SIGUIENTE PREMIO ▶') + '</button>');
+    }
+    return mostrar('<div class="etq">PREMIO ' + (V.i + 1) + ' DE ' + V.total + '</div><div class="grande">' + (V.paso === 'sobre' ? '✉️' : '🎬') + '</div><h1>¡Mira la tele!</h1>');
+  }
+  if (V.f === 'final') {
+    var mio = null; V.medallero.forEach(function (x) { if (x.id === miId) mio = x; });
+    return mostrar('<div class="etq">FIN DE LA GALA</div><div class="grande">' + (mio && mio.premios.length ? mio.premios.map(function () { return '🏆'; }).join('') : '👏') + '</div>' +
+      '<h1>' + (mio && mio.premios.length ? 'Te llevas ' + mio.premios.length + ' premio' + (mio.premios.length > 1 ? 's' : '') : 'Este año, a aplaudir') + '</h1>' +
+      '<p class="texto">' + (mio ? mio.premios.map(function (ci) { return CATEGORIAS[ci].e + ' ' + CATEGORIAS[ci].t; }).join('<br>') : '') + '</p>' +
+      '<button class="boton" onclick="enviar({t:\'otra\'})">OTRA GALA</button>');
+  }
+}
+
+/* ---------- votar categoría a categoría ---------- */
+function pantallaVoto() {
+  var c = CATEGORIAS[cat];
+  var candidatos = FAMILIA.filter(function (p) { return p.id !== miId; });
+  mostrar('<div class="progreso">' + CATEGORIAS.map(function (x, i) { return '<i class="' + (i <= cat ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
+    '<div class="etq">CATEGORÍA ' + (cat + 1) + ' DE ' + CATEGORIAS.length + '</div>' +
+    '<div class="cat">' + c.e + '</div><h1>' + c.t + '</h1><p class="texto" style="font-style:italic">«' + c.d + '»</p>' +
+    '<div class="opciones">' + candidatos.map(function (p) {
+      return '<button class="' + (misVotos[cat] === p.id ? 'on' : '') + '" onclick="votarCat(\'' + p.id + '\')">' + av(p, 56) + p.nombre + '</button>';
+    }).join('') + '</div>' +
+    (cat > 0 ? '<button class="boton sec" onclick="cat--;guardar();ultimaClave=\'\';pintar()">← Anterior</button>' : '<p class="texto" style="font-size:12px">No puedes votarte a ti mismo 😉</p>'));
+}
+function votarCat(id) {
+  misVotos[cat] = id;
+  if (navigator.vibrate) navigator.vibrate(30);
+  if (cat + 1 < CATEGORIAS.length) { cat++; guardar(); ultimaClave = ''; pintar(); }
+  else revisar();
+}
+function revisar() {
+  ultimaClave = 'revisando';
+  mostrar('<div class="etq">REVISA TUS VOTOS</div><div class="opciones" style="max-height:58vh;overflow:auto">' + CATEGORIAS.map(function (c, i) {
+    var p = porId(misVotos[i]);
+    return '<button onclick="cat=' + i + ';guardar();ultimaClave=\'\';pintar()" style="font-size:14px">' + (p ? av(p, 36) : '') + '<span style="text-align:left">' + c.e + ' ' + c.t + '<br><small style="opacity:.7">' + (p ? p.nombre : '—') + '</small></span></button>';
+  }).join('') + '</div><button class="boton" onclick="entregar()">ENTREGAR VOTOS 🗳️</button>');
+}
+function entregar() {
+  enviados = true; guardar();
+  enviar({ t: 'votos', v: misVotos });
+  ultimaClave = ''; programarReenvio(); pintar();
+}
+
+if (sala) entrar(sala); else pedirCodigo();
+</script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>¿Quién es más probable…?</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#fff;
+    background:radial-gradient(ellipse at 50% 0%,#4a0f3d 0%,#1a0620 50%,#08020c 100%);
+    min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+  .scan{position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(180deg,rgba(0,0,0,.14) 0 2px,transparent 2px 4px)}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  .volver{position:fixed;z-index:20;top:calc(10px + env(safe-area-inset-top));left:12px;
+    font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.1em;color:#fff;text-decoration:none;
+    padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+
+  .pantalla{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;
+    padding:calc(56px + env(safe-area-inset-top)) 22px calc(26px + env(safe-area-inset-bottom));animation:entra .35s ease-out}
+  @keyframes entra{from{opacity:0;transform:translateY(14px)}}
+
+  .etq{font:800 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;color:#00f0ff;text-shadow:0 0 8px #00f0ff}
+  h1{font-size:clamp(30px,9vw,44px);font-weight:900;line-height:1.02;
+    background:linear-gradient(180deg,#fff 0%,#ffe08a 45%,#ff4f8b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 #3b0a3f)}
+  .texto{font-size:15px;opacity:.8;max-width:320px;line-height:1.4}
+
+  .boton{appearance:none;border:0;cursor:pointer;font:900 17px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;
+    color:#1a0620;padding:16px 30px;border-radius:16px;min-width:220px;
+    background:linear-gradient(180deg,#ffe08a,#ff9f43);box-shadow:0 5px 0 #a0441a,0 0 30px -6px #ff9f43;transition:transform .1s}
+  .boton:active{transform:translateY(4px);box-shadow:0 1px 0 #a0441a}
+  .boton.sec{background:linear-gradient(180deg,#e9e3ff,#b9a7ff);box-shadow:0 5px 0 #5b4aa8}
+
+  .rondas{display:flex;gap:10px}
+  .rondas button{appearance:none;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:#fff;
+    font:800 16px ui-monospace,Menlo,Consolas,monospace;width:64px;height:52px;border-radius:12px;cursor:pointer}
+  .rondas button.on{border-color:#ffe08a;background:rgba(255,224,138,.18);box-shadow:0 0 16px -4px #ffe08a}
+
+  .avatar{width:var(--t,72px);aspect-ratio:1;border-radius:50%;background-color:#21102e;background-repeat:no-repeat;
+    border:3px solid var(--c);box-shadow:0 0 18px -4px var(--c);flex:none}
+  .fila{display:flex;gap:10px;justify-content:center}
+
+  .pregunta{width:min(100%,380px);padding:26px 20px;border-radius:20px;background:#fff;color:#1a0620;
+    box-shadow:6px 6px 0 #ff3dbb,0 0 40px -10px #ff3dbb}
+  .pregunta small{display:block;font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#a0185e;margin-bottom:10px}
+  .pregunta p{font-size:clamp(22px,6.6vw,28px);font-weight:900;line-height:1.15}
+  .pregunta.mini{padding:12px 14px;box-shadow:4px 4px 0 #ff3dbb}
+  .pregunta.mini p{font-size:16px}
+
+  .votos{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(100%,360px)}
+  .votos button{appearance:none;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;border-radius:18px;
+    padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:800 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    transition:transform .1s}
+  .votos button:active{transform:scale(.95);border-color:#ffe08a}
+
+  .pasa .avatar{--t:150px;animation:late 1.2s ease-in-out infinite}
+  @keyframes late{50%{transform:scale(1.05)}}
+  .oculto{font-size:13px;opacity:.6}
+
+  .redoble{font:900 64px ui-monospace,Menlo,Consolas,monospace;color:#ffe08a;text-shadow:0 0 30px #ff9f43;animation:latido .5s ease-in-out infinite}
+  @keyframes latido{50%{transform:scale(1.25)}}
+  .ganador .avatar{--t:170px;animation:salta .6s cubic-bezier(.2,1.8,.4,1)}
+  @keyframes salta{from{transform:scale(0) rotate(-20deg)}}
+  .ganador h1{animation:salta .6s .15s cubic-bezier(.2,1.8,.4,1) both}
+  .barras{width:min(100%,340px);display:flex;flex-direction:column;gap:8px}
+  .barra{display:grid;grid-template-columns:34px 1fr 26px;align-items:center;gap:10px;font-weight:800;font-size:14px}
+  .barra .avatar{--t:34px;border-width:2px}
+  .barra .pista{height:12px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}
+  .barra .pista i{display:block;height:100%;width:0;border-radius:6px;background:var(--c);box-shadow:0 0 10px var(--c);transition:width .9s cubic-bezier(.2,.8,.2,1)}
+
+  .ranking{width:min(100%,360px);display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto}
+  .puesto{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);
+    animation:entra .4s ease-out both}
+  .puesto .avatar{--t:52px}
+  .puesto b{display:block;font-size:15px}
+  .puesto span{display:block;font-size:12px;opacity:.75;margin-top:2px;line-height:1.3}
+  .puesto em{margin-left:auto;font:900 20px ui-monospace,Menlo,Consolas,monospace;font-style:normal;color:#ffe08a}
+
+  #confeti{position:fixed;inset:0;pointer-events:none;z-index:40}
+  .voz{position:fixed;z-index:20;top:calc(10px + env(safe-area-inset-top));right:12px;cursor:pointer;
+    font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#fff;
+    padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2)}
+  .voz.on{background:rgba(255,224,138,.18);border-color:#ffe08a}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+</head>
+<body>
+<a class="volver" href="index.html">← MENÚ</a>
+<button class="voz on" id="btnVoz" onclick="alternarVoz()">🔊 Voz</button>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+<div class="scan"></div>
+
+<script src="familia.js"></script>
+<script src="frases.js"></script>
+<script src="voces/indice.js"></script>
+<script src="conexion.js"></script>
+<script>
+
+/* ============================================================ */
+const app = document.getElementById('app');
+const J = FAMILIA;
+const av = (p, t) => `<div class="avatar" style="${estiloAvatar(p)};${t?`--t:${t}px`:''}"></div>`;
+const barajar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let partida = null;   // { preguntas, ronda, votos:{}, turno, totales:{}, porFrase:[] }
+let rondasElegidas = 10;
+
+let voz = true;
+const decir = t => { if (voz) Narrador.decir(t); };
+const azar = a => a[Math.floor(Math.random() * a.length)];
+function alternarVoz() { voz = !voz; const b = document.getElementById('btnVoz'); b.textContent = voz ? '🔊 Voz' : '🔈 Voz'; b.classList.toggle('on', voz);
+  if (voz) Narrador.decir('¡Voz activada!'); else if (window.speechSynthesis) speechSynthesis.cancel(); }
+
+function mostrar(html) { app.innerHTML = `<section class="pantalla">${html}</section>`; }
+
+/* ---------- INICIO: elegir modo ---------- */
+function inicio() {
+  mostrar(`
+    <div class="etq">MINIJUEGO 01</div>
+    <h1>¿QUIÉN ES MÁS<br>PROBABLE QUE…?</h1>
+    <div class="fila">${J.map(p => av(p, 58)).join('')}</div>
+    <button class="boton" onclick="modoTele()">📺 CON LA TELE</button>
+    <p class="texto" style="margin-top:-8px">La tele hace de presentador y cada uno vota en su móvil</p>
+    <button class="boton sec" onclick="modoUnMovil()">📱 PASANDO UN MÓVIL</button>
+    <p class="texto" style="margin-top:-8px">Sin tele: votáis por turnos en este móvil</p>`);
+}
+function modoTele() {
+  mostrar(`
+    <div class="etq">MODO TELE</div>
+    <h1>Cómo se juega</h1>
+    ${htmlTele()}
+    <p class="texto"><b>2.</b> En la tele saldrá un <b>código QR</b>. Cada uno lo escanea con la cámara de su iPhone y elige quién es.</p>
+    <p class="texto"><b>3.</b> ¡A votar! El presentador habla por la tele; los móviles solo sirven para votar.</p>
+    <button class="boton" onclick="location.href='mando.html'">TENGO EL CÓDIGO</button>
+    <button class="boton sec" style="min-width:0" onclick="inicio()">← VOLVER</button>`);
+}
+
+/* ---------- MODO UN MÓVIL ---------- */
+function modoUnMovil() {
+  mostrar(`
+    <div class="etq">MINIJUEGO 01</div>
+    <h1>¿QUIÉN ES MÁS<br>PROBABLE QUE…?</h1>
+    <div class="fila">${J.map(p => av(p, 58)).join('')}</div>
+    <p class="texto">Sale una frase y cada uno vota <b>en secreto</b> pasándose el móvil. Luego se revela quién se ha llevado más votos. Vale votarse a uno mismo.</p>
+    <button class="boton" onclick="pantallaRondas()">¡A JUGAR!</button>
+    <button class="boton sec" style="min-width:0" onclick="inicio()">← VOLVER</button>`);
+}
+/* Paso previo: cuántas rondas */
+function pantallaRondas() {
+  const tipos = [[5,'⚡','Rápida'],[10,'🎲','Normal'],[15,'🍿','Larga'],[20,'🔥','Maratón']];
+  mostrar(`
+    <div class="etq">ANTES DE EMPEZAR</div>
+    <h1>¿Cuántas rondas<br>queréis jugar?</h1>
+    <div class="votos">${tipos.map(([n,e,t]) => `<button onclick="elegir(${n})"><span style="font-size:34px">${e}</span><span style="font-size:26px;font-weight:900">${n}</span><span style="font-size:12px;opacity:.7">${t}</span></button>`).join('')}</div>
+    <button class="boton sec" style="min-width:0" onclick="modoUnMovil()">← VOLVER</button>`);
+}
+function elegir(n) { rondasElegidas = n; empezar(); }
+
+function empezar() {
+  partida = {
+    preguntas: barajar(FRASES).slice(0, rondasElegidas),
+    ronda: 0, votos: {}, turno: 0,
+    orden: barajar(J.map(p => p.id)),          // orden de votación aleatorio
+    totales: Object.fromEntries(J.map(p => [p.id, 0])),
+    porFrase: [],
+  };
+  decir(azar(['¡Empieza la partida! Que nadie se lo tome como algo personal… aunque lo es.', '¡Que empiece el juego! Votad con el corazón… o con rencor, que también vale.']));
+  setTimeout(pregunta, 10);
+}
+
+/* ---------- PREGUNTA ---------- */
+function pregunta() {
+  const P = partida;
+  P.votos = {}; P.turno = 0;
+  const intro = P.ronda === 0 ? '' : azar(['Ronda ' + (P.ronda + 1) + '. Atención…', 'Vamos con la ronda ' + (P.ronda + 1) + '. Ojo a esta…', 'Ronda ' + (P.ronda + 1) + '. Esta va con cariño…']);
+  if (voz) Narrador.decir((intro ? intro + ' ' : '') + '¿Quién es más probable que ' + P.preguntas[P.ronda] + '?', null, P.ronda === 0);
+  mostrar(`
+    <div class="etq">RONDA ${P.ronda + 1} / ${P.preguntas.length}</div>
+    <div class="pregunta"><small>¿QUIÉN ES MÁS PROBABLE QUE…</small><p>${P.preguntas[P.ronda]}?</p></div>
+    <p class="texto">Leedla en voz alta. Después, cada uno vota a escondidas.</p>
+    <button class="boton" onclick="pasa()">EMPEZAR VOTACIÓN</button>`);
+}
+
+/* ---------- PASA EL MÓVIL ---------- */
+function pasa() {
+  const P = partida, p = J.find(x => x.id === P.orden[P.turno]);
+  mostrar(`
+    <div class="pasa">
+      <div class="etq">VOTO ${P.turno + 1} DE ${J.length}</div>
+      <h1 style="margin:14px 0 18px">Pasa el móvil a</h1>
+      ${av(p)}
+      <h1 style="margin-top:14px;font-size:30px">${p.nombre}</h1>
+    </div>
+    <p class="oculto">🙈 Que nadie más mire la pantalla</p>
+    <button class="boton" onclick="votar()">SOY YO, VOTAR</button>`);
+}
+
+/* ---------- VOTAR ---------- */
+function votar() {
+  const P = partida;
+  mostrar(`
+    <div class="pregunta mini"><small>¿QUIÉN ES MÁS PROBABLE QUE…</small><p>${P.preguntas[P.ronda]}?</p></div>
+    <div class="votos">${J.map(p => `<button onclick="voto('${p.id}')">${av(p, 92)}${p.nombre}</button>`).join('')}</div>`);
+}
+function voto(id) {
+  const P = partida;
+  P.votos[id] = (P.votos[id] || 0) + 1;
+  P.turno++;
+  if (P.turno < J.length) pasa(); else redoble();
+}
+
+/* ---------- REVELAR ---------- */
+function redoble() {
+  mostrar(`
+    <div class="etq">TODOS HAN VOTADO</div>
+    <h1>Y el más votado es…</h1>
+    <div class="redoble" id="cuenta">3</div>`);
+  decir(azar(['Todos han votado. Redoble de tambor…', 'Votos cerrados. Que nadie se mueva…', 'Madre mía, qué tensión… Y el más votado es…']));
+  let n = 3;
+  const t = setInterval(() => {
+    n--;
+    if (n > 0) document.getElementById('cuenta').textContent = n;
+    else { clearInterval(t); revelar(); }
+  }, 1200);
+}
+
+function revelar() {
+  const P = partida;
+  const max = Math.max(...Object.values(P.votos));
+  const ganadores = J.filter(p => P.votos[p.id] === max);
+  J.forEach(p => P.totales[p.id] += (P.votos[p.id] || 0));
+  P.porFrase.push({ frase: P.preguntas[P.ronda], ganadores: ganadores.map(g => g.id), max });
+
+  const unanime = max === J.length;
+  const titulo = ganadores.length === 1
+    ? ganadores[0].nombre
+    : ganadores.map(g => g.nombre).join(' y ');
+  const ultima = P.ronda + 1 >= P.preguntas.length;
+
+  mostrar(`
+    <div class="ganador">
+      <div class="etq">${unanime ? '¡UNANIMIDAD! 🔥' : ganadores.length > 1 ? '¡EMPATE!' : 'CON ' + max + ' VOTO' + (max > 1 ? 'S' : '')}</div>
+      <div class="fila" style="margin:16px 0 12px">${ganadores.map(g => av(g, ganadores.length > 1 ? 120 : 170)).join('')}</div>
+      <h1>${titulo}</h1>
+    </div>
+    <p class="texto">…${P.preguntas[P.ronda]}</p>
+    <div class="barras">${J.map(p => `
+      <div class="barra">${av(p)}<div class="pista"><i style="--c:${p.color}" data-w="${(P.votos[p.id] || 0) / J.length * 100}"></i></div><span>${P.votos[p.id] || 0}</span></div>`).join('')}
+    </div>
+    <button class="boton" onclick="${ultima ? 'final()' : 'siguiente()'}">${ultima ? 'VER RESULTADOS 🏆' : 'SIGUIENTE FRASE'}</button>`);
+  requestAnimationFrame(() => setTimeout(() =>
+    app.querySelectorAll('.pista i').forEach(i => i.style.width = i.dataset.w + '%'), 80));
+  const n = ganadores.map(g => g.nombre);
+  let txt;
+  if (unanime) txt = '¡Por unanimidad! ' + n[0] + '. No hay defensa posible, señoría.';
+  else if (n.length > 1) txt = '¡Empate! Entre ' + n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] + '. Aquí hay más de un culpable.';
+  else txt = azar(['¡' + n[0] + '!', 'La familia ha hablado: ¡' + n[0] + '!', 'Esto no lo esperaba nadie… bueno, sí, todo el mundo. ¡' + n[0] + '!', 'El más votado es… ¡' + n[0] + '!']);
+  decir(txt);
+  if (voz && ganadores.length === 1) Narrador.decir(reaccionDe(ganadores[0].id), ganadores[0].id, true);
+  confeti(ganadores.map(g => g.color));
+}
+function siguiente() { partida.ronda++; pregunta(); }
+
+/* ---------- RESULTADOS FINALES ---------- */
+function final() {
+  const P = partida;
+  const ranking = [...J].sort((a, b) => P.totales[b.id] - P.totales[a.id]);
+  const medallas = ['🥇', '🥈', '🥉', '🎖️'];
+  const titulo = p => {
+    const ganadas = P.porFrase.filter(f => f.ganadores.includes(p.id));
+    if (!ganadas.length) return 'Se ha librado de todo… por ahora 😇';
+    const mejor = ganadas.sort((a, b) => b.max - a.max)[0];
+    return `Más votado para «${mejor.frase}»` + (ganadas.length > 1 ? ` y ${ganadas.length - 1} más` : '');
+  };
+  mostrar(`
+    <div class="etq">FIN DE LA PARTIDA</div>
+    <h1>RESULTADOS</h1>
+    <div class="ranking">${ranking.map((p, i) => `
+      <div class="puesto" style="animation-delay:${i * .15}s">${av(p)}<div><b>${medallas[i]} ${p.nombre}</b><span>${titulo(p)}</span></div><em>${P.totales[p.id]}</em></div>`).join('')}
+    </div>
+    <p class="oculto">Los números son los votos recibidos en total</p>
+    <div class="fila">
+      <button class="boton" style="min-width:0" onclick="empezar()">OTRA PARTIDA</button>
+      <button class="boton sec" style="min-width:0" onclick="modoUnMovil()">CAMBIAR</button>
+    </div>`);
+  decir('¡Se acabó la partida! Y el miembro más señalado de la familia es… ¡' + ranking[0].nombre + '! Enhorabuena… o no. ¡Buenas noches!');
+  confeti(J.map(p => p.color), 220);
+}
+
+/* ---------- CONFETI ---------- */
+let confetiId = 0;
+function confeti(colores, cuantos = 140) {
+  const yo = ++confetiId;
+  const c = document.getElementById('confeti'), x = c.getContext('2d');
+  const dpr = devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.scale(dpr, dpr);
+  const paleta = [...colores, '#ffe08a', '#ffffff', '#00f0ff'];
+  const ps = Array.from({ length: cuantos }, () => ({
+    x: innerWidth / 2 + (Math.random() - .5) * 80, y: innerHeight * .35,
+    vx: (Math.random() - .5) * 12, vy: -Math.random() * 13 - 4,
+    r: Math.random() * 6 + 4, g: Math.random() * Math.PI, vg: (Math.random() - .5) * .4,
+    col: paleta[Math.floor(Math.random() * paleta.length)],
+  }));
+  let frames = 0;
+  (function anim() {
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach(p => {
+      p.vy += .32; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.g += p.vg;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.g); x.fillStyle = p.col;
+      x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore();
+    });
+    if (yo !== confetiId) return;
+    if (++frames < 170) requestAnimationFrame(anim); else x.clearRect(0, 0, innerWidth, innerHeight);
+  })();
+}
+
+inicio();
+</script>
+</body>
+</html>
