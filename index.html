@@ -22,12 +22,12 @@
       radial-gradient(1px 1px at 55% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 20% 40%,#fff,transparent);
     animation:titila 2.4s steps(2) infinite}
   @keyframes titila{50%{opacity:.4}}
-  .suelo{position:fixed;left:-50%;right:-50%;top:63%;bottom:0;transform-origin:50% 0;transform:perspective(260px) rotateX(58deg);
+  .suelo{position:fixed;left:-50%;right:-50%;top:63%;bottom:-25vh;transform-origin:50% 0;transform:perspective(260px) rotateX(58deg);
     background-image:linear-gradient(rgba(0,240,255,.8) 2px,transparent 2px),linear-gradient(90deg,rgba(255,60,200,.8) 2px,transparent 2px);
     background-size:40px 40px;animation:avanza .9s linear infinite;pointer-events:none;
     -webkit-mask:linear-gradient(transparent,#000 25%);mask:linear-gradient(transparent,#000 25%)}
   @keyframes avanza{to{background-position:0 40px}}
-  .scan{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);z-index:5}
+  .scan{position:fixed;inset:-10vh 0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(0,0,0,.16) 0 2px,transparent 2px 4px);z-index:5}
 
   .cab{position:relative;z-index:2;text-align:center}
   .moneda{font:800 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;color:#00f0ff;text-shadow:0 0 8px #00f0ff;animation:titila 1s steps(2) infinite}
@@ -59,6 +59,7 @@
 <link rel="apple-touch-icon" href="iconos/icono-180.png">
 <meta name="apple-mobile-web-app-title" content="Familia">
 <meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#07020a;min-height:100%}</style>
 </head>
 <body>
   <div class="estrellas"></div><div class="suelo"></div><div class="scan"></div>
