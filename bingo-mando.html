@@ -27,7 +27,7 @@
   .cabeza{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;width:min(100%,560px);padding:8px 10px;border-radius:16px;background:rgba(7,6,12,.92);border:1px solid rgba(255,255,255,.15)}
   .previas{display:flex;gap:5px;margin-top:4px}
   .previas span{font:800 12px ui-monospace,Menlo,monospace;background:rgba(255,211,107,.2);border-radius:999px;padding:3px 7px}
-  .cantar{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,4,10,.95) 35%)}
+  .cantar{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(5,4,10,.96);border-top:1px solid rgba(255,255,255,.15)}
   .cantar .boton{min-width:0;flex:1;max-width:180px;padding:15px 10px}
   .cantar .boton.sec{flex:none;max-width:none}
   .capa-canto{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,4,10,.9);text-align:center;padding:20px}
@@ -167,7 +167,7 @@ function pintar() {
       '<div class="previas">' + V.orden.slice(-5, -1).reverse().map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div></div></div>' +
       '<p class="peq">Toca tus números para marcarlos' + (V.linea ? ' · Ya hay línea (' + porId(V.linea).nombre + '): ¡a por el bingo!' : '') + '</p>' +
       mios.map(function (cod) { return htmlCarton(carton(cod), { marcas: marcas[cod] || {}, tocar: cod, cw: cw, cf: cf }); }).join('') +
-      '<div style="height:90px"></div>' +
+      '<div style="flex:none;height:calc(150px + env(safe-area-inset-bottom))"></div>' +
       '<div class="cantar">' + (V.linea ? '' : '<button class="boton" ' + (canto ? 'disabled' : '') + ' onclick="cantar(\'linea\')">¡LÍNEA!</button>') +
       '<button class="boton rojo" ' + (canto ? 'disabled' : '') + ' onclick="cantar(\'bingo\')">¡BINGO!</button>' +
       '<button class="boton sec" ' + (canto ? 'disabled' : '') + ' onclick="enviar({t:\'pausa\'})">' + (V.pausa ? '▶️' : '⏸️') + '</button></div>' + capa, 'arriba fijo');
