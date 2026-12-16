@@ -85,6 +85,7 @@
 <script src="conexion.js"></script>
 <script src="mesa-frases.js"></script>
 <script src="bingo-comun.js"></script>
+<script src="bingo-frases.js"></script>
 <script>
 /* BINGO EN LA TELE: la tele es el bombo y no enseña los cartones de nadie.
    Cada móvil se une con el código, elige personaje y coge los cartones que quiera.
@@ -93,7 +94,7 @@
 var app = document.getElementById('app');
 var cliente = null, temas = null, codigo = null, vozTele = true, auto = null, ritmo = 6000;
 var S = { f: 'sala', jug: {}, cartones: {}, orden: [], linea: null, ganador: null, pausa: false, canto: null, narra: { n: 0, txt: '' } };
-var bolas = [], selFin = 0;
+var bolas = [], selFin = 0, avisos = {}, ultimoComentario = 0;
 
 function porId(id) { for (var i = 0; i < FAMILIA.length; i++) if (FAMILIA[i].id === id) return FAMILIA[i]; return null; }
 function av(p, extra) { return '<div class="avatar" style="' + estiloAvatar(p) + ';' + (extra || '') + '"></div>'; }
@@ -162,11 +163,12 @@ function empezar() {
   if (!idsJugando().length) return;
   var b = []; for (var i = 1; i <= 90; i++) b.push(i); bolas = barajar(b);
   S.f = 'juego'; S.orden = []; S.linea = null; S.ganador = null; S.pausa = false; S.canto = null;
-  narrar(MF.bingoEmpieza[0]);
+  avisos = {}; ultimoComentario = 0;
+  narrar(bf('empieza'));
   publicar(); pintar();
   programar(4500);
 }
-function programar(ms) { clearTimeout(auto); auto = setTimeout(function () { sacar(); if (S.f === 'juego' && !S.pausa && !S.canto) programar(ritmo); }, ms || ritmo); }
+function programar(ms) { clearTimeout(auto); auto = setTimeout(function () { var extra = sacar(); if (S.f === 'juego' && !S.pausa && !S.canto) programar(ritmo + (extra ? 3500 : 0)); }, ms || ritmo); }
 function pausar() {
   S.pausa = !S.pausa;
   if (S.pausa) clearTimeout(auto); else programar(1200);
@@ -176,7 +178,51 @@ function sacar() {
   if (S.f !== 'juego' || S.canto || !bolas.length) return;
   var n = bolas.shift(); S.orden.push(n);
   narrar(cantoBola(n));
+  var extra = animar(n);
   publicar(); pintar(true);
+  return extra;
+}
+/* Cómo va cada uno de verdad (la tele lo sabe, pero no lo enseña) */
+function como(id) {
+  var sal = aMapa(S.orden), r = { linea: false, bingo: false, faltaLinea: 9, faltaBingo: 99 };
+  (S.cartones[id] || []).forEach(function (cod) {
+    var m = carton(cod), total = 0;
+    m.forEach(function (f) { var falta = f.filter(function (x) { return x && !sal[x]; }).length; total += falta; r.faltaLinea = Math.min(r.faltaLinea, falta); });
+    r.faltaBingo = Math.min(r.faltaBingo, total);
+  });
+  r.linea = r.faltaLinea === 0; r.bingo = r.faltaBingo === 0;
+  return r;
+}
+/* Después de cada bola: comentarios del presentador y piques entre los personajes.
+   Devuelve true si se ha dicho algo (así la siguiente bola espera un poco más). */
+function animar(n) {
+  var ids = idsJugando(), dicho = false, b = S.orden.length;
+  var di = function (t, quien) { if (t) { if (vozTele) Narrador.decir(t, quien, true); dicho = true; } };
+  // alguien tiene línea o bingo y no canta
+  ids.forEach(function (id) {
+    var c = como(id), k = S.linea ? 'b' : 'l';
+    if ((k === 'l' && c.linea) || (k === 'b' && c.bingo)) {
+      avisos['d' + k + id] = (avisos['d' + k + id] || 0) + 1;
+      if (avisos['d' + k + id] >= 3 && !avisos['dd' + k] && !dicho) { avisos['dd' + k] = 1; di(bf('dormido')); }
+    }
+  });
+  if (dicho) return true;
+  // bola con apodo que va por alguien
+  var ap = BP.apodo[n];
+  if (ap) for (var q in ap) if (ids.indexOf(q) >= 0) { di(bfAzar(ap[q]), q); return true; }
+  // alguien a una bola (sin decir quién)
+  var cerca = ids.some(function (id) { var c = como(id); return S.linea ? c.faltaBingo === 1 : c.faltaLinea === 1; });
+  var ck = S.linea ? 'cb' : 'cl';
+  if (cerca && !avisos[ck]) { avisos[ck] = 1; di(bf(S.linea ? 'cercaBingo' : 'cercaLinea')); return true; }
+  if (b === 45) { di(bf(S.linea ? 'mitadCon' : 'mitadSin')); return true; }
+  // de vez en cuando, un pique o un comentario (nunca dos bolas seguidas)
+  if (b - ultimoComentario < 3 || Math.random() > .4) return false;
+  ultimoComentario = b;
+  if (ids.length > 1 && Math.random() < .65) {
+    var de = bfAzar(ids), a = bfAzar(ids.filter(function (x) { return x !== de; }));
+    di(bfAzar(BP.pique[de][a]), de);
+  } else di(bf('comentario'));
+  return true;
 }
 /* Alguien canta: se para todo, se comprueba y se da el resultado */
 function cantar(id, tipo) {
@@ -185,20 +231,22 @@ function cantar(id, tipo) {
   clearTimeout(auto);
   var p = porId(id);
   S.canto = { id: id, tipo: tipo, fase: 'comprobando' };
-  if (vozTele) Narrador.decir(MF_PERSONAJE[tipo][id], id);
-  narrar(mf(tipo === 'linea' ? 'linea' : 'cantaBingo', p.nombre), null, true);
-  narrar(MF.comprobando[0], null, true);
+  if (vozTele) Narrador.decir(bp(tipo, id), id);
+  narrar(bf(tipo === 'linea' ? 'cantaLinea' : 'cantaBingo', p.nombre), null, true);
+  narrar(bf('comprobando'), null, true);
   publicar(); pintar();
   setTimeout(function () {
     var sal = aMapa(S.orden), buenos = (S.cartones[id] || []).filter(function (cod) { var e = estadoCarton(carton(cod), sal); return tipo === 'linea' ? e.linea : e.bingo; });
     var ok = buenos.length > 0;
     S.canto = { id: id, tipo: tipo, fase: 'resultado', ok: ok, cod: ok ? buenos[0] : (S.cartones[id] || [])[0] };
-    if (ok && tipo === 'linea') { S.linea = id; narrar(mf('lineaFavor', p.nombre)); }
-    else if (ok) { narrar(mf('bingoFavor', p.nombre)); if (vozTele) Narrador.decir(reaccionDe(id), id, true); }
-    else narrar(MF[tipo === 'linea' ? 'lineaMala' : 'bingoMalo'][0]);
+    var otros = idsJugando().filter(function (x) { return x !== id; }), otro = otros.length ? bfAzar(otros) : null;
+    var dice = function (t, q) { if (vozTele && t) Narrador.decir(t, q, true); };
+    if (ok && tipo === 'linea') { S.linea = id; narrar(bf('lineaFavor', p.nombre)); if (otro) dice(bp('celosLinea', otro, p.nombre), otro); }
+    else if (ok) { narrar(bf('bingoFavor', p.nombre)); if (otro) dice(bp('pierde', otro, p.nombre), otro); }
+    else { narrar(bf(tipo === 'linea' ? 'lineaMala' : 'bingoMalo')); dice(bp('falsoPropio', id), id); if (otro) dice(bp('burlaFalsa', otro, p.nombre), otro); }
     publicar(); pintar();
-    if (ok && tipo === 'bingo') { confeti([p.color], 260); setTimeout(function () { S.f = 'fin'; S.ganador = id; S.canto = null; selFin = 0; publicar(); pintar(); }, 5000); return; }
-    setTimeout(function () { S.canto = null; publicar(); pintar(); if (!S.pausa) programar(2000); }, 6000);
+    if (ok && tipo === 'bingo') { confeti([p.color], 260); setTimeout(function () { S.f = 'fin'; S.ganador = id; S.canto = null; selFin = 0; publicar(); pintar(); }, 7000); return; }
+    setTimeout(function () { S.canto = null; publicar(); pintar(); if (!S.pausa) programar(3000); }, otro ? 9000 : 7000);
   }, 3800);
 }
 function otra() { nuevosCartones(); narrar('¿Revancha? ¡Así me gusta!'); empezar(); }

@@ -99,9 +99,20 @@ var Narrador = {
     return quien + '-' + ('0000000' + h.toString(16)).slice(-8);
   },
   audio: null,
+  limpiar: function (txt) {
+    return String(txt).replace(/\.\.\./g, '…')
+      .replace(/[☀-➿️‍]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]/g, '')
+      .replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  },
+  /* La frase entera grabada de una vez (suena mucho más natural que por trozos) */
+  entera: function (txt, quien) {
+    var t = Narrador.limpiar(txt), k = Narrador.clave(quien || 'presentador', t);
+    return { t: t, k: k, clip: (typeof VOCES !== 'undefined' && VOCES[k]) ? 'voces/' + k + '.mp3' : null };
+  },
   trocear: function (txt, pf, quien) {
-    var limpio = String(txt).replace(/\.\.\./g, '…')
-      .replace(/[☀-➿️‍]|\uD83C[\uDC00-\uDFFF]|\uD83D[\uDC00-\uDFFF]|\uD83E[\uDC00-\uDFFF]/g, '');
+    var e = Narrador.entera(txt, quien);
+    if (e.clip) return [{ t: e.t, clip: e.clip, voz: null, rate: 1, pitch: 1, pausa: 120 }];
+    var limpio = Narrador.limpiar(txt);
     var trozos = limpio.match(/[^.!?…]+[.!?…]*/g) || [], out = [], vt = Narrador.vozDe(pf);
     trozos.forEach(function (t) {
       t = t.replace(/^\s+|\s+$/g, '');
