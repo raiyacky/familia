@@ -27,6 +27,9 @@
   .cabeza{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;width:min(100%,560px);padding:8px 10px;border-radius:16px;background:#07060c;border:1px solid rgba(255,255,255,.15)}
   .cabeza::before{content:"";position:absolute;left:-30px;right:-30px;bottom:100%;height:120px;background:#07060c}
   .previas{display:flex;gap:5px;margin-top:4px}
+  .uncarton{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .cambiar{font:800 13px -apple-system,BlinkMacSystemFont,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:7px 14px}
+  .cambiar:active{transform:scale(.95)}
   .previas span{font:800 12px ui-monospace,Menlo,monospace;background:rgba(255,211,107,.2);border-radius:999px;padding:3px 7px}
   .cantar{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:rgba(5,4,10,.96);border-top:1px solid rgba(255,255,255,.15)}
   .cantar .boton{min-width:0;flex:1;max-width:180px;padding:15px 10px}
@@ -147,7 +150,8 @@ function pintar() {
       '<div class="botones"><button class="boton sec" onclick="enviar({t:\'menos\'})" ' + (mios.length > 1 ? '' : 'disabled') + '>➖ Quitar</button>' +
       '<b style="font-size:20px">🎟️ ' + mios.length + (mios.length === 1 ? ' cartón' : ' cartones') + '</b>' +
       '<button class="boton sec" onclick="enviar({t:\'mas\'})">➕ Otro cartón</button></div>' +
-      mios.map(function (cod) { return htmlCarton(carton(cod), { cw: Math.min(cw, 340), cf: 13 }); }).join('') +
+      mios.map(function (cod, i) { return '<div class="uncarton">' + htmlCarton(carton(cod), { cw: Math.min(cw, 340), cf: 13 }) +
+        '<button class="cambiar" onclick="enviar({t:\'cambiar\',i:' + i + '})">🔄 Cambiar este cartón</button></div>'; }).join('') +
       '<p class="texto">Jugadores: ' + nJug + ' de 4. Mira la tele 📺</p>' +
       '<button class="boton" onclick="enviar({t:\'empezar\'})">' + (nJug < 4 ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
       '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>', 'arriba');

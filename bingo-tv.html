@@ -147,6 +147,7 @@ function recibir(m) {
   } else if (m.t === 'salir') {
     if (S.f === 'sala') { delete S.jug[m.cid]; if (id && idsJugando().indexOf(id) < 0) delete S.cartones[id]; publicar(); pintar(); }
   } else if (m.t === 'mas') { if (S.f === 'sala' && id) { S.cartones[id].push(codigoCarton()); publicar(); pintar(); } }
+  else if (m.t === 'cambiar') { if (S.f === 'sala' && id && S.cartones[id] && S.cartones[id][m.i]) { S.cartones[id][m.i] = codigoCarton(); publicar(); pintar(); } }
   else if (m.t === 'menos') { if (S.f === 'sala' && id && nCartones(id) > 1) { S.cartones[id].pop(); publicar(); pintar(); } }
   else if (m.t === 'empezar') { if (S.f === 'sala') empezar(); }
   else if (m.t === 'pausa') { if (S.f === 'juego' && !S.canto) pausar(); }
