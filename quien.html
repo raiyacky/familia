@@ -113,6 +113,7 @@ const barajar = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 
 let partida = null;   // { preguntas, ronda, votos:{}, turno, totales:{}, porFrase:[] }
 let rondasElegidas = 10;
+let juegan = J.map(p => p.id);   // quién vota en el modo un móvil (1 a 4)
 
 let voz = true;
 const decir = t => { if (voz) Narrador.decir(t); };
@@ -151,8 +152,24 @@ function modoUnMovil() {
     <h1>¿QUIÉN ES MÁS<br>PROBABLE QUE…?</h1>
     <div class="fila">${J.map(p => av(p, 58)).join('')}</div>
     <p class="texto">Sale una frase y cada uno vota <b>en secreto</b> pasándose el móvil. Luego se revela quién se ha llevado más votos. Vale votarse a uno mismo.</p>
-    <button class="boton" onclick="pantallaRondas()">¡A JUGAR!</button>
+    <button class="boton" onclick="quienJuega()">¡A JUGAR!</button>
     <button class="boton sec" style="min-width:0" onclick="inicio()">← VOLVER</button>`);
+}
+/* Paso previo: quién juega (de 1 a 4) */
+function quienJuega() {
+  const n = juegan.length;
+  mostrar(`
+    <div class="etq">ANTES DE EMPEZAR</div>
+    <h1>¿Quién juega?</h1>
+    <p class="texto">Toca para quitar o poner. Se puede jugar desde 1.</p>
+    <div class="votos">${J.map(p => { const si = juegan.includes(p.id);
+      return `<button style="${si ? 'border-color:#ffe08a' : 'opacity:.35;filter:grayscale(1)'}" onclick="cambiaJugador('${p.id}')">${av(p, 92)}${p.nombre}<span style="font-size:12px">${si ? '✅ JUEGA' : 'NO JUEGA'}</span></button>`; }).join('')}</div>
+    <button class="boton" ${n ? '' : 'disabled style="opacity:.4"'} onclick="pantallaRondas()">${n ? (n === 1 ? 'SEGUIR CON 1 JUGADOR' : 'SEGUIR CON ' + n + ' JUGADORES') : 'ELIGE AL MENOS 1'}</button>
+    <button class="boton sec" style="min-width:0" onclick="modoUnMovil()">← VOLVER</button>`);
+}
+function cambiaJugador(id) {
+  juegan = juegan.includes(id) ? juegan.filter(x => x !== id) : J.map(p => p.id).filter(x => x === id || juegan.includes(x));
+  quienJuega();
 }
 /* Paso previo: cuántas rondas */
 function pantallaRondas() {
@@ -161,7 +178,7 @@ function pantallaRondas() {
     <div class="etq">ANTES DE EMPEZAR</div>
     <h1>¿Cuántas rondas<br>queréis jugar?</h1>
     <div class="votos">${tipos.map(([n,e,t]) => `<button onclick="elegir(${n})"><span style="font-size:34px">${e}</span><span style="font-size:26px;font-weight:900">${n}</span><span style="font-size:12px;opacity:.7">${t}</span></button>`).join('')}</div>
-    <button class="boton sec" style="min-width:0" onclick="modoUnMovil()">← VOLVER</button>`);
+    <button class="boton sec" style="min-width:0" onclick="quienJuega()">← VOLVER</button>`);
 }
 function elegir(n) { rondasElegidas = n; empezar(); }
 
@@ -169,7 +186,7 @@ function empezar() {
   partida = {
     preguntas: barajar(FRASES).slice(0, rondasElegidas),
     ronda: 0, votos: {}, turno: 0,
-    orden: barajar(J.map(p => p.id)),          // orden de votación aleatorio
+    orden: barajar(juegan),                    // orden de votación aleatorio (solo los que juegan)
     totales: Object.fromEntries(J.map(p => [p.id, 0])),
     porFrase: [],
   };
@@ -193,9 +210,10 @@ function pregunta() {
 /* ---------- PASA EL MÓVIL ---------- */
 function pasa() {
   const P = partida, p = J.find(x => x.id === P.orden[P.turno]);
+  if (P.orden.length === 1) return votar();   // jugando solo: no hay que pasar el móvil
   mostrar(`
     <div class="pasa">
-      <div class="etq">VOTO ${P.turno + 1} DE ${J.length}</div>
+      <div class="etq">VOTO ${P.turno + 1} DE ${P.orden.length}</div>
       <h1 style="margin:14px 0 18px">Pasa el móvil a</h1>
       ${av(p)}
       <h1 style="margin-top:14px;font-size:30px">${p.nombre}</h1>
@@ -215,7 +233,7 @@ function voto(id) {
   const P = partida;
   P.votos[id] = (P.votos[id] || 0) + 1;
   P.turno++;
-  if (P.turno < J.length) pasa(); else redoble();
+  if (P.turno < P.orden.length) pasa(); else redoble();
 }
 
 /* ---------- REVELAR ---------- */
@@ -254,7 +272,7 @@ function revelar() {
     </div>
     <p class="texto">…${P.preguntas[P.ronda]}</p>
     <div class="barras">${J.map(p => `
-      <div class="barra">${av(p)}<div class="pista"><i style="--c:${p.color}" data-w="${(P.votos[p.id] || 0) / J.length * 100}"></i></div><span>${P.votos[p.id] || 0}</span></div>`).join('')}
+      <div class="barra">${av(p)}<div class="pista"><i style="--c:${p.color}" data-w="${(P.votos[p.id] || 0) / P.orden.length * 100}"></i></div><span>${P.votos[p.id] || 0}</span></div>`).join('')}
     </div>
     <button class="boton" onclick="${ultima ? 'final()' : 'siguiente()'}">${ultima ? 'VER RESULTADOS 🏆' : 'SIGUIENTE FRASE'}</button>`);
   requestAnimationFrame(() => setTimeout(() =>

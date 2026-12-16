@@ -175,7 +175,7 @@ function recibir(m) {
   } else if (m.t === 'salir') {
     if (S.f === 'sala') { var id = S.jug[m.cid]; delete S.jug[m.cid]; delete S.votos[id]; publicar(); pintar(); }
   } else if (m.t === 'empezar') {
-    if (S.f === 'sala' && idsJugando().length >= 2) { S.f = 'votacion'; S.votos = {}; narrar('¡Se abren las votaciones! Votad en vuestro móvil. Y recordad… nadie puede votarse a sí mismo. Sí, va por ti.'); publicar(); pintar(); }
+    if (S.f === 'sala' && idsJugando().length >= 1) { S.f = 'votacion'; S.votos = {}; narrar('¡Se abren las votaciones! Votad en vuestro móvil. Y recordad… nadie puede votarse a sí mismo. Sí, va por ti.'); publicar(); pintar(); }
   } else if (m.t === 'votos') {
     var yo = S.jug[m.cid];
     if (S.f === 'votacion' && yo && m.v && !S.votos[yo]) {
@@ -242,7 +242,7 @@ function pintar() {
       (sala ? '<div class="sala"><div class="qr">' + qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + '</div>' +
         '<div class="col"><p class="texto">Escanead el QR con la cámara del iPhone<br>o escribid el código:</p><div class="codigo">' + (codigo || '····') + '</div>' +
         '<p class="url">' + url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '</p>' +
-        '<p class="texto" style="margin-top:2vh">' + (jugando.length >= 2 ? 'Cuando estéis todos, pulsad <b>¡ESTAMOS TODOS!</b> en un móvil' : 'Esperando a los invitados…') + '</p></div></div>'
+        '<p class="texto" style="margin-top:2vh">' + (jugando.length >= 1 ? 'Cuando estéis todos, pulsad <b>EMPEZAR</b> en un móvil' : 'Esperando a los invitados…') + '</p></div></div>'
       : '<p class="texto" style="margin-top:3vh;font-size:2.4vw">📱 Votad las ' + CATEGORIAS.length + ' categorías en vuestro móvil</p>' +
         '<p class="texto" style="margin-top:1vh">Han votado ' + L.length + ' de ' + jugando.length + '</p>') +
       '<div class="equipo">' + FAMILIA.map(function (p) {

@@ -210,7 +210,7 @@ function recibir(m) {
   } else if (m.t === 'rondas') {
     if (S.f === 'sala' && [5, 10, 15, 20].indexOf(m.n) >= 0) { S.rondas = m.n; publicar(); pintar(); }
   } else if (m.t === 'empezar') {
-    if (S.f === 'sala' && idsJugando().length >= 2) empezar();
+    if (S.f === 'sala' && idsJugando().length >= 1) empezar();
   } else if (m.t === 'voto') {
     var yo = S.jug[m.cid];
     if (S.f === 'votando' && yo && m.ronda === S.ronda && !S.votos[yo] && porId(m.a)) {
@@ -298,7 +298,7 @@ function pintar() {
         '<div class="col"><p class="texto">Escanead el QR con la cámara del iPhone<br>o entrad y escribid el código:</p>' +
           '<div class="codigo">' + (codigo || '····') + '</div>' +
           '<p class="url">' + url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '</p>' +
-          '<p class="texto" style="margin-top:2vh">' + (jugando.length >= 2 ? 'Cuando estéis todos, pulsad <b>¡ESTAMOS TODOS!</b> en un móvil y elegid las rondas' : 'Esperando jugadores…') + '</p></div>' +
+          '<p class="texto" style="margin-top:2vh">' + (jugando.length >= 1 ? 'Cuando estéis todos, pulsad <b>EMPEZAR</b> en un móvil y elegid las rondas' : 'Esperando jugadores…') + '</p></div>' +
       '</div>' +
       '<div class="equipo">' + FAMILIA.map(function (p) {
         return '<div class="pj ' + (jugando.indexOf(p.id) >= 0 ? 'dentro' : 'fuera') + '"><img src="' + p.img + '"><span>' + p.nombre + '</span></div>';

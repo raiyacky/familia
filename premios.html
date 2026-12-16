@@ -84,6 +84,7 @@
 <script>
 var app = document.getElementById('app');
 var J = FAMILIA, voz = true;
+var juegan = J.map(function (p) { return p.id; });   // quién vota (1 a 4)
 var G = null;   // { turno, votos:{id:{cat:id}}, cat, actual:{}, rec, i }
 
 function porId(id) { for (var i = 0; i < J.length; i++) if (J[i].id === id) return J[i]; return null; }
@@ -99,7 +100,7 @@ function inicio() {
     '<div class="fila">' + J.map(function (p) { return av(p, 54); }).join('') + '</div>' +
     '<p class="texto">' + CATEGORIAS.length + ' categorías, votación secreta y una gala con sobres. Nadie puede votarse a sí mismo.</p>' +
     '<button class="boton" onclick="modoTele()">📺 CON LA TELE</button>' +
-    '<button class="boton" style="background:linear-gradient(180deg,#e9e3ff,#b9a7ff);box-shadow:0 5px 0 #5b4aa8" onclick="empezar()">📱 PASANDO UN MÓVIL</button>');
+    '<button class="boton" style="background:linear-gradient(180deg,#e9e3ff,#b9a7ff);box-shadow:0 5px 0 #5b4aa8" onclick="quienJuega()">📱 PASANDO UN MÓVIL</button>');
 }
 function modoTele() {
   mostrar('<div class="etq">MODO TELE</div><h1>Cómo se juega</h1>' + htmlTele() +
@@ -110,15 +111,30 @@ function modoTele() {
 }
 
 /* ---------- votación pasando el móvil ---------- */
-function empezar() { G = { turno: 0, votos: {}, cat: 0, actual: {} }; pasa(); }
+function quienJuega() {
+  var n = juegan.length;
+  mostrar('<div class="etq">ANTES DE EMPEZAR</div><h1>¿Quién vota?</h1><p class="texto">Toca para quitar o poner. Se puede jugar desde 1. Todos salen nominados aunque no voten.</p>' +
+    '<div class="opciones">' + J.map(function (p) { var si = juegan.indexOf(p.id) >= 0;
+      return '<button class="' + (si ? 'on' : '') + '" style="' + (si ? '' : 'opacity:.35;filter:grayscale(1)') + '" onclick="cambiaJugador(\'' + p.id + '\')">' + av(p, 56) + p.nombre + (si ? ' ✅' : '') + '</button>';
+    }).join('') + '</div>' +
+    '<button class="boton" ' + (n ? '' : 'disabled style="opacity:.4"') + ' onclick="empezar()">' + (n ? (n === 1 ? 'SEGUIR CON 1 VOTANTE' : 'SEGUIR CON ' + n + ' VOTANTES') : 'ELIGE AL MENOS 1') + '</button>' +
+    '<button class="boton sec" onclick="inicio()">← Volver</button>');
+}
+function cambiaJugador(id) {
+  juegan = juegan.indexOf(id) >= 0 ? juegan.filter(function (x) { return x !== id; }) : J.map(function (p) { return p.id; }).filter(function (x) { return x === id || juegan.indexOf(x) >= 0; });
+  quienJuega();
+}
+function yoVoto() { return porId(juegan[G.turno]); }
+function empezar() { if (!juegan.length) return; G = { turno: 0, votos: {}, cat: 0, actual: {} }; pasa(); }
 function pasa() {
-  var p = J[G.turno];
-  mostrar('<div class="pasa"><div class="etq">VOTANTE ' + (G.turno + 1) + ' DE ' + J.length + '</div><h1 style="margin:12px 0 16px">Pasa el móvil a</h1>' + av(p, 140) + '<h1 style="margin-top:12px;font-size:28px">' + p.nombre + '</h1></div>' +
+  var p = yoVoto();
+  if (juegan.length === 1) { G.cat = 0; G.actual = {}; return votarCat(); }   // jugando solo: no hay que pasar el móvil
+  mostrar('<div class="pasa"><div class="etq">VOTANTE ' + (G.turno + 1) + ' DE ' + juegan.length + '</div><h1 style="margin:12px 0 16px">Pasa el móvil a</h1>' + av(p, 140) + '<h1 style="margin-top:12px;font-size:28px">' + p.nombre + '</h1></div>' +
     '<p class="texto" style="font-size:13px;opacity:.6">🙈 Que nadie más mire la pantalla</p>' +
     '<button class="boton" onclick="G.cat=0;G.actual={};votarCat()">SOY YO, VOTAR</button>');
 }
 function votarCat() {
-  var yo = J[G.turno], c = CATEGORIAS[G.cat];
+  var yo = yoVoto(), c = CATEGORIAS[G.cat];
   mostrar('<div class="progreso">' + CATEGORIAS.map(function (x, i) { return '<i class="' + (i <= G.cat ? 'on' : '') + '"></i>'; }).join('') + '</div>' +
     '<div class="etq">' + yo.nombre.toUpperCase() + ' VOTA · ' + (G.cat + 1) + '/' + CATEGORIAS.length + '</div>' +
     '<div class="cat">' + c.e + '</div><h1>' + c.t + '</h1><p class="texto" style="font-style:italic">«' + c.d + '»</p>' +
@@ -130,9 +146,9 @@ function votarCat() {
 function elegirCat(id) {
   G.actual[G.cat] = id;
   if (G.cat + 1 < CATEGORIAS.length) { G.cat++; votarCat(); return; }
-  G.votos[J[G.turno].id] = G.actual;
+  G.votos[yoVoto().id] = G.actual;
   G.turno++;
-  if (G.turno < J.length) pasa(); else listos();
+  if (G.turno < juegan.length) pasa(); else listos();
 }
 function listos() {
   mostrar('<div class="cat">🎬</div><h1>¡Todos han votado!</h1><p class="texto">Dejad el móvil donde lo veáis todos y subid el volumen. Empieza la gala.</p>' +

@@ -180,7 +180,7 @@ function pintar() {
   if (V.f === 'sala') {
     return mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(yo, 110) + '<h1>¡Estás dentro,<br>' + yo.nombre + '!</h1>' +
       '<p class="texto">Jugadores: ' + nJug + ' de 4. Mira la tele 📺</p>' +
-      '<button class="boton" ' + (nJug < 2 ? 'disabled' : '') + ' onclick="elegirRondas()">' + (nJug < 2 ? 'FALTAN JUGADORES' : '¡ESTAMOS TODOS!') + '</button>' +
+      '<button class="boton" ' + (nJug < 1 ? 'disabled' : '') + ' onclick="elegirRondas()">' + (nJug < 1 ? 'FALTAN JUGADORES' : nJug < 4 ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
       '<button class="boton" style="min-width:0;padding:10px 18px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;box-shadow:none" onclick="cambiarPersonaje()">Cambiar de personaje</button>');
   }
   if (V.f === 'votando') {
