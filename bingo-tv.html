@@ -30,7 +30,7 @@
   .der.uno{grid-template-columns:1fr}
   .cj{display:flex;flex-direction:column;align-items:center;gap:.8vh;padding:1vh 1vw;border-radius:1.2vw;background:rgba(255,255,255,.05)}
   .cj .cab{display:flex;align-items:center;gap:.8vw;font-weight:900;font-size:1.4vw}
-  .cj .cab img{height:4.5vh;border-radius:50%;background:#21102e}
+  .cj .cab .avatar{width:5vh;height:5vh;border-radius:50%;background-color:#21102e;background-repeat:no-repeat;border:.25vw solid var(--c)}
   .cj.cerca{box-shadow:0 0 0 .25vw #ffd36b}
   .hist{display:flex;gap:.7vw}
   .hist .bola{--b:4vw;font-size:1.6vw}
@@ -202,7 +202,7 @@ function pintar(nueva) {
       '<div class="panel90">' + panel + '</div><p class="ayuda">OK en el mando o ⏸️ en el móvil para pausar</p></div>' +
       '<div class="der ' + (jugando.length === 1 ? 'uno' : '') + '">' + jugando.map(function (id) {
         var p = porId(id), m = carton(S.cartones[id]), e = estadoCarton(m, sal);
-        return '<div class="cj ' + (e.faltan <= 2 ? 'cerca' : '') + '"><div class="cab"><img src="' + p.img + '" style="object-fit:cover;object-position:50% 10%;width:4.5vh">' + p.nombre + ' · ' +
+        return '<div class="cj ' + (e.faltan <= 2 ? 'cerca' : '') + '"><div class="cab"><div class="avatar" style="' + estiloAvatar(p) + '"></div>' + p.nombre + ' · ' +
           (e.faltan === 0 ? '¡BINGO!' : e.faltan <= 2 ? '¡le faltan ' + e.faltan + '!' : 'le faltan ' + e.faltan) + (S.linea === id ? ' · 🎉 línea' : '') + '</div>' +
           htmlCarton(m, { salidas: sal, ultima: u, cw: jugando.length === 1 ? 50 : 27, cf: jugando.length === 1 ? 2.4 : 1.35, unidad: 'vw' }) + '</div>';
       }).join('') + '</div></div>' + (S.pausa ? '<div class="pausa">⏸️ PAUSA</div>' : '');
