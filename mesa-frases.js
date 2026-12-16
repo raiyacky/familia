@@ -48,6 +48,10 @@ var MF = {
   bingoMalo: ['Uy, uy, uy… ese bingo no está completo. Seguimos jugando.'],
   lineaOk: ['¡Línea correcta! Muy bien.'],
   bingoOk: ['¡Bingo correcto! ¡Tenemos ganador!'],
+  cantaBingo: ['¡Bingo! ¡{n} canta bingo!'],
+  comprobando: ['¡Alto todo el mundo! Vamos a comprobarlo…'],
+  lineaFavor: ['¡Línea correcta a favor de {n}! Seguimos jugando… ahora, a por el bingo.'],
+  bingoFavor: ['¡Bingo correcto a favor de {n}! ¡Enhorabuena!'],
   gritoLinea: ['¡Línea!'],
   gritoBingo: ['¡Bingo!']
 };

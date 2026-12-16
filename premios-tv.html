@@ -6,84 +6,85 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Premios de la Familia · TV</title>
 <style>
+  :root{--u:1vw}
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;overflow:hidden}
   body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Arial,sans-serif;color:#fff;
     background:radial-gradient(ellipse at 50% 120%,#5a3a08 0%,#1d1206 40%,#07050a 75%)}
   /* telón y focos */
-  .telon{position:fixed;top:0;bottom:0;width:9vw;z-index:1;pointer-events:none;
-    background:repeating-linear-gradient(90deg,#5c0a14 0 1.4vw,#8f1222 1.4vw 2.6vw,#5c0a14 2.6vw 3.4vw);box-shadow:0 0 4vw rgba(0,0,0,.8)}
-  .telon.izq{left:0;border-right:.4vw solid #3a050c}.telon.der{right:0;border-left:.4vw solid #3a050c}
-  .foco{position:fixed;top:-20vh;width:40vw;height:140vh;pointer-events:none;z-index:1;opacity:.18;
-    background:linear-gradient(180deg,#fff7d6,transparent 80%);filter:blur(2vw);transform-origin:50% 0}
-  .foco.a{left:10vw;animation:barre 7s ease-in-out infinite}.foco.b{right:10vw;animation:barre 7s ease-in-out infinite reverse}
+  .telon{position:fixed;top:0;bottom:0;width:calc(9*var(--u));z-index:1;pointer-events:none;
+    background:repeating-linear-gradient(90deg,#5c0a14 0 calc(1.4*var(--u)),#8f1222 calc(1.4*var(--u)) calc(2.6*var(--u)),#5c0a14 calc(2.6*var(--u)) calc(3.4*var(--u)));box-shadow:0 0 calc(4*var(--u)) rgba(0,0,0,.8)}
+  .telon.izq{left:0;border-right:calc(.4*var(--u)) solid #3a050c}.telon.der{right:0;border-left:calc(.4*var(--u)) solid #3a050c}
+  .foco{position:fixed;top:-20vh;width:calc(40*var(--u));height:140vh;pointer-events:none;z-index:1;opacity:.18;
+    background:linear-gradient(180deg,#fff7d6,transparent 80%);filter:blur(calc(2*var(--u)));transform-origin:50% 0}
+  .foco.a{left:calc(10*var(--u));animation:barre 7s ease-in-out infinite}.foco.b{right:calc(10*var(--u));animation:barre 7s ease-in-out infinite reverse}
   @keyframes barre{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
   .scan{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(180deg,rgba(0,0,0,.1) 0 2px,transparent 2px 4px)}
 
   #app{position:fixed;left:0;top:0;right:0;bottom:0;z-index:2}
-  .pantalla{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:4vh 11vw;animation:entra .5s ease-out}
+  .pantalla{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;padding:4vh calc(11*var(--u));animation:entra .5s ease-out}
   @keyframes entra{from{opacity:0;transform:scale(.97)}}
   .col{display:flex;flex-direction:column;align-items:center;text-align:center}
-  .etq{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:1.5vw;letter-spacing:.35em;color:#ffd36b;text-shadow:0 0 10px #ff9f43}
-  h1{font-weight:900;line-height:1;font-size:5.6vw;font-family:Georgia,"Times New Roman",serif;
+  .etq{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:800;font-size:calc(1.5*var(--u));letter-spacing:.35em;color:#ffd36b;text-shadow:0 0 10px #ff9f43}
+  h1{font-weight:900;line-height:1;font-size:calc(5.6*var(--u));font-family:Georgia,"Times New Roman",serif;
     background:linear-gradient(180deg,#fff8e0 0%,#ffd36b 45%,#b8862b 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 .4vw 0 #3a2405)}
-  .texto{font-size:1.9vw;opacity:.85}
-  .avatar{border-radius:50%;background-color:#21102e;background-repeat:no-repeat;border:.35vw solid var(--c);box-shadow:0 0 24px -6px var(--c);width:var(--t);height:var(--t)}
+    filter:drop-shadow(0 calc(.4*var(--u)) 0 #3a2405)}
+  .texto{font-size:calc(1.9*var(--u));opacity:.85}
+  .avatar{border-radius:50%;background-color:#21102e;background-repeat:no-repeat;border:calc(.35*var(--u)) solid var(--c);box-shadow:0 0 24px -6px var(--c);width:var(--t);height:var(--t)}
 
-  .sala{display:flex;gap:5vw;align-items:center;justify-content:center;margin-top:3vh}
-  .qr{background:#fff;padding:1.2vw;border-radius:1.6vw;box-shadow:0 0 50px -10px #ffd36b}
-  .qr svg{display:block;width:21vw;height:21vw}
-  .codigo{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;font-size:7vw;letter-spacing:.15em;color:#ffd36b;text-shadow:0 0 30px #ff9f43}
-  .url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.2vw;opacity:.7}
-  .equipo{display:flex;align-items:flex-end;justify-content:center;gap:1vw;height:32vh;margin-top:3vh}
+  .sala{display:flex;gap:calc(5*var(--u));align-items:center;justify-content:center;margin-top:3vh}
+  .qr{background:#fff;padding:calc(1.2*var(--u));border-radius:calc(1.6*var(--u));box-shadow:0 0 50px -10px #ffd36b}
+  .qr svg{display:block;width:calc(21*var(--u));height:calc(21*var(--u))}
+  .codigo{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:900;font-size:calc(7*var(--u));letter-spacing:.15em;color:#ffd36b;text-shadow:0 0 30px #ff9f43}
+  .url{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(1.2*var(--u));opacity:.7}
+  .equipo{display:flex;align-items:flex-end;justify-content:center;gap:calc(1*var(--u));height:32vh;margin-top:3vh}
   .pj{height:100%;display:flex;flex-direction:column;align-items:center;transition:.4s}
   .pj img{height:86%;width:auto;filter:drop-shadow(0 1vh 1.2vh rgba(0,0,0,.6))}
-  .pj span{font-weight:800;font-size:1.3vw;margin-top:.5vh;white-space:nowrap}
+  .pj span{font-weight:800;font-size:calc(1.3*var(--u));margin-top:.5vh;white-space:nowrap}
   .pj.fuera{opacity:.22;filter:grayscale(1)}
   .pj.dentro img{animation:bota 1.4s ease-in-out infinite}
   .pj.listo span::after{content:" ✓";color:#39ff88}
   @keyframes bota{0%,100%{transform:translateY(0)}45%{transform:translateY(-1.4vh)}}
 
   /* gala */
-  .categoria{font-size:9vw;line-height:1;filter:drop-shadow(0 0 30px #ffd36b)}
-  .nominados{display:flex;gap:3vw;margin-top:5vh}
-  .nominado{display:flex;flex-direction:column;align-items:center;gap:1.2vh;font-weight:800;font-size:1.5vw;animation:entra .5s both}
-  .sobre{position:relative;width:34vw;height:22vw;margin-top:4vh;animation:tiembla .25s ease-in-out infinite}
+  .categoria{font-size:calc(9*var(--u));line-height:1;filter:drop-shadow(0 0 30px #ffd36b)}
+  .nominados{display:flex;gap:calc(3*var(--u));margin-top:5vh}
+  .nominado{display:flex;flex-direction:column;align-items:center;gap:1.2vh;font-weight:800;font-size:calc(1.5*var(--u));animation:entra .5s both}
+  .sobre{position:relative;width:calc(34*var(--u));height:calc(22*var(--u));margin-top:4vh;animation:tiembla .25s ease-in-out infinite}
   @keyframes tiembla{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
-  .sobre .cuerpo{position:absolute;inset:0;border-radius:1vw;background:linear-gradient(135deg,#fff1c1,#e9c46a 40%,#b8862b);box-shadow:0 2vh 6vh rgba(0,0,0,.6),0 0 60px -10px #ffd36b}
+  .sobre .cuerpo{position:absolute;inset:0;border-radius:calc(1*var(--u));background:linear-gradient(135deg,#fff1c1,#e9c46a 40%,#b8862b);box-shadow:0 2vh 6vh rgba(0,0,0,.6),0 0 60px -10px #ffd36b}
   .sobre .solapa{position:absolute;left:0;right:0;top:0;height:60%;transform-origin:50% 0;
     background:linear-gradient(180deg,#f6d98a,#c9952e);clip-path:polygon(0 0,100% 0,50% 100%);animation:abre 3.2s ease-in forwards}
   @keyframes abre{0%,70%{transform:rotateX(0)}100%{transform:rotateX(180deg)}}
-  .sobre .sello{position:absolute;left:50%;top:50%;width:6vw;height:6vw;margin:-3vw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#8f0f18);
-    display:flex;align-items:center;justify-content:center;font-size:3vw;box-shadow:0 .5vh 1vh rgba(0,0,0,.5);z-index:2}
-  .ganador{display:flex;align-items:center;justify-content:center;gap:4vw;width:100%}
+  .sobre .sello{position:absolute;left:50%;top:50%;width:calc(6*var(--u));height:calc(6*var(--u));margin:-calc(3*var(--u));border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff6b6b,#8f0f18);
+    display:flex;align-items:center;justify-content:center;font-size:calc(3*var(--u));box-shadow:0 .5vh 1vh rgba(0,0,0,.5);z-index:2}
+  .ganador{display:flex;align-items:center;justify-content:center;gap:calc(4*var(--u));width:100%}
   .cuerpos{display:flex;align-items:flex-end;height:76vh;position:relative}
   .cuerpos img{height:100%;width:auto;filter:drop-shadow(0 0 40px var(--c));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
   .cuerpos.varios img{height:78%}
   @keyframes salta{from{transform:translateY(40vh) scale(.6);opacity:0}}
-  .trofeo{font-size:9vw;filter:drop-shadow(0 0 40px #ffd36b);animation:gira 1s cubic-bezier(.2,1.6,.4,1) both,flota 2s 1s ease-in-out infinite}
+  .trofeo{font-size:calc(9*var(--u));filter:drop-shadow(0 0 40px #ffd36b);animation:gira 1s cubic-bezier(.2,1.6,.4,1) both,flota 2s 1s ease-in-out infinite}
   @keyframes gira{from{transform:rotate(-200deg) scale(0)}}
   @keyframes flota{50%{transform:translateY(-1.5vh)}}
-  .votos-cat{display:flex;gap:2vw;margin-top:3vh}
-  .votos-cat div{display:flex;align-items:center;gap:.8vw;font-weight:900;font-size:1.8vw}
+  .votos-cat{display:flex;gap:calc(2*var(--u));margin-top:3vh}
+  .votos-cat div{display:flex;align-items:center;gap:calc(.8*var(--u));font-weight:900;font-size:calc(1.8*var(--u))}
 
-  .medallero{display:flex;align-items:flex-end;gap:2vw;height:64vh;margin-top:2vh}
-  .puesto{display:flex;flex-direction:column;align-items:center;width:19vw;animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
+  .medallero{display:flex;align-items:flex-end;gap:calc(2*var(--u));height:64vh;margin-top:2vh}
+  .puesto{display:flex;flex-direction:column;align-items:center;width:calc(19*var(--u));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
   .puesto img{width:auto;height:58%;filter:drop-shadow(0 1vh 1.5vh rgba(0,0,0,.6))}
-  .puesto .caja{flex:1;width:100%;border-radius:1vw 1vw 0 0;padding:1.2vh .8vw;text-align:center;
+  .puesto .caja{flex:1;width:100%;border-radius:calc(1*var(--u)) calc(1*var(--u)) 0 0;padding:1.2vh calc(.8*var(--u));text-align:center;
     background:linear-gradient(180deg,rgba(255,211,107,.28),rgba(255,211,107,.05));border:1px solid rgba(255,211,107,.4)}
-  .puesto b{display:block;font-size:1.6vw}
-  .puesto em{display:block;font-style:normal;font-size:2.4vw;margin:.4vh 0}
-  .puesto span{display:block;font-size:1vw;opacity:.85;line-height:1.3}
+  .puesto b{display:block;font-size:calc(1.6*var(--u))}
+  .puesto em{display:block;font-style:normal;font-size:calc(2.4*var(--u));margin:.4vh 0}
+  .puesto span{display:block;font-size:calc(1*var(--u));opacity:.85;line-height:1.3}
 
-  .estado{position:fixed;z-index:60;right:1.5vw;bottom:1.5vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1vw;opacity:.75;display:flex;gap:1vw;align-items:center}
-  .estado button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.5vh 1vw;cursor:pointer}
-  .punto{display:inline-block;width:.8vw;height:.8vw;border-radius:50%;background:#ff4f4f;margin-right:.4vw;vertical-align:middle}
+  .estado{position:fixed;z-index:60;right:calc(1.5*var(--u));bottom:1.5vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:calc(1*var(--u));opacity:.75;display:flex;gap:calc(1*var(--u));align-items:center}
+  .estado button{font:inherit;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:.5vh calc(1*var(--u));cursor:pointer}
+  .punto{display:inline-block;width:calc(.8*var(--u));height:calc(.8*var(--u));border-radius:50%;background:#ff4f4f;margin-right:calc(.4*var(--u));vertical-align:middle}
   .punto.ok{background:#39ff88;box-shadow:0 0 8px #39ff88}
   #arranque{position:fixed;z-index:70;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;
     background:rgba(7,5,10,.94);cursor:pointer;text-align:center}
-  .boton{font-weight:900;font-size:2.4vw;color:#1a0620;padding:2vh 4vw;border-radius:1.4vw;border:0;cursor:pointer;
+  .boton{font-weight:900;font-size:calc(2.4*var(--u));color:#1a0620;padding:2vh calc(4*var(--u));border-radius:calc(1.4*var(--u));border:0;cursor:pointer;
     background:linear-gradient(180deg,#fff1c1,#e9c46a);box-shadow:0 .6vh 0 #8a5a12,0 0 40px -6px #ffd36b}
   #confeti{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40}
 </style>
@@ -93,6 +94,7 @@
 <meta name="apple-mobile-web-app-title" content="Familia">
 <meta name="theme-color" content="#0b0418">
 <style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+<script>/* Unidad de la tele: 1% del ancho, pero sin salirse por alto en pantallas menos panorámicas */function ajustarU(){document.documentElement.style.setProperty('--u',Math.min(innerWidth,innerHeight*16/9)/100+'px')}ajustarU();addEventListener('resize',ajustarU);</script>
 </head>
 <body>
 <div class="foco a"></div><div class="foco b"></div>
@@ -102,11 +104,11 @@
 <div class="scan"></div>
 <div class="estado"><span id="conx"><i class="punto"></i>Conectando…</span><button id="btnVoz" onclick="alternarVoz()">🔊 Voz</button></div>
 <div id="arranque" onclick="arrancar()">
-  <div style="font-size:9vw">🏆</div>
+  <div style="font-size:calc(9*var(--u))">🏆</div>
   <h1>PREMIOS DE LA FAMILIA</h1>
   <p class="texto">Gala 2026 · Pantalla de la tele</p>
   <button class="boton">PULSA OK PARA EMPEZAR</button>
-  <p class="texto" style="font-size:1.4vw;opacity:.6">(así se activa la voz del presentador)</p>
+  <p class="texto" style="font-size:calc(1.4*var(--u));opacity:.6">(así se activa la voz del presentador)</p>
 </div>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
@@ -243,7 +245,7 @@ function pintar() {
         '<div class="col"><p class="texto">Escanead el QR con la cámara del iPhone<br>o escribid el código:</p><div class="codigo">' + (codigo || '····') + '</div>' +
         '<p class="url">' + url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '</p>' +
         '<p class="texto" style="margin-top:2vh">' + (jugando.length >= 1 ? 'Cuando estéis todos, pulsad <b>EMPEZAR</b> en un móvil' : 'Esperando a los invitados…') + '</p></div></div>'
-      : '<p class="texto" style="margin-top:3vh;font-size:2.4vw">📱 Votad las ' + CATEGORIAS.length + ' categorías en vuestro móvil</p>' +
+      : '<p class="texto" style="margin-top:3vh;font-size:calc(2.4*var(--u))">📱 Votad las ' + CATEGORIAS.length + ' categorías en vuestro móvil</p>' +
         '<p class="texto" style="margin-top:1vh">Han votado ' + L.length + ' de ' + jugando.length + '</p>') +
       '<div class="equipo">' + FAMILIA.map(function (p) {
         var dentro = jugando.indexOf(p.id) >= 0;
@@ -256,11 +258,11 @@ function pintar() {
       h = '<div class="pantalla"><div class="col">' + cab + '<div class="categoria" style="margin-top:2vh">' + c.e + '</div>' +
         '<h1 style="margin-top:1vh">' + c.t + '</h1><p class="texto" style="margin-top:1.5vh;font-style:italic">«' + c.d + '»</p>' +
         '<div class="etq" style="margin-top:5vh">LOS NOMINADOS</div><div class="nominados">' + FAMILIA.map(function (p, i) {
-          return '<div class="nominado" style="animation-delay:' + (.6 + i * .35) + 's">' + av(p, '11vw') + p.nombre + '</div>';
+          return '<div class="nominado" style="animation-delay:' + (.6 + i * .35) + 's">' + av(p, 'calc(11*var(--u))') + p.nombre + '</div>';
         }).join('') + '</div></div></div>';
     } else if (S.paso === 'sobre') {
-      h = '<div class="pantalla"><div class="col">' + cab + '<h1 style="margin-top:1vh;font-size:4.4vw">' + c.e + ' ' + c.t + '</h1>' +
-        '<p class="texto" style="margin-top:2vh;font-size:2.6vw">Y el premio es para…</p>' +
+      h = '<div class="pantalla"><div class="col">' + cab + '<h1 style="margin-top:1vh;font-size:calc(4.4*var(--u))">' + c.e + ' ' + c.t + '</h1>' +
+        '<p class="texto" style="margin-top:2vh;font-size:calc(2.6*var(--u))">Y el premio es para…</p>' +
         '<div class="sobre"><div class="cuerpo"></div><div class="solapa"></div><div class="sello">🏆</div></div></div></div>';
     } else {
       var varios = r.gan.length > 1;
@@ -268,12 +270,12 @@ function pintar() {
         '<div class="cuerpos' + (varios ? ' varios' : '') + '">' + (r.gan.length ? r.gan.map(function (id, i) {
           var p = porId(id); return '<img src="' + p.img + '" style="--c:' + p.color + ';animation-delay:' + (i * .15) + 's">';
         }).join('') : '<div class="categoria">🦗</div>') + '</div>' +
-        '<div class="col" style="max-width:44vw">' + cab + '<div class="trofeo" style="margin-top:1vh">🏆</div>' +
+        '<div class="col" style="max-width:calc(44*var(--u))">' + cab + '<div class="trofeo" style="margin-top:1vh">🏆</div>' +
           '<p class="texto" style="margin-top:1vh">' + c.e + ' ' + c.t + '</p>' +
-          '<h1 style="margin-top:1.5vh;font-size:5vw">' + (r.gan.length ? nombres(r.gan) : 'Desierto') + '</h1>' +
+          '<h1 style="margin-top:1.5vh;font-size:calc(5*var(--u))">' + (r.gan.length ? nombres(r.gan) : 'Desierto') + '</h1>' +
           (varios ? '<p class="texto" style="margin-top:1vh">¡EMPATE!</p>' : '') +
-          '<div class="votos-cat">' + FAMILIA.map(function (p) { return '<div>' + av(p, '3.6vw') + r.conteo[p.id] + '</div>'; }).join('') + '</div>' +
-          '<p class="texto" style="margin-top:3vh;font-size:1.4vw;opacity:.6">Pulsad <b>SIGUIENTE PREMIO</b> en un móvil</p>' +
+          '<div class="votos-cat">' + FAMILIA.map(function (p) { return '<div>' + av(p, 'calc(3.6*var(--u))') + r.conteo[p.id] + '</div>'; }).join('') + '</div>' +
+          '<p class="texto" style="margin-top:3vh;font-size:calc(1.4*var(--u));opacity:.6">Pulsad <b>SIGUIENTE PREMIO</b> en un móvil</p>' +
         '</div></div></div>';
     }
   } else if (S.f === 'final') {
@@ -285,7 +287,7 @@ function pintar() {
           '<div class="caja"><b>' + p.nombre + '</b><em>' + (x.premios.length ? x.premios.map(function () { return '🏆'; }).join('') : '—') + '</em>' +
           '<span>' + x.premios.map(function (ci) { return CATEGORIAS[ci].e + ' ' + CATEGORIAS[ci].t; }).join('<br>') + '</span></div></div>';
       }).join('') + '</div>' +
-      '<p class="texto" style="margin-top:1.5vh;font-size:1.4vw;opacity:.6">Feliz Navidad 🎄 · Pulsad OTRA GALA en un móvil</p></div></div>';
+      '<p class="texto" style="margin-top:1.5vh;font-size:calc(1.4*var(--u));opacity:.6">Feliz Navidad 🎄 · Pulsad OTRA GALA en un móvil</p></div></div>';
   }
   app.innerHTML = h;
 }

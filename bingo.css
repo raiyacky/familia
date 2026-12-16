@@ -9,6 +9,10 @@
 .carton span.v{background:#c94b4b}
 .carton span.m::after{content:"";position:absolute;inset:12%;border-radius:50%;background:rgba(227,36,43,.55);border:2px solid #a0151b}
 .carton span.u{animation:marca .9s ease-out 2}
+.carton span.ok{background:#9fe3b0}
+.carton span.falta{outline:3px solid #e3242b;outline-offset:-3px;opacity:.7}
+.carton span[data-sel]{cursor:pointer}
+.carton span[data-sel]:active{transform:scale(.9)}
 @keyframes marca{50%{transform:scale(1.25);background:#ffd36b}}
 .panel90{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
 .panel90 span{aspect-ratio:1.3;border-radius:5px;background:rgba(255,255,255,.06);font:800 11px ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;opacity:.5}

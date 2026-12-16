@@ -105,7 +105,9 @@ function entrar(c) {
   try { var g = JSON.parse(sessionStorage.getItem('pm_votos_' + sala)); if (g) { misVotos = g.v || {}; cat = g.cat || 0; enviados = !!g.enviados; } } catch (e) {}
   mostrar('<div class="etq">SALA ' + sala + '</div><h1>Conectando…</h1><div class="grande">📡</div>');
   temas = temasDe('P' + sala);
-  conectarBroker(brokerDe(sala), function (c2) {
+  var intentos = 0;
+  (function probar() { conectarBroker(brokerDe(sala), function (c2) {
+    if (!c2 && ++intentos < 3) return probar();   // el primer intento a veces tarda: se reintenta solo
     if (!c2) { estadoConexion(false, 'Sin conexión'); return pedirCodigo('No se ha podido conectar. ¿Hay internet?'); }
     cliente = c2;
     cliente.subscribe(temas.baja, { qos: 1 });
@@ -114,7 +116,7 @@ function entrar(c) {
     cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
     estadoConexion(true, 'Sala ' + sala);
     setTimeout(function () { if (!V) mostrar('<div class="etq">SALA ' + sala + '</div><h1>Buscando la tele…</h1><div class="grande">📺</div><p class="texto">Comprueba que la gala está abierta en la tele y que el código es correcto.</p><button class="boton sec" onclick="cambiarSala()">Cambiar código</button>'); }, 4000);
-  });
+  }); })();
 }
 function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('pm_sala'); pedirCodigo(); }
 function elegir(id) { miId = id; sessionStorage.setItem('pm_id_' + sala, id); enviar({ t: 'unir', id: id }); ultimaClave = ''; pintar(); }

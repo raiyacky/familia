@@ -5,23 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juegos de la Familia · Tele</title>
 <style>
+  :root{--u:1vw}
   /* Pantalla de la tele: se elige el juego con las flechas del mando y OK */
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;overflow:hidden;
     background:linear-gradient(180deg,#0b0418 0%,#2a0b3d 45%,#6d1442 62%,#12030f 63%,#07020a 100%);
     display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-  .moneda{font:800 1.6vw monospace;letter-spacing:.3em;color:#00f0ff;text-shadow:0 0 10px #00f0ff}
-  h1{margin-top:1.5vh;font-size:6vw;font-weight:900;line-height:1;color:#ffe08a;text-shadow:0 .4vw 0 #3b0a3f,0 0 2vw rgba(255,79,139,.6)}
-  .sub{margin-top:1.5vh;font-size:1.8vw;opacity:.8}
-  .juegos{display:flex;gap:2.5vw;margin-top:6vh}
-  .juegos a{display:block;width:21vw;padding:4vh 2vw;border-radius:2vw;text-decoration:none;color:#fff;outline:none;
-    background:rgba(255,255,255,.08);border:.35vw solid rgba(255,255,255,.2);transition:transform .15s,border-color .15s,background .15s}
-  .juegos a:focus,.juegos a.sel{transform:scale(1.08);border-color:#ffe08a;background:rgba(255,224,138,.18);box-shadow:0 0 4vw -1vw #ffe08a}
-  .juegos i{display:block;font-style:normal;font-size:7vw}
-  .juegos b{display:block;margin-top:2vh;font-size:2.4vw}
-  .juegos span{display:block;margin-top:1vh;font-size:1.4vw;opacity:.75}
-  .pie{margin-top:6vh;font-size:1.4vw;opacity:.6}
+  .moneda{font:800 calc(1.6*var(--u)) monospace;letter-spacing:.3em;color:#00f0ff;text-shadow:0 0 10px #00f0ff}
+  h1{margin-top:1.5vh;font-size:calc(6*var(--u));font-weight:900;line-height:1;color:#ffe08a;text-shadow:0 calc(.4*var(--u)) 0 #3b0a3f,0 0 calc(2*var(--u)) rgba(255,79,139,.6)}
+  .sub{margin-top:1.5vh;font-size:calc(1.8*var(--u));opacity:.8}
+  .juegos{display:flex;gap:calc(2.5*var(--u));margin-top:6vh}
+  .juegos a{display:block;width:calc(21*var(--u));padding:4vh calc(2*var(--u));border-radius:calc(2*var(--u));text-decoration:none;color:#fff;outline:none;
+    background:rgba(255,255,255,.08);border:calc(.35*var(--u)) solid rgba(255,255,255,.2);transition:transform .15s,border-color .15s,background .15s}
+  .juegos a:focus,.juegos a.sel{transform:scale(1.08);border-color:#ffe08a;background:rgba(255,224,138,.18);box-shadow:0 0 calc(4*var(--u)) -calc(1*var(--u)) #ffe08a}
+  .juegos i{display:block;font-style:normal;font-size:calc(7*var(--u))}
+  .juegos b{display:block;margin-top:2vh;font-size:calc(2.4*var(--u))}
+  .juegos span{display:block;margin-top:1vh;font-size:calc(1.4*var(--u));opacity:.75}
+  .pie{margin-top:6vh;font-size:calc(1.4*var(--u));opacity:.6}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
@@ -30,6 +31,7 @@
 <meta name="theme-color" content="#0b0418">
 <style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
+<script>/* Unidad de la tele: 1% del ancho, pero sin salirse por alto en pantallas menos panorámicas */function ajustarU(){document.documentElement.style.setProperty('--u',Math.min(innerWidth,innerHeight*16/9)/100+'px')}ajustarU();addEventListener('resize',ajustarU);</script>
 </head>
 <body>
   <div class="moneda">INSERT COIN · NAVIDAD 2026</div>

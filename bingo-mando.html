@@ -24,6 +24,13 @@
   .faltan{font-size:20px;font-weight:900}
   .faltan.cerca{color:#ffd36b;animation:late 1s ease-in-out infinite}
   .gran-msg{font-size:44px;font-weight:900;line-height:1}
+  .cabeza{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;width:min(100%,560px);padding:8px 10px;border-radius:16px;background:rgba(7,6,12,.92);border:1px solid rgba(255,255,255,.15)}
+  .previas{display:flex;gap:5px;margin-top:4px}
+  .previas span{font:800 12px ui-monospace,Menlo,monospace;background:rgba(255,211,107,.2);border-radius:999px;padding:3px 7px}
+  .cantar{position:fixed;z-index:10;left:0;right:0;bottom:0;display:flex;gap:8px;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,4,10,.95) 35%)}
+  .cantar .boton{min-width:0;flex:1;max-width:180px;padding:15px 10px}
+  .cantar .boton.sec{flex:none;max-width:none}
+  .capa-canto{position:fixed;inset:0;z-index:15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(5,4,10,.9);text-align:center;padding:20px}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
@@ -48,7 +55,8 @@
 <script src="mesa.js"></script>
 <script src="bingo-comun.js"></script>
 <script>
-/* MI CARTÓN: el móvil se une a la sala de la tele, elige personaje y ve su cartón, que se marca solo. */
+/* MIS CARTONES: el móvil se une a la sala de la tele, elige personaje y coge los cartones que quiera.
+   Cada uno marca sus números y canta LÍNEA o BINGO; la tele lo comprueba. */
 var cid = sessionStorage.getItem('bm_cid') || ('b' + Math.random().toString(36).slice(2, 10));
 sessionStorage.setItem('bm_cid', cid);
 var sala = (new URLSearchParams(location.search).get('sala') || sessionStorage.getItem('bm_sala') || '').toUpperCase();
@@ -70,7 +78,9 @@ function entrar(c) {
   miId = sessionStorage.getItem('bm_id_' + sala);
   mostrar('<div class="etq">SALA ' + sala + '</div><h1>Conectando…</h1><div class="grande">📡</div>');
   temas = temasDe('B' + sala);
-  conectarBroker(brokerDe(sala), function (c2) {
+  var intentos = 0;
+  (function probar() { conectarBroker(brokerDe(sala), function (c2) {
+    if (!c2 && ++intentos < 3) return probar();   // el primer intento a veces tarda: se reintenta solo
     if (!c2) { estadoConexion(false, 'Sin conexión'); return pedirCodigo('No se ha podido conectar. ¿Hay internet?'); }
     cliente = c2;
     cliente.subscribe(temas.baja, { qos: 1 });
@@ -79,7 +89,7 @@ function entrar(c) {
     cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
     estadoConexion(true, 'Sala ' + sala);
     setTimeout(function () { if (!V) mostrar('<div class="etq">SALA ' + sala + '</div><h1>Buscando la tele…</h1><div class="grande">📺</div><p class="texto">Comprueba que el Bingo está abierto en la tele y que el código es correcto.</p><button class="boton sec" onclick="cambiarSala()">Cambiar código</button>'); }, 4000);
-  });
+  }); })();
 }
 function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('bm_sala'); pedirCodigo(); }
 function elegir(id) { miId = id; sessionStorage.setItem('bm_id_' + sala, id); enviar({ t: 'unir', id: id }); ultimaClave = ''; pintar(); }
@@ -97,10 +107,23 @@ function recibir(v) {
   pintar();
 }
 
+/* Mis marcas: { código del cartón: { número: 1 } } (se guardan por si se recarga la página) */
+var marcas = {};
+try { marcas = JSON.parse(sessionStorage.getItem('bm_marcas_' + sala)) || {}; } catch (e) {}
+function guardarMarcas() { try { sessionStorage.setItem('bm_marcas_' + sala, JSON.stringify(marcas)); } catch (e) {} }
+function tocar(cod, n) {
+  if (!V || V.f !== 'juego') return;
+  var m = marcas[cod] = marcas[cod] || {};
+  if (m[n]) delete m[n]; else m[n] = 1;
+  guardarMarcas(); ultimaClave = ''; pintar();
+}
+function cantar(tipo) { if (!V || V.f !== 'juego' || V.canto) return; enviar({ t: 'cantar', tipo: tipo }); Mesa.aviso(tipo === 'linea' ? '🎉 ¡Has cantado LÍNEA! Mira la tele' : '🎉 ¡Has cantado BINGO! Mira la tele', 3000); }
+function nMarcas() { var n = 0; for (var k in marcas) for (var x in marcas[k]) n++; return n; }
+
 function pintar() {
   if (!V) return;
   var dentro = miId && V.jug[cid] === miId;
-  var clave = [V.f, V.orden.length, V.pausa, dentro, miId, JSON.stringify(V.jug), V.linea, V.ganador, V.cartones[miId]].join('|');
+  var clave = [V.f, V.orden.length, V.pausa, dentro, miId, JSON.stringify(V.jug), V.linea, V.ganador, JSON.stringify(V.cartones[miId]), JSON.stringify(V.canto), nMarcas(), innerWidth].join('|');
   if (clave === ultimaClave) return;
   ultimaClave = clave;
   var cogidos = {}; for (var c in V.jug) if (c !== cid) cogidos[V.jug[c]] = true;
@@ -112,37 +135,58 @@ function pintar() {
       return '<button ' + (cogidos[p.id] ? 'disabled' : '') + ' onclick="elegir(\'' + p.id + '\')">' + av(p, 84) + p.nombre + (cogidos[p.id] ? '<small>Ya está cogido</small>' : '') + '</button>';
     }).join('') + '</div>');
   }
-  var yo = porId(miId), cod = V.cartones[miId], m = cod ? carton(cod) : null, sal = aMapa(V.orden), u = V.orden[V.orden.length - 1];
-  var cw = Math.min(innerWidth - 20, 560), e = m ? estadoCarton(m, sal) : null;
+  var yo = porId(miId), mios = V.cartones[miId] || [], u = V.orden[V.orden.length - 1];
+  var cw = Math.min(innerWidth - 20, 560), cf = Math.max(14, cw / 20);
+  // las marcas de cartones que ya no tengo, fuera
+  for (var k in marcas) if (mios.indexOf(k) < 0) delete marcas[k];
 
   if (V.f === 'sala') {
-    return mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(yo, 90) + '<h1>¡Ya estás aquí, ' + yo.nombre + '!</h1>' +
-      '<p class="texto">Este es tu cartón. Se marca solo cuando salen las bolas.</p>' + (m ? htmlCarton(m, { cw: cw, cf: Math.max(14, cw / 20) }) : '') +
+    return mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(yo, 70) + '<h1>¡Ya estás aquí, ' + yo.nombre + '!</h1>' +
+      '<p class="texto">Coge los cartones que quieras. Tú marcas los números y tú cantas: ¡que no se te pase ninguno!</p>' +
+      '<div class="botones"><button class="boton sec" onclick="enviar({t:\'menos\'})" ' + (mios.length > 1 ? '' : 'disabled') + '>➖ Quitar</button>' +
+      '<b style="font-size:20px">🎟️ ' + mios.length + (mios.length === 1 ? ' cartón' : ' cartones') + '</b>' +
+      '<button class="boton sec" onclick="enviar({t:\'mas\'})">➕ Otro cartón</button></div>' +
+      mios.map(function (cod) { return htmlCarton(carton(cod), { cw: Math.min(cw, 340), cf: 13 }); }).join('') +
       '<p class="texto">Jugadores: ' + nJug + ' de 4. Mira la tele 📺</p>' +
       '<button class="boton" onclick="enviar({t:\'empezar\'})">' + (nJug < 4 ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
       '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>', 'arriba');
   }
   if (V.f === 'juego') {
     var nueva = u !== ultimaBola; ultimaBola = u;
-    if (V.linea === miId && !avisado.linea) { avisado.linea = 1; Mesa.aviso('🎉 ¡Has cantado LÍNEA!', 4000); confeti([yo.color], 120); }
-    else if (V.linea && V.linea !== miId && !avisado.linea) { avisado.linea = 1; Mesa.aviso('🎉 Línea de ' + porId(V.linea).nombre, 3000); }
-    return mostrar('<div class="etq">BOLA ' + V.orden.length + ' DE 90' + (V.pausa ? ' · ⏸️ PAUSA' : '') + '</div>' +
-      '<div class="arriba-bola"><div class="bola ' + (nueva ? 'sale' : '') + '" style="--b:96px">' + (u || '🎄') + '</div><div style="text-align:left"><div class="texto">' + (u ? cantoBola(u) : '¡Que gire el bombo!') + '</div>' +
-      '<div class="faltan ' + (e.faltan <= 2 ? 'cerca' : '') + '">' + (e.faltan <= 2 ? '¡Te faltan ' + e.faltan + '!' : 'Te faltan ' + e.faltan) + '</div></div></div>' +
-      htmlCarton(m, { salidas: sal, ultima: u, cw: cw, cf: Math.max(14, cw / 20) }) +
-      (V.linea ? '<p class="texto">' + (V.linea === miId ? '🎉 ¡Tu línea!' : 'Línea de ' + porId(V.linea).nombre) + ' · ahora, a por el bingo</p>' : '<p class="texto">Primero línea (una fila entera) y luego bingo (el cartón entero)</p>') +
-      '<button class="boton sec" onclick="enviar({t:\'pausa\'})">' + (V.pausa ? '▶️ SEGUIR' : '⏸️ PAUSA') + '</button>', 'arriba fijo');
+    var pan = app.querySelector('.pantalla'), scroll = pan ? pan.scrollTop : 0;
+    var canto = V.canto, capa = '';
+    if (canto) {
+      var pc = porId(canto.id), nom = canto.tipo === 'linea' ? 'LÍNEA' : 'BINGO', mio = canto.id === miId;
+      capa = '<div class="capa-canto">' + av(pc, 70) + '<div class="gran-msg" style="font-size:30px">' + (mio ? '¡Has cantado ' + nom + '!' : '¡' + pc.nombre + ' canta ' + nom + '!') + '</div>' +
+        (canto.fase === 'comprobando' ? '<p class="texto">⏳ Comprobando en la tele…</p>' :
+          '<div class="gran-msg" style="font-size:26px;color:' + (canto.ok ? '#7dffb3' : '#ff8a8a') + '">' + (canto.ok ? '✅ ' + nom + (canto.tipo === 'linea' ? ' CORRECTA' : ' CORRECTO') : '❌ ' + nom + (canto.tipo === 'linea' ? ' FALSA' : ' FALSO')) + '</div>' +
+          '<p class="texto">' + (canto.ok ? 'A favor de: ' + pc.nombre : 'Seguimos jugando…') + '</p>') + '</div>';
+    }
+    mostrar('<div class="cabeza"><div class="bola ' + (nueva ? 'sale' : '') + '" style="--b:74px">' + (u || '🎄') + '</div>' +
+      '<div style="text-align:left;flex:1"><div class="etq">BOLA ' + V.orden.length + ' DE 90' + (V.pausa ? ' · ⏸️ PAUSA' : '') + '</div><div class="texto" style="font-weight:800">' + (u ? cantoBola(u) : '¡Que gire el bombo!') + '</div>' +
+      '<div class="previas">' + V.orden.slice(-5, -1).reverse().map(function (n) { return '<span>' + n + '</span>'; }).join('') + '</div></div></div>' +
+      '<p class="peq">Toca tus números para marcarlos' + (V.linea ? ' · Ya hay línea (' + porId(V.linea).nombre + '): ¡a por el bingo!' : '') + '</p>' +
+      mios.map(function (cod) { return htmlCarton(carton(cod), { marcas: marcas[cod] || {}, tocar: cod, cw: cw, cf: cf }); }).join('') +
+      '<div style="height:90px"></div>' +
+      '<div class="cantar">' + (V.linea ? '' : '<button class="boton" ' + (canto ? 'disabled' : '') + ' onclick="cantar(\'linea\')">¡LÍNEA!</button>') +
+      '<button class="boton rojo" ' + (canto ? 'disabled' : '') + ' onclick="cantar(\'bingo\')">¡BINGO!</button>' +
+      '<button class="boton sec" ' + (canto ? 'disabled' : '') + ' onclick="enviar({t:\'pausa\'})">' + (V.pausa ? '▶️' : '⏸️') + '</button></div>' + capa, 'arriba fijo');
+    var pan2 = app.querySelector('.pantalla'); if (pan2) pan2.scrollTop = scroll;
+    return;
   }
   // fin
-  avisado = {}; ultimaBola = null;
+  ultimaBola = null;
   var g = porId(V.ganador), gano = V.ganador === miId;
   if (gano) confeti([yo.color], 220);
-  mostrar('<div class="gran-msg">' + (gano ? '🎉 ¡BINGO!' : '🎱 ¡Bingo!') + '</div>' + av(g, 110) + '<h1>' + (gano ? '¡Has ganado!' : 'Gana ' + g.nombre) + '</h1>' +
-    (m ? '<p class="texto">Tu cartón: te faltaban ' + e.faltan + '</p>' + htmlCarton(m, { salidas: sal, cw: Math.min(cw, 340), cf: 13 }) : '') +
-    '<button class="boton" onclick="enviar({t:\'otra\'})">OTRA PARTIDA</button>');
+  mostrar('<div class="gran-msg">' + (gano ? '🎉 ¡BINGO!' : '🎱 ¡Bingo!') + '</div>' + av(g, 110) + '<h1>' + (gano ? '¡Has ganado!' : 'Bingo a favor de ' + g.nombre) + '</h1>' +
+    '<p class="texto">Con ' + V.orden.length + ' bolas</p>' +
+    '<button class="boton" onclick="enviar({t:\'otra\'})">🔁 VOLVER A JUGAR</button>' +
+    '<button class="boton sec" onclick="enviar({t:\'sala\'})">🏠 VOLVER A LA SALA</button>' +
+    '<p class="peq">En la sala se pueden cambiar los cartones</p>');
 }
 
 window.addEventListener('resize', function () { ultimaClave = ''; pintar(); });
+/* Si se recarga el móvil, que no pierda las marcas de esta sala */
 if (sala) entrar(sala); else pedirCodigo();
 </script>
 </body>

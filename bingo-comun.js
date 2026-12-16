@@ -27,14 +27,16 @@ function estadoCarton(m, salidas) {
   return { linea: lineas.some(Boolean), bingo: lineas.every(Boolean), faltan: m.reduce(function (s, f) { return s + f.filter(function (n) { return n && !salidas[n]; }).length; }, 0) };
 }
 function aMapa(lista) { var o = {}; (lista || []).forEach(function (n) { o[n] = 1; }); return o; }
-/* o = { salidas, ultima, cw (ancho px), cf (tamaño de letra px), unidad ('vw') } */
+/* o = { salidas (marcadas en rojo), ultima, marcas (las que marca el jugador), tocar (código del cartón: se puede tocar),
+         verde (al comprobar: verde lo que ha salido, rojo lo que falta), cw (ancho), cf (letra), unidad ('px' o 'vw') } */
 function htmlCarton(m, o) {
-  o = o || {}; var u = o.unidad || 'px';
-  return '<div class="carton" style="' + (o.cw ? '--cw:' + o.cw + u + ';' : '') + (o.cf ? '--cf:' + o.cf + u : '') + '">' + [0, 1, 2].map(function (f) {
+  o = o || {};
+  var med = function (v) { return o.unidad === 'u' ? 'calc(' + v + '*var(--u))' : v + (o.unidad || 'px'); };   // 'u' = unidad de la tele
+  return '<div class="carton" style="' + (o.cw ? '--cw:' + med(o.cw) + ';' : '') + (o.cf ? '--cf:' + med(o.cf) : '') + '">' + [0, 1, 2].map(function (f) {
     return m[f].map(function (n) {
       if (!n) return '<span class="v"></span>';
-      var cl = (o.salidas && o.salidas[n] ? 'm ' : '') + (o.ultima === n ? 'u' : '');
-      return '<span class="' + cl + '">' + n + '</span>';
+      var cl = o.verde ? (o.salidas[n] ? 'ok' : 'falta') : ((o.salidas && o.salidas[n]) || (o.marcas && o.marcas[n]) ? 'm ' : '') + (o.ultima === n ? 'u' : '');
+      return '<span class="' + cl + '"' + (o.tocar ? ' data-sel tabindex="0" onclick="tocar(\'' + o.tocar + '\',' + n + ')"' : '') + '>' + n + '</span>';
     }).join('');
   }).join('') + '</div>';
 }
