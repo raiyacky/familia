@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>El Mentiroso</title>
+<link rel="stylesheet" href="mesa.css">
+<style>
+  .rivales{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .rival{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);min-width:70px}
+  .rival.turno{background:rgba(125,255,179,.16);box-shadow:0 0 0 2px #7dffb3}
+  .montón{position:relative;width:90px;height:96px;margin:4px auto}
+  .montón .carta{position:absolute;left:16px;top:6px}
+  .dice{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px;font-size:15px;max-width:360px}
+  .dice b{color:#ffe08a}
+  .numeros{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,360px)}
+  .numeros button{appearance:none;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:8px 2px;font:800 12px -apple-system,sans-serif;cursor:pointer}
+  .numeros button.on{border-color:#ffe08a;background:rgba(255,211,107,.25)}
+  .info{font-size:13px;opacity:.85}
+  .grito{font-size:34px;font-weight:900}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <button id="btnVoz" class="on" onclick="alternarVoz()">🔊 Voz</button>
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="familia.js"></script>
+<script src="voces/indice.js"></script>
+<script src="conexion.js"></script>
+<script src="mesa-frases.js"></script>
+<script src="mesa.js"></script>
+<script>
+/* EL MENTIROSO: se reparte toda la baraja. Por turnos se echan de 1 a 3 cartas boca abajo diciendo qué número son
+   (el que abre la ronda elige el número; los demás tienen que seguir con ese). El siguiente puede gritar «¡Mentiroso!»:
+   si mentía, el mentiroso se lleva el montón; si no, se lo lleva el que desconfió. Gana quien se quede sin cartas. */
+var G = null;
+function nuevo(jug) {
+  var b = nuevaBaraja();
+  G = { jug: barajar(jug).map(function (j) { return { id: j.id, maquina: j.maquina, mano: [] }; }), t: 0, pila: [], num: null, ultima: null, pendiente: null, sel: [] };
+  b.forEach(function (c, i) { G.jug[i % G.jug.length].mano.push(c); });
+  decir(mf('empieza'));
+  turno();
+}
+function actual() { return G.jug[G.t]; }
+function ordenar(m) { return m.sort(function (x, y) { return x.r - y.r || x.p - y.p; }); }
+function nombre(j) { return porId(j.id).nombre; }
+function siguiente() { G.t = (G.t + 1) % G.jug.length; turno(); }
+
+function turno() {
+  var a = actual(); G.sel = []; G.elegido = null;
+  if (a.maquina) { G.fase = 'maquina'; pintar(); setTimeout(maquina, 1300); return; }
+  Mesa.pasa(a.id, function () { G.fase = G.ultima ? 'decidir' : 'jugar'; pintar(); });
+}
+
+/* ---------- Acciones ---------- */
+function meLoCreo() {
+  if (G.pendiente) { var g = G.pendiente; decir(mf('sinCartas', nombre(g))); return Mesa.ganador(g.id, '<p class="texto">Se ha quedado sin cartas y nadie le ha pillado.</p>', function () { nuevo(Mesa.jugadores); }); }
+  G.fase = 'jugar'; pintar();
+}
+function acusar() {
+  var a = actual(), u = G.ultima, mentira = u.cartas.some(function (c) { return c.n !== u.num; });
+  var pierde = mentira ? u.j : a;
+  pierde.mano = ordenar(pierde.mano.concat(G.pila));
+  decir(MF_PERSONAJE.mentiroso[a.id], a.id);
+  decir(mf(mentira ? 'pillado' : 'verdad', nombre(pierde)), null, true);
+  var gana = mentira ? a : u.j;
+  var h = '<div class="etq">¡MENTIROSO!</div>' + av(porId(a.id), 80) + '<p class="texto"><b>' + nombre(a) + '</b> no se cree a <b>' + nombre(u.j) + '</b>, que decía ' + u.cartas.length + ' × ' + NOMBRE_NUM[u.num] + '</p>' +
+    '<div class="mano">' + u.cartas.map(function (c) { return htmlCarta(c, { w: 62, clase: c.n !== u.num ? 'sel' : '' }); }).join('') + '</div>' +
+    '<div class="grito">' + (mentira ? '😈 ¡ERA MENTIRA!' : '😇 ¡ERA VERDAD!') + '</div>' +
+    '<p class="texto"><b>' + nombre(pierde) + '</b> se lleva el montón (' + G.pila.length + ' cartas). Empieza ' + nombre(gana) + ' con un número nuevo.</p>' +
+    '<button class="boton" autofocus onclick="trasAcusar()">CONTINUAR</button>';
+  G.pila = []; G.num = null; G.ultima = null;
+  G.gana = gana;
+  var pend = G.pendiente; G.pendiente = null;
+  if (!mentira && pend && pend.mano.length === 0) G.finDe = pend;
+  mostrar(h);
+}
+function trasAcusar() {
+  if (G.finDe) { var g = G.finDe; G.finDe = null; decir(mf('sinCartas', nombre(g))); return Mesa.ganador(g.id, '<p class="texto">Dijo la verdad con su última carta.</p>', function () { nuevo(Mesa.jugadores); }); }
+  G.t = G.jug.indexOf(G.gana); turno();
+}
+function marcar(k) {
+  var a = actual(), c = a.mano.filter(function (x) { return x.k === k; })[0], i = G.sel.indexOf(c);
+  if (i >= 0) G.sel.splice(i, 1); else if (G.sel.length < 3) G.sel.push(c); else Mesa.aviso('Como mucho 3 cartas');
+  pintar();
+}
+function elegirNum(n) { G.elegido = n; pintar(); }
+function echar(j, cartas, num) {
+  j.mano = j.mano.filter(function (c) { return cartas.indexOf(c) < 0; });
+  G.pila = G.pila.concat(cartas); G.num = num;
+  G.ultima = { j: j, cartas: cartas, num: num };
+  G.pendiente = j.mano.length === 0 ? j : null;
+  siguiente();
+}
+function echarYo() {
+  var num = G.num || G.elegido; if (!G.sel.length || !num) return;
+  echar(actual(), G.sel.slice(), num);
+}
+
+/* ---------- Máquina ---------- */
+function maquina() {
+  var a = actual();
+  if (G.ultima) {
+    var u = G.ultima, tengo = a.mano.filter(function (c) { return c.n === u.num; }).length;
+    var p = tengo + u.cartas.length > 4 ? 1 : G.pendiente ? .85 : .1 + .13 * tengo + .08 * (u.cartas.length - 1);
+    if (Math.random() < p) return acusar();
+    if (G.pendiente) return meLoCreo();
+  }
+  var cuenta = {}; a.mano.forEach(function (c) { cuenta[c.n] = (cuenta[c.n] || 0) + 1; });
+  var num = G.num, cartas;
+  if (!num) { num = a.mano[0].n; for (var k in cuenta) if (cuenta[k] > cuenta[num]) num = +k; }
+  var buenas = a.mano.filter(function (c) { return c.n === num; });
+  if (buenas.length) {
+    cartas = buenas.slice(0, 3);
+    if (cartas.length < 3 && a.mano.length > 4 && Math.random() < .25) cartas.push(rara(a, cartas));
+  } else {
+    cartas = [rara(a, [])];
+    if (a.mano.length > 3 && Math.random() < .35) cartas.push(rara(a, cartas));
+  }
+  Mesa.aviso('🤖 ' + nombre(a) + ' echa ' + cartas.length + ' ' + (cartas.length === 1 ? 'carta' : 'cartas') + ': «' + (cartas.length === 1 ? 'un ' + nombreUno(num) : cartas.length + ' ' + NOMBRE_NUM[num]) + '»', 2200);
+  echar(a, cartas, num);
+}
+function rara(a, ya) { // la carta que menos le sirve: de un número del que tiene pocas
+  var cuenta = {}; a.mano.forEach(function (c) { cuenta[c.n] = (cuenta[c.n] || 0) + 1; });
+  var l = a.mano.filter(function (c) { return ya.indexOf(c) < 0 && c.n !== G.num; });
+  if (!l.length) l = a.mano.filter(function (c) { return ya.indexOf(c) < 0; });
+  return l.sort(function (x, y) { return cuenta[x.n] - cuenta[y.n]; })[0];
+}
+function nombreUno(n) { return { 1: 'as', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco', 6: 'seis', 7: 'siete', 10: 'sota', 11: 'caballo', 12: 'rey' }[n]; }
+
+/* ---------- Dibujo ---------- */
+function pintar() {
+  var a = actual();
+  var w = Math.floor(Math.min(60, (Math.min(innerWidth, 640) - 24) / 8.4));
+  var h = '<div class="rivales">' + G.jug.map(function (j) {
+    return '<div class="rival ' + (j === a ? 'turno' : '') + '">' + av(porId(j.id), 34) + '<span>' + nombre(j).replace(/^(El|La) /, '') + (j.maquina ? ' 🤖' : '') + '</span><span>🂠 ' + j.mano.length + '</span></div>';
+  }).join('') + '</div>';
+  h += '<div class="montón">' + G.pila.slice(-4).map(function (c, i) { return htmlCarta(c, { dorso: true, w: 50 }).replace('class="carta dorso"', 'class="carta dorso" style="--w:50px;transform:rotate(' + (i * 9 - 12) + 'deg)"'); }).join('') + '</div>' +
+    '<p class="info">Montón: ' + G.pila.length + ' cartas' + (G.num ? ' · Ronda de <b>' + NOMBRE_NUM[G.num] + '</b>' : ' · Ronda nueva') + '</p>';
+  if (G.fase === 'maquina') { h += '<p class="info">🤖 ' + nombre(a) + ' está pensando…</p>'; return mostrar(h, 'arriba fijo'); }
+  if (G.fase === 'decidir') {
+    var u = G.ultima;
+    h += '<div class="dice">' + av(porId(u.j.id), 34) + '<br><b>' + nombre(u.j) + '</b> ha echado <b>' + u.cartas.length + (u.cartas.length === 1 ? ' carta' : ' cartas') + '</b> y dice que ' + (u.cartas.length === 1 ? 'es un <b>' + nombreUno(u.num) + '</b>' : 'son <b>' + NOMBRE_NUM[u.num] + '</b>') + '.' +
+      (G.pendiente ? '<br>⚠️ ¡Si te lo crees, gana la partida!' : '') + '</div>' +
+      '<div class="botones"><button class="boton rojo" autofocus onclick="acusar()">¡MENTIROSO!</button><button class="boton" onclick="meLoCreo()">ME LO CREO</button></div>';
+  } else {
+    var num = G.num || G.elegido;
+    if (!G.num) h += '<p class="info">Empiezas tú: elige qué número vas a decir</p><div class="numeros">' + NUMEROS.map(function (n) { return '<button class="' + (G.elegido === n ? 'on' : '') + '" onclick="elegirNum(' + n + ')">' + NOMBRE_NUM[n] + '</button>'; }).join('') + '</div>';
+    else h += '<p class="info">Echa de 1 a 3 cartas diciendo que son <b>' + NOMBRE_NUM[G.num] + '</b>… sean lo que sean 😏</p>';
+    h += '<button class="boton" ' + (G.sel.length && num ? 'autofocus' : 'disabled') + ' onclick="echarYo()">' + (G.sel.length && num ? 'ECHAR ' + G.sel.length + ': «' + (G.sel.length === 1 ? 'UN ' + nombreUno(num).toUpperCase() : G.sel.length + ' ' + NOMBRE_NUM[num].toUpperCase()) + '»' : 'ELIGE CARTAS') + '</button>';
+  }
+  h += '<div class="mano">' + ordenar(a.mano).map(function (c) {
+    return htmlCarta(c, { w: w, clase: G.sel.indexOf(c) >= 0 ? 'sel' : '', attr: G.fase === 'jugar' ? ' data-sel tabindex="0" onclick="marcar(\'' + c.k + '\')"' : '' });
+  }).join('') + '</div>';
+  mostrar(h, 'arriba fijo');
+}
+
+window.addEventListener('resize', function () { if (G && document.querySelector('.montón')) pintar(); });
+
+Mesa.inicio({ juego: 'mentiroso', etq: 'JUEGO DE CARTAS', emoji: '🤥', titulo: 'El Mentiroso', min: 2,
+  texto: 'Echa cartas boca abajo diciendo qué son. Si te pillan mintiendo, te comes el montón. Gana quien se quede sin cartas.', alEmpezar: nuevo });
+</script>
+</body>
+</html>

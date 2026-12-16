@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Juegos de mesa · Familia</title>
+<link rel="stylesheet" href="mesa.css">
+<style>
+  .lista{display:grid;grid-template-columns:1fr;gap:10px;width:min(100%,420px)}
+  .lista a{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;padding:14px 16px;border-radius:16px;text-align:left;
+    background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  .lista a:active{transform:translateY(3px)}
+  .lista i{font-style:normal;font-size:32px;width:42px;text-align:center}
+  .lista b{display:block;font-size:17px;font-weight:800}
+  .lista span{display:block;font-size:12px;opacity:.72;margin-top:2px}
+  @media (orientation:landscape) and (min-width:800px){ .lista{grid-template-columns:1fr 1fr;width:min(100%,820px)} }
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="index.html" id="volver">← MENÚ</a>
+</div>
+<div id="app"></div>
+
+<script src="familia.js"></script>
+<script src="mesa.js"></script>
+<script>
+  // Desde la tele se vuelve a la pantalla de la tele
+  var tele = /tele/.test(location.hash); try { tele = tele || sessionStorage.getItem('mesa-tele') === '1'; } catch (e) {}
+  if (tele) { document.getElementById('volver').href = 'tv.html'; try { sessionStorage.setItem('mesa-tele', '1'); } catch (e) {} }
+  var JUEGOS = [
+    ['oca.html', '🪿', 'La Oca de la Familia', 'De oca a oca… con casillas muy nuestras'],
+    ['parchis.html', '🎲', 'Parchís', 'Con 5 sales, si comes cuentas 20'],
+    ['chinchon.html', '🃏', 'Chinchón', 'Baraja española: tríos, escaleras y a cerrar'],
+    ['mentiroso.html', '🤥', 'El Mentiroso', 'Echa cartas boca abajo… y miente con cara de póker'],
+    ['bingo.html', '🎱', 'Bingo navideño', 'El presentador canta las bolas']
+  ];
+  mostrar('<div class="etq">JUEGOS DE MESA</div><h1>¿A qué jugamos?</h1>' +
+    '<p class="peq">De 1 a 4 jugadores. Los que falten los puede llevar la máquina 🤖</p>' +
+    '<nav class="lista">' + JUEGOS.map(function (g, i) {
+      return '<a href="' + g[0] + '"' + (i === 0 ? ' autofocus' : '') + '><i>' + g[1] + '</i><div><b>' + g[2] + '</b><span>' + g[3] + '</span></div></a>';
+    }).join('') + '</nav>', 'arriba');
+  if (tele) { Mesa.teclado = true; Mesa.enfocar(); }
+</script>
+</body>
+</html>

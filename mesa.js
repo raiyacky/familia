@@ -1,0 +1,176 @@
+/* Piezas comunes de los juegos de mesa. ES5 para que funcione también en el navegador de la tele.
+   - Elegir quién juega: cada personaje es 👤 persona, 🤖 máquina o no juega.
+   - Pasar el móvil entre personas (solo si juegan 2 o más personas).
+   - Dado, avisos, confeti, ganador.
+   - Mando de la tele: flechas para moverse y OK para pulsar. */
+var J = FAMILIA, app = document.getElementById('app'), voz = true;
+
+function porId(id) { for (var i = 0; i < J.length; i++) if (J[i].id === id) return J[i]; return null; }
+function av(p, t) { return '<div class="avatar" style="' + estiloAvatar(p) + ';--t:' + t + 'px"></div>'; }
+function mostrar(h, clase) { app.innerHTML = '<section class="pantalla ' + (clase || '') + '">' + h + '</section>'; Mesa.enfocar(); }
+function decir(t, quien, encolar) { if (voz && t) Narrador.decir(t, quien, encolar); }
+function azar(a) { return a[Math.floor(Math.random() * a.length)]; }
+function barajar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function alternarVoz() {
+  voz = !voz; var b = document.getElementById('btnVoz'); b.textContent = voz ? '🔊 Voz' : '🔈 Voz'; b.classList.toggle('on', voz);
+  if (voz) Narrador.decir('¡Voz activada!'); else { try { speechSynthesis.cancel(); } catch (e) {} try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {} }
+}
+
+var Mesa = {
+  juego: '', roles: {}, jugadores: [],   // jugadores: [{id, maquina}]
+  ROL: { humano: '👤 Persona', maquina: '🤖 Máquina', fuera: '✖ No juega' },
+
+  /* Pantalla de inicio de cada juego. o = { juego, etq, titulo, emoji, texto, min, alEmpezar(jugadores), extra }  */
+  inicio: function (o) {
+    Mesa.o = o; Mesa.juego = o.juego;
+    var guard = null; try { guard = JSON.parse(localStorage.getItem('mesa-roles-' + o.juego)); } catch (e) {}
+    if (!guard) { guard = {}; J.forEach(function (p, i) { guard[p.id] = i === 0 ? 'humano' : 'maquina'; }); }
+    Mesa.roles = guard;
+    Mesa.pintarInicio();
+  },
+  pintarInicio: function () {
+    var o = Mesa.o, n = Mesa.cuantos(), h = Mesa.cuantos('humano');
+    mostrar('<div class="etq">' + o.etq + '</div><div style="font-size:46px;line-height:1">' + o.emoji + '</div><h1>' + o.titulo + '</h1>' +
+      '<p class="texto">' + o.texto + '</p>' +
+      '<div class="roles">' + J.map(function (p) {
+        var r = Mesa.roles[p.id];
+        return '<div class="rol ' + (r === 'fuera' ? 'fuera' : '') + '">' + av(p, 42) + '<b>' + p.nombre + '</b>' +
+          '<button onclick="Mesa.cambiarRol(\'' + p.id + '\')">' + Mesa.ROL[r] + '</button></div>';
+      }).join('') + '</div>' +
+      '<p class="peq">Toca cada uno para cambiar: persona, máquina o no juega. ' + (o.min > 1 ? 'Hacen falta ' + o.min + ' jugadores como mínimo.' : 'Se puede jugar solo.') + '</p>' +
+      (o.extra ? o.extra() : '') +
+      '<button class="boton" autofocus ' + (n < o.min || (!h && !o.sinPersonas) ? 'disabled' : '') + ' onclick="Mesa.empezar()">' +
+        (n < o.min ? 'FALTAN JUGADORES' : !h && !o.sinPersonas ? 'PON AL MENOS UNA PERSONA' : '¡A JUGAR! (' + n + ')') + '</button>', 'arriba');
+  },
+  cambiarRol: function (id) {
+    var orden = ['humano', 'maquina', 'fuera'], r = Mesa.roles[id];
+    Mesa.roles[id] = orden[(orden.indexOf(r) + 1) % 3];
+    var foco = document.activeElement && document.activeElement.getAttribute('onclick');
+    Mesa.pintarInicio();
+    if (foco) { var b = app.querySelector('[onclick="' + foco + '"]'); if (b) b.focus(); }
+  },
+  cuantos: function (tipo) { var n = 0; for (var k in Mesa.roles) if (tipo ? Mesa.roles[k] === tipo : Mesa.roles[k] !== 'fuera') n++; return n; },
+  empezar: function () {
+    try { localStorage.setItem('mesa-roles-' + Mesa.juego, JSON.stringify(Mesa.roles)); } catch (e) {}
+    Mesa.jugadores = J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return { id: p.id, maquina: Mesa.roles[p.id] === 'maquina' }; });
+    Mesa.ultimoHumano = null;
+    Mesa.o.alEmpezar(Mesa.jugadores);
+  },
+  humanos: function () { return Mesa.jugadores.filter(function (j) { return !j.maquina; }).length; },
+
+  /* Antes del turno secreto de una persona: si hay varias personas, pantalla de «pasa el móvil» */
+  pasa: function (id, cb, siempre) {
+    if (Mesa.humanos() < 2 || (!siempre && Mesa.ultimoHumano === id)) { Mesa.ultimoHumano = id; cb(); return; }
+    Mesa.ultimoHumano = id; Mesa._cb = cb;
+    var p = porId(id);
+    mostrar('<div class="pasa"><div class="etq">TURNO SECRETO</div><h1 style="margin:10px 0 14px">Pasa el móvil a</h1>' + av(p, 130) +
+      '<h1 style="margin-top:12px;font-size:28px">' + p.nombre + '</h1></div><p class="peq">🙈 Que nadie más mire la pantalla</p>' +
+      '<button class="boton" autofocus onclick="Mesa._cb()">SOY YO, VER MIS CARTAS</button>');
+  },
+
+  /* Dado: html y animación. cb(n) al terminar */
+  CARAS: { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] },
+  htmlDado: function (n, chico) { var s = ''; for (var i = 0; i < 9; i++) s += '<i style="' + (Mesa.CARAS[n || 1].indexOf(i) >= 0 ? 'visibility:visible' : '') + '"></i>'; return '<div class="dado ' + (chico ? 'chico' : '') + '" id="dado">' + s + '</div>'; },
+  ponDado: function (el, n) { var is = el.querySelectorAll('i'); for (var i = 0; i < 9; i++) is[i].style.visibility = Mesa.CARAS[n].indexOf(i) >= 0 ? 'visible' : 'hidden'; },
+  tirar: function (cb, trucado) {
+    var el = document.getElementById('dado'), n = trucado || 1 + Math.floor(Math.random() * 6), k = 0;
+    if (!el) { cb(n); return; }
+    el.classList.add('rueda');
+    var t = setInterval(function () {
+      Mesa.ponDado(el, 1 + Math.floor(Math.random() * 6));
+      if (++k >= 8) { clearInterval(t); el.classList.remove('rueda'); Mesa.ponDado(el, n); cb(n); }
+    }, 70);
+  },
+
+  aviso: function (t, ms) {
+    var v = document.querySelector('.aviso'); if (v) v.remove();
+    var d = document.createElement('div'); d.className = 'aviso'; d.innerHTML = t; document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.remove(); }, ms || 2600);
+  },
+
+  /* Pantalla final con el ganador */
+  ganador: function (id, detalle, otra) {
+    var p = porId(id);
+    decir(mf('gana', p.nombre)); decir(reaccionDe(id), id, true);
+    mostrar('<div class="etq">FIN DE LA PARTIDA</div><div class="cuerpos"><img src="' + p.img + '" style="--c:' + p.color + '"></div>' +
+      '<h1>¡Gana ' + p.nombre + '!</h1>' + (detalle || '') +
+      '<div class="botones"><button class="boton" autofocus onclick="Mesa.otra()">OTRA PARTIDA</button>' +
+      '<a class="boton sec" href="mesa.html">← JUEGOS</a></div>');
+    Mesa._otra = otra;
+    confeti([p.color], 220);
+  },
+  otra: function () { decir(MF.revancha[0]); if (Mesa._otra) Mesa._otra(); else Mesa.pintarInicio(); },
+
+  /* Mando de la tele / teclado: flechas para moverse entre botones y OK para pulsar */
+  focos: function () {
+    var l = app.querySelectorAll('button:not([disabled]),a[href],[data-sel]'), r = [];
+    for (var i = 0; i < l.length; i++) if (l[i].offsetParent !== null || l[i].getClientRects().length) r.push(l[i]);
+    return r;
+  },
+  enfocar: function () {
+    if (!Mesa.teclado) return;
+    var a = app.querySelector('[autofocus]') || Mesa.focos()[0];
+    if (a) try { a.focus(); } catch (e) {}
+  },
+  teclado: false
+};
+
+document.addEventListener('keydown', function (e) {
+  var k = e.keyCode, l = Mesa.focos(); if (!l.length) return;
+  if ([37, 38, 39, 40, 13].indexOf(k) < 0) return;
+  Mesa.teclado = true;
+  var a = document.activeElement, i = l.indexOf(a);
+  if (k === 13) { if (i >= 0) { e.preventDefault(); a.click(); } else { l[0].focus(); e.preventDefault(); } return; }
+  e.preventDefault();
+  if (i < 0) { l[0].focus(); return; }
+  // El más cercano en la dirección de la flecha
+  var ra = a.getBoundingClientRect(), cx = ra.left + ra.width / 2, cy = ra.top + ra.height / 2, mejor = null, md = 1e9;
+  l.forEach(function (b) {
+    if (b === a) return;
+    var r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, dx = x - cx, dy = y - cy, d;
+    if (k === 37 && dx >= -2) return; if (k === 39 && dx <= 2) return; if (k === 38 && dy >= -2) return; if (k === 40 && dy <= 2) return;
+    d = (k === 37 || k === 39) ? Math.abs(dx) + Math.abs(dy) * 2.5 : Math.abs(dy) + Math.abs(dx) * 2.5;
+    if (d < md) { md = d; mejor = b; }
+  });
+  if (mejor) mejor.focus();
+});
+
+var confetiId = 0;
+function confeti(colores, cuantos) {
+  var c = document.getElementById('confeti'); if (!c) return;
+  cuantos = cuantos || 150;
+  var yo = ++confetiId, x = c.getContext('2d'), dpr = window.devicePixelRatio || 1;
+  c.width = innerWidth * dpr; c.height = innerHeight * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  var paleta = colores.concat(['#ffd36b', '#fff1c1', '#ffffff', '#39ff88']), ps = [];
+  for (var i = 0; i < cuantos; i++) ps.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .5, vx: (Math.random() - .5) * 2, vy: Math.random() * 2 + 1.5,
+    r: Math.random() * 7 + 4, g: Math.random() * 6, vg: (Math.random() - .5) * .3, col: paleta[Math.floor(Math.random() * paleta.length)] });
+  var f = 0;
+  (function anim() {
+    if (yo !== confetiId) return;
+    x.clearRect(0, 0, innerWidth, innerHeight);
+    ps.forEach(function (p) { p.vy += .04; p.x += p.vx + Math.sin(f / 15 + p.g) * .6; p.y += p.vy; p.g += p.vg;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.g); x.fillStyle = p.col; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (++f < 300) requestAnimationFrame(anim); else x.clearRect(0, 0, innerWidth, innerHeight);
+  })();
+}
+
+/* ---------- Baraja española de 40 cartas (Chinchón y Mentiroso) ---------- */
+var PALOS = [
+  { id: 'o', nombre: 'oros', e: '🪙', c: '#b8860b' },
+  { id: 'c', nombre: 'copas', e: '🏆', c: '#c0262d' },
+  { id: 'e', nombre: 'espadas', e: '⚔️', c: '#1f5fa8' },
+  { id: 'b', nombre: 'bastos', e: '🪵', c: '#2f7d32' }
+];
+var NUMEROS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12];
+var FIGURA = { 10: ['S', 'Sota'], 11: ['C', 'Caballo'], 12: ['R', 'Rey'] };
+var NOMBRE_NUM = { 1: 'Ases', 2: 'Doses', 3: 'Treses', 4: 'Cuatros', 5: 'Cincos', 6: 'Seises', 7: 'Sietes', 10: 'Sotas', 11: 'Caballos', 12: 'Reyes' };
+function nuevaBaraja() { var b = []; PALOS.forEach(function (p, pi) { NUMEROS.forEach(function (n, ni) { b.push({ p: pi, n: n, r: ni, k: p.id + n }); }); }); return barajar(b); }
+function paloDe(c) { return PALOS[c.p]; }
+function htmlCarta(c, o) {
+  o = o || {};
+  if (o.dorso) return '<div class="carta dorso" style="' + (o.w ? '--w:' + o.w + 'px' : '') + '"></div>';
+  var p = paloDe(c), f = FIGURA[c.n], et = f ? f[0] : c.n;
+  return '<div class="carta ' + (o.clase || '') + '" style="--pc:' + p.c + ';' + (o.w ? '--w:' + o.w + 'px' : '') + '"' + (o.attr || '') + '>' +
+    '<span class="n">' + et + '</span><span class="p">' + p.e + '</span>' + (f ? '<span class="f">' + f[1] + '</span>' : '') + '<span class="n2">' + et + '</span></div>';
+}
+function nombreCarta(c) { var f = FIGURA[c.n]; return (f ? f[1] : c.n) + ' de ' + paloDe(c).nombre; }

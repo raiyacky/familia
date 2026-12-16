@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>La Oca de la Familia</title>
+<link rel="stylesheet" href="mesa.css">
+<style>
+  .tablero{position:relative;display:grid;gap:3px;width:var(--tw);margin:0 auto}
+  .cas{position:relative;aspect-ratio:1;border-radius:7px;background:#f3e7c9;color:#5a3a12;display:flex;align-items:center;justify-content:center;
+    font:800 10px ui-monospace,Menlo,monospace;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);overflow:visible}
+  .cas .num{position:absolute;left:3px;top:2px;opacity:.6}
+  .cas .ico{font-size:calc(var(--tw) / var(--cols) * .45)}
+  .cas.esp{background:#ffd36b}
+  .cas.oca{background:#9fe3b0}
+  .cas.mala{background:#ffb1a8}
+  .cas.meta{background:linear-gradient(135deg,#ffe08a,#ff8fb1)}
+  .fichas{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;pointer-events:none}
+  .fichas .avatar{border-width:2px;transition:transform .2s}
+  .fichas .avatar.mueve{animation:bote .35s ease-out}
+  @keyframes bote{50%{transform:translateY(-8px) scale(1.15)}}
+  .salida{display:flex;gap:6px;align-items:center;justify-content:center;min-height:34px}
+  .panel{display:flex;align-items:center;gap:14px;justify-content:center}
+  .quien{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px}
+  .leyenda{font-size:12px;opacity:.7;max-width:420px}
+  .juego{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+  @media (orientation:landscape){ .juego{flex-direction:row;justify-content:center;gap:24px} .lado{display:flex;flex-direction:column;align-items:center;gap:12px;max-width:300px} }
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <button id="btnVoz" class="on" onclick="alternarVoz()">🔊 Voz</button>
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="familia.js"></script>
+<script src="voces/indice.js"></script>
+<script src="conexion.js"></script>
+<script src="mesa-frases.js"></script>
+<script src="mesa.js"></script>
+<script>
+/* LA OCA DE LA FAMILIA: 63 casillas, un dado, gana quien llega justo a la 63. */
+var OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
+var CASILLAS = {
+  6: ['🌉', 'puente'], 12: ['🌉', 'puente'], 19: ['🍲', 'posada'], 26: ['🎲', 'dados'], 53: ['🎲', 'dados'],
+  31: ['🕳️', 'pozo'], 42: ['🌀', 'laberinto'], 52: ['🚔', 'carcel'], 58: ['📵', 'muerte'], 63: ['🏁', 'meta']
+};
+OCAS.forEach(function (n) { CASILLAS[n] = ['🪿', 'oca']; });
+var G = null, ocupado = false;
+
+function nuevo(jug) {
+  G = { jug: jug.map(function (j) { return { id: j.id, maquina: j.maquina, pos: 0, castigo: 0 }; }), t: 0, dado: 1 };
+  G.jug = barajar(G.jug);
+  decir(mf('empieza'));
+  pintar(); siguienteTurno(true);
+}
+function actual() { return G.jug[G.t]; }
+
+function pintar(mueve) {
+  var land = innerWidth > innerHeight, cols = land ? 9 : 7, filas = 63 / cols;
+  var tw = land ? Math.min(innerWidth * .62, (innerHeight - 90) * cols / filas) : Math.min(innerWidth - 20, (innerHeight - 280) * cols / filas);
+  var celdas = [];
+  for (var n = 1; n <= 63; n++) {
+    var i = n - 1, fila = Math.floor(i / cols), col = fila % 2 === 0 ? i % cols : cols - 1 - i % cols;
+    celdas.push({ n: n, r: filas - fila, c: col + 1 });
+  }
+  var tam = Math.max(12, tw / cols * .42);
+  var h = '<div class="juego"><div class="tablero" style="--tw:' + tw + 'px;--cols:' + cols + ';grid-template-columns:repeat(' + cols + ',1fr)">' + celdas.map(function (c) {
+    var e = CASILLAS[c.n], cl = e ? (e[1] === 'oca' ? 'oca' : e[1] === 'meta' ? 'meta' : /pozo|laberinto|carcel|muerte|posada/.test(e[1]) ? 'mala' : 'esp') : '';
+    var aqui = G.jug.filter(function (j) { return j.pos === c.n; });
+    return '<div class="cas ' + cl + '" style="grid-row:' + c.r + ';grid-column:' + c.c + '"><span class="num">' + c.n + '</span>' + (e ? '<span class="ico">' + e[0] + '</span>' : '') +
+      '<div class="fichas">' + aqui.map(function (j) { return '<div class="avatar ' + (j.id === mueve ? 'mueve' : '') + '" style="' + estiloAvatar(porId(j.id)) + ';--t:' + (aqui.length > 2 ? tam * .75 : tam) + 'px"></div>'; }).join('') + '</div></div>';
+  }).join('') + '</div>';
+  var enSalida = G.jug.filter(function (j) { return j.pos === 0; });
+  var a = actual(), p = porId(a.id);
+  h += '<div class="lado"><div class="salida">' + (enSalida.length ? '<span class="peq">SALIDA:</span>' + enSalida.map(function (j) { return av(porId(j.id), 30); }).join('') : '') + '</div>' +
+    '<div class="panel"><div class="quien">' + av(p, 46) + '<span>' + p.nombre + (a.maquina ? ' 🤖' : '') + '</span></div>' + Mesa.htmlDado(G.dado) + '</div>' +
+    '<button class="boton" id="btnTirar" autofocus ' + (a.maquina || ocupado ? 'disabled' : '') + ' onclick="tirar()">' + (a.maquina ? 'JUEGA LA MÁQUINA…' : 'TIRAR DADO') + '</button>' +
+    '<p class="leyenda">🪿 oca: salta a la siguiente y repite · 🌉 puente · 🎲 dados · 🍲 posada (1 turno) · 🕳️ pozo y 🚔 cárcel (2 turnos) · 🌀 laberinto (a la 30) · 📵 sin wifi (a la 1) · Hay que llegar justo a la 63</p></div></div>';
+  mostrar(h, 'arriba fijo');
+}
+
+function siguienteTurno(primero) {
+  if (!primero) G.t = (G.t + 1) % G.jug.length;
+  var a = actual();
+  if (a.castigo > 0) {
+    a.castigo--; ocupado = true;
+    decir(mf('sinTirar', porId(a.id).nombre), null, true);
+    Mesa.aviso(porId(a.id).nombre + ' no tira este turno');
+    pintar(); setTimeout(function () { siguienteTurno(); }, 1600); return;
+  }
+  ocupado = false;
+  pintar();
+  if (a.maquina) setTimeout(tirar, 1100);
+  else if (G.jug.length > 1 && Mesa.humanos() > 1) decir(mf('turno', porId(a.id).nombre), null, true);
+}
+
+function tirar() {
+  if (ocupado) return; ocupado = true;
+  var b = document.getElementById('btnTirar'); if (b) b.disabled = true;
+  Mesa.tirar(function (n) { G.dado = n; setTimeout(function () { mover(n); }, 350); });
+}
+
+function mover(n) {
+  var a = actual(), destino = a.pos + n, txt = '', otraVez = false;
+  if (destino > 63) { destino = 63 - (destino - 63); txt = mf('rebote'); }
+  a.pos = destino;
+  pintar(a.id);
+  setTimeout(function () {
+    var e = CASILLAS[a.pos], tipo = e && e[1];
+    if (tipo === 'oca') {
+      var sig = OCAS.filter(function (o) { return o > a.pos; })[0] || 63;
+      a.pos = sig; otraVez = true; txt = mf('oca');
+    } else if (tipo === 'puente') { a.pos = a.pos === 6 ? 12 : 6; otraVez = true; txt = mf('puente'); }
+    else if (tipo === 'dados') { a.pos = a.pos === 26 ? 53 : 26; otraVez = true; txt = mf('dados'); }
+    else if (tipo === 'posada') { a.castigo = 1; txt = mf('posada'); }
+    else if (tipo === 'pozo') { a.castigo = 2; txt = mf('pozo'); }
+    else if (tipo === 'carcel') { a.castigo = 2; txt = mf('carcel'); }
+    else if (tipo === 'laberinto') { a.pos = 30; txt = mf('laberinto'); }
+    else if (tipo === 'muerte') { a.pos = 1; txt = mf('muerte'); }
+    if (txt) { decir(txt); Mesa.aviso(e ? e[0] + ' ' + txt : txt, 3200); }
+    pintar(a.id);
+    if (a.pos === 63) { setTimeout(function () { Mesa.ganador(a.id, '<p class="texto">Ha llegado al jardín de la oca 🏁</p>', function () { nuevo(Mesa.jugadores); }); }, 900); return; }
+    setTimeout(function () {
+      if (otraVez) { ocupado = false; pintar(); if (a.maquina) setTimeout(tirar, 900); }
+      else siguienteTurno();
+    }, txt ? 1800 : 500);
+  }, 600);
+}
+
+window.addEventListener('resize', function () { if (G && document.querySelector('.tablero')) pintar(); });
+
+Mesa.inicio({ juego: 'oca', etq: 'JUEGO DE MESA', emoji: '🪿', titulo: 'La Oca de la Familia', min: 1,
+  texto: 'De oca a oca y tiro porque me toca. Con casillas muy de esta familia.', alEmpezar: nuevo });
+</script>
+</body>
+</html>

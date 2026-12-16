@@ -1,0 +1,78 @@
+/* Estilo común de los juegos de mesa (Oca, Parchís, Chinchón, Mentiroso, Bingo) */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;color:#fff;
+  background:radial-gradient(ellipse at 50% 120%,#0f5132 0%,#0a2a1e 40%,#07060c 85%);
+  min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+.barra-sup{position:fixed;z-index:20;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;pointer-events:none}
+.barra-sup a,.barra-sup button{pointer-events:auto;font:800 12px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;color:#fff;text-decoration:none;
+  padding:8px 12px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);cursor:pointer}
+.barra-sup button.on{background:rgba(255,211,107,.2);border-color:#ffd36b}
+.pantalla{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;
+  padding:calc(56px + env(safe-area-inset-top)) 14px calc(16px + env(safe-area-inset-bottom));animation:entra .3s ease-out;overflow:auto}
+.pantalla.arriba{justify-content:flex-start}
+.pantalla.fijo{animation:none}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}}
+.etq{font:800 11px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.28em;color:#7dffb3;text-shadow:0 0 8px #2bd47a}
+h1{font-size:clamp(24px,7.5vw,36px);font-weight:900;line-height:1.05;
+  background:linear-gradient(180deg,#fff 0%,#ffe08a 60%,#ffb84d 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.texto{font-size:15px;opacity:.85;line-height:1.4;max-width:360px}
+.peq{font-size:12px;opacity:.65}
+.boton{appearance:none;border:0;cursor:pointer;font:900 16px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;letter-spacing:.04em;
+  color:#1a0620;padding:15px 26px;border-radius:16px;min-width:210px;background:linear-gradient(180deg,#fff1c1,#e9c46a);box-shadow:0 5px 0 #8a5a12,0 0 26px -8px #ffd36b}
+.boton:active{transform:translateY(4px);box-shadow:0 1px 0 #8a5a12}
+.boton[disabled]{opacity:.4;pointer-events:none}
+.boton.sec{min-width:0;padding:10px 18px;font-size:13px;background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
+.boton.rojo{background:linear-gradient(180deg,#ff8a8a,#e3242b);color:#fff;box-shadow:0 5px 0 #7a0f13,0 0 26px -8px #ff5a5a}
+.botones{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.avatar{width:var(--t,64px);height:var(--t,64px);border-radius:50%;background-color:#21102e;background-repeat:no-repeat;border:3px solid var(--c);box-shadow:0 0 14px -4px var(--c);flex:none}
+.fila{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+
+/* Elegir quién juega */
+.roles{display:flex;flex-direction:column;gap:8px;width:min(100%,380px)}
+.rol{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:16px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.12)}
+.rol b{flex:1;text-align:left;font-size:15px}
+.rol button{appearance:none;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:8px 10px;
+  font:800 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer;min-width:96px}
+.rol.fuera{opacity:.45}
+.rol.fuera .avatar{filter:grayscale(1)}
+
+/* Teclado / mando de la tele */
+button:focus,a:focus,[data-sel]:focus{outline:4px solid #7dffb3;outline-offset:3px}
+button:focus:not(:focus-visible),a:focus:not(:focus-visible),[data-sel]:focus:not(:focus-visible){outline:none}
+
+/* Dado */
+.dado{width:74px;height:74px;border-radius:16px;background:linear-gradient(145deg,#fff,#e6e0d4);box-shadow:0 6px 0 #9b917f,0 10px 24px rgba(0,0,0,.5);
+  display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;flex:none}
+.dado i{width:13px;height:13px;border-radius:50%;background:#1a0620;align-self:center;justify-self:center;visibility:hidden}
+.dado.rueda{animation:rueda .12s linear infinite}
+@keyframes rueda{25%{transform:rotate(12deg) translateY(-4px)}75%{transform:rotate(-12deg)}}
+.dado.chico{width:44px;height:44px;border-radius:10px;padding:6px}
+.dado.chico i{width:8px;height:8px}
+
+/* Pasa el móvil */
+.pasa .avatar{animation:late 1.2s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.05)}}
+
+/* Mensaje flotante */
+.aviso{position:fixed;z-index:30;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);max-width:92vw;padding:10px 16px;border-radius:14px;
+  background:rgba(10,8,20,.92);border:1px solid rgba(255,255,255,.25);font:700 15px/1.3 -apple-system,sans-serif;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:entra .25s ease-out}
+
+/* Cartas de la baraja española */
+.carta{--w:58px;width:var(--w);height:calc(var(--w)*1.5);border-radius:calc(var(--w)*.12);background:linear-gradient(160deg,#fffdf6,#efe6d2);color:var(--pc,#222);
+  position:relative;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.45);border:2px solid #d8cba8;cursor:pointer;transition:transform .15s}
+.carta .n{position:absolute;left:5%;top:3%;font:900 calc(var(--w)*.3)/1 Georgia,serif}
+.carta .n2{position:absolute;right:5%;bottom:3%;font:900 calc(var(--w)*.3)/1 Georgia,serif;transform:rotate(180deg)}
+.carta .p{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.5)}
+.carta .f{position:absolute;left:0;right:0;bottom:16%;text-align:center;font:800 calc(var(--w)*.15)/1 -apple-system,sans-serif;opacity:.75}
+.carta.dorso{background:repeating-linear-gradient(45deg,#7a1020 0 6px,#5b0b17 6px 12px);border-color:#ffd36b}
+.carta.dorso>*{display:none}
+.carta.sel{transform:translateY(-14px);border-color:#39ff88;box-shadow:0 0 0 3px #39ff88,0 8px 16px rgba(0,0,0,.5)}
+.carta.nueva{border-color:#7dd3ff}
+.mano{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-top:14px;max-width:100%}
+.mano .hueco{width:10px}
+
+#confeti{position:fixed;inset:0;pointer-events:none;z-index:40}
+.cuerpos{display:flex;align-items:flex-end;justify-content:center;height:32vh}
+.cuerpos img{height:100%;width:auto;filter:drop-shadow(0 0 24px var(--c));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes salta{from{transform:translateY(30vh) scale(.6);opacity:0}}

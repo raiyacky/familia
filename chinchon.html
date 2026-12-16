@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Chinchón de la Familia</title>
+<link rel="stylesheet" href="mesa.css">
+<style>
+  .rivales{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .rival{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);min-width:70px}
+  .rival.turno{background:rgba(125,255,179,.16);box-shadow:0 0 0 2px #7dffb3}
+  .rival.fuera{opacity:.35}
+  .mesa{display:flex;gap:18px;align-items:flex-end;justify-content:center;margin:6px 0}
+  .pila{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;opacity:.9}
+  .pila button{appearance:none;background:none;border:0;padding:0;border-radius:10px;cursor:pointer}
+  .pila button[disabled]{cursor:default}
+  .vacia{width:58px;height:87px;border-radius:7px;border:2px dashed rgba(255,255,255,.3)}
+  .info{font-size:13px;opacity:.85;min-height:18px}
+  .resumen{display:flex;flex-direction:column;gap:8px;width:min(100%,460px);max-height:58vh;overflow:auto}
+  .linea{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}
+  .linea .mano{padding-top:0;justify-content:flex-start;gap:3px}
+  .linea b{font-size:14px}
+  .linea em{margin-left:auto;font-style:normal;font-weight:900;white-space:nowrap;text-align:right;font-size:13px}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <button id="btnVoz" class="on" onclick="alternarVoz()">🔊 Voz</button>
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="familia.js"></script>
+<script src="voces/indice.js"></script>
+<script src="conexion.js"></script>
+<script src="mesa-frases.js"></script>
+<script src="mesa.js"></script>
+<script>
+/* CHINCHÓN con baraja española de 40 cartas.
+   Robas (del mazo o del descarte) y descartas. Se juntan tríos/cuartetos del mismo número o escaleras del mismo palo.
+   Puedes cerrar si las cartas sueltas suman 5 o menos. Las figuras valen 10. Cerrar sin sueltas: -10.
+   Chinchón (7 en escalera del mismo palo): ganas la partida. Quien pasa del límite queda eliminado. */
+var LIMITE = 100;
+function puntos(c) { return c.n <= 7 ? c.n : 10; }
+
+/* Mejor forma de juntar las cartas: la que deja menos puntos sueltos */
+function analizar(mano) {
+  var n = mano.length, cand = [], i, a, b, c;
+  // grupos del mismo número
+  var porNum = {};
+  mano.forEach(function (x, i) { (porNum[x.n] = porNum[x.n] || []).push(i); });
+  for (var k in porNum) {
+    var l = porNum[k];
+    if (l.length >= 3) {
+      for (a = 0; a < l.length; a++) for (b = a + 1; b < l.length; b++) for (c = b + 1; c < l.length; c++) cand.push((1 << l[a]) | (1 << l[b]) | (1 << l[c]));
+      if (l.length === 4) cand.push((1 << l[0]) | (1 << l[1]) | (1 << l[2]) | (1 << l[3]));
+    }
+  }
+  // escaleras del mismo palo
+  for (var p = 0; p < 4; p++) {
+    var s = []; mano.forEach(function (x, i) { if (x.p === p) s.push(i); });
+    s.sort(function (x, y) { return mano[x].r - mano[y].r; });
+    for (a = 0; a < s.length; a++) {
+      var m = 1 << s[a], len = 1;
+      for (b = a + 1; b < s.length && mano[s[b]].r === mano[s[b - 1]].r + 1; b++) { m |= 1 << s[b]; len++; if (len >= 3) cand.push(m); }
+    }
+  }
+  var memo = {};
+  function mejor(rest) {
+    if (!rest) return { d: 0, m: [] };
+    if (memo[rest]) return memo[rest];
+    var i0 = 0; while (!(rest & (1 << i0))) i0++;
+    var r = mejor(rest & ~(1 << i0)), res = { d: r.d + puntos(mano[i0]), m: r.m };
+    cand.forEach(function (cm) {
+      if ((cm & (1 << i0)) && (cm & rest) === cm) { var q = mejor(rest & ~cm); if (q.d < res.d) res = { d: q.d, m: [cm].concat(q.m) }; }
+    });
+    return memo[rest] = res;
+  }
+  var r = mejor((1 << n) - 1), usadas = 0;
+  var grupos = r.m.map(function (cm) { usadas |= cm; var g = []; for (var i = 0; i < n; i++) if (cm & (1 << i)) g.push(mano[i]); return g.sort(function (x, y) { return x.r - y.r || x.p - y.p; }); });
+  var sueltas = mano.filter(function (x, i) { return !(usadas & (1 << i)); }).sort(function (x, y) { return x.r - y.r || x.p - y.p; });
+  return { dead: r.d, grupos: grupos, sueltas: sueltas, chinchon: esChinchon(mano) };
+}
+function esChinchon(m) {
+  if (m.length !== 7) return false;
+  var o = m.slice().sort(function (x, y) { return x.r - y.r; });
+  for (var i = 1; i < 7; i++) if (o[i].p !== o[0].p || o[i].r !== o[i - 1].r + 1) return false;
+  return true;
+}
+function sin(mano, c) { return mano.filter(function (x) { return x !== c; }); }
+
+/* ---------- Partida ---------- */
+var G = null;
+function nuevo(jug) {
+  G = { jug: barajar(jug).map(function (j) { return { id: j.id, maquina: j.maquina, pts: 0, fuera: false, mano: [] }; }), mano0: 0 };
+  decir(mf('empieza'));
+  ronda();
+}
+function vivos() { return G.jug.filter(function (j) { return !j.fuera; }); }
+function ronda() {
+  G.mazo = nuevaBaraja(); G.desc = []; G.sel = null; G.robada = null; G.vueltas = 0;
+  vivos().forEach(function (j) { j.mano = G.mazo.splice(0, 7); });
+  G.desc.push(G.mazo.shift());
+  // empieza el siguiente de la ronda anterior
+  do { G.mano0 = (G.mano0 + 1) % G.jug.length; } while (G.jug[G.mano0].fuera);
+  G.t = G.mano0;
+  turno();
+}
+function actual() { return G.jug[G.t]; }
+function turno() {
+  var a = actual(); G.fase = 'robar'; G.sel = null; G.robada = null;
+  if (a.maquina) { pintar(); setTimeout(maquina, 1100); return; }
+  Mesa.pasa(a.id, function () { pintar(); });
+}
+function siguiente() {
+  do { G.t = (G.t + 1) % G.jug.length; } while (G.jug[G.t].fuera);
+  if (G.t === G.mano0) G.vueltas++;
+  turno();
+}
+function robar(deDescarte) {
+  var a = actual();
+  if (G.fase !== 'robar') return;
+  if (!G.mazo.length) { var top = G.desc.pop(); G.mazo = barajar(G.desc); G.desc = [top]; Mesa.aviso('Se acabó el mazo: se barajan los descartes'); }
+  var c = deDescarte ? G.desc.pop() : G.mazo.shift();
+  a.mano.push(c); G.robada = c; G.deDescarte = deDescarte; G.fase = 'descartar';
+  if (!a.maquina) pintar();
+}
+function seleccionar(k) {
+  if (G.fase !== 'descartar') return;
+  var a = actual(), c = a.mano.filter(function (x) { return x.k === k; })[0];
+  G.sel = G.sel === c ? null : c;
+  pintar();
+}
+function descartar(cerrar) {
+  var a = actual(), c = G.sel; if (!c || G.fase !== 'descartar') return;
+  if (G.deDescarte && c === G.robada && a.mano.length > 1) { Mesa.aviso('No puedes tirar la misma carta que acabas de coger'); return; }
+  a.mano = sin(a.mano, c); G.desc.push(c); G.fase = 'espera';
+  if (cerrar) return cierra(a);
+  siguiente();
+}
+function cierra(a) {
+  var an = analizar(a.mano);
+  decir(MF_PERSONAJE.cierro[a.id], a.id);
+  if (an.chinchon) { decir(mf('chinchon', porId(a.id).nombre), null, true); finRonda(a, true); return; }
+  decir(mf('cierra', porId(a.id).nombre), null, true);
+  if (an.dead === 0) decir(mf('menosDiez'), null, true);
+  finRonda(a, false);
+}
+
+/* ---------- Máquina ---------- */
+function maquina() {
+  var a = actual(), top = G.desc[G.desc.length - 1], ahora = analizar(a.mano).dead, conTop = 1e9;
+  if (top) a.mano.concat([top]).forEach(function (c) { if (c !== top) conTop = Math.min(conTop, analizar(sin(a.mano.concat([top]), c)).dead); });
+  var coge = top && conTop < ahora;
+  robar(coge);
+  Mesa.aviso('🤖 ' + porId(a.id).nombre + (coge ? ' coge el ' + nombreCarta(top) : ' roba del mazo'), 1800);
+  pintar();
+  setTimeout(function () {
+    var mejor = null, md = 1e9;
+    a.mano.forEach(function (c) {
+      if (G.deDescarte && c === G.robada) return;
+      var d = analizar(sin(a.mano, c)).dead * 10 - puntos(c);
+      if (d < md) { md = d; mejor = c; }
+    });
+    var queda = analizar(sin(a.mano, mejor));
+    G.sel = mejor;
+    var cerrar = queda.dead === 0 || queda.dead <= 2 || (queda.dead <= 5 && G.vueltas >= 3);
+    Mesa.aviso('🤖 ' + porId(a.id).nombre + ' tira el ' + nombreCarta(mejor) + (cerrar ? ' y ¡CIERRA!' : ''), 1800);
+    descartar(cerrar);
+  }, 1200);
+}
+
+/* ---------- Fin de ronda ---------- */
+function finRonda(cerrador, chinchon) {
+  var filas = [];
+  vivos().forEach(function (j) {
+    var an = analizar(j.mano), suma = an.dead;
+    if (j === cerrador) suma = an.dead === 0 ? -10 : an.dead;
+    j.pts += suma; j.ultima = suma; j.an = an;
+  });
+  if (chinchon) { G.fin = cerrador; }
+  var elim = [];
+  vivos().forEach(function (j) { if (j.pts > LIMITE) { j.fuera = true; elim.push(j); } });
+  elim.forEach(function (j) { decir(mf('eliminado', porId(j.id).nombre), null, true); });
+  var quedan = vivos();
+  if (!chinchon && quedan.length === 1) G.fin = quedan[0];
+  if (!chinchon && quedan.length === 0) { G.fin = G.jug.slice().sort(function (x, y) { return x.pts - y.pts; })[0]; }
+  var h = '<div class="etq">' + (chinchon ? '¡CHINCHÓN!' : 'FIN DE LA RONDA') + '</div><h1>' + porId(cerrador.id).nombre + ' cierra</h1><div class="resumen">' +
+    G.jug.filter(function (j) { return j.an; }).map(function (j) {
+      var an = j.an, cartas = an.grupos.map(function (g) { return g.map(function (c) { return htmlCarta(c, { w: 30 }); }).join(''); }).join('<span class="hueco"></span>') +
+        (an.sueltas.length ? '<span class="hueco"></span>' + an.sueltas.map(function (c) { return htmlCarta(c, { w: 30, clase: 'sel' }); }).join('') : '');
+      return '<div class="linea">' + av(porId(j.id), 34) + '<div style="flex:1"><b>' + porId(j.id).nombre + '</b><div class="mano">' + cartas + '</div></div>' +
+        '<em>' + (j.ultima > 0 ? '+' : '') + j.ultima + '<br><span class="peq">total ' + j.pts + (j.fuera ? ' ❌' : '') + '</span></em></div>';
+    }).join('') + '</div><p class="peq">Las cartas levantadas son las sueltas, que suman puntos. Eliminado quien pase de ' + LIMITE + '.</p>' +
+    '<button class="boton" autofocus onclick="tras()">' + (G.fin ? 'VER GANADOR' : 'SIGUIENTE RONDA') + '</button>';
+  G.jug.forEach(function (j) { if (j.fuera) j.an = null; });
+  setTimeout(function () { mostrar(h, 'arriba'); }, 900);
+}
+function tras() {
+  if (G.fin) { var g = G.fin; Mesa.ganador(g.id, '<p class="texto">' + G.jug.slice().sort(function (x, y) { return x.pts - y.pts; }).map(function (j) { return porId(j.id).nombre + ': ' + j.pts; }).join(' · ') + '</p>', function () { nuevo(Mesa.jugadores); }); return; }
+  decir(mf('ronda')); G.jug.forEach(function (j) { j.an = null; });
+  ronda();
+}
+
+/* ---------- Dibujo ---------- */
+function pintar() {
+  var a = actual(), pa = porId(a.id), top = G.desc[G.desc.length - 1];
+  var w = Math.floor(Math.min(62, (Math.min(innerWidth, 640) - 24) / 9.4));
+  var h = '<div class="rivales">' + G.jug.map(function (j) {
+    return '<div class="rival ' + (j === a ? 'turno' : '') + (j.fuera ? ' fuera' : '') + '">' + av(porId(j.id), 34) + '<span>' + porId(j.id).nombre.replace(/^(El|La) /, '') + (j.maquina ? ' 🤖' : '') + '</span><span>' + j.pts + ' pts' + (j.fuera ? ' ❌' : '') + '</span></div>';
+  }).join('') + '</div>';
+  var puedeRobar = G.fase === 'robar' && !a.maquina;
+  h += '<div class="mesa"><div class="pila"><button ' + (puedeRobar ? 'autofocus' : 'disabled') + ' onclick="robar(false)">' + (G.mazo.length ? htmlCarta(null, { dorso: true, w: w }) : '<div class="vacia"></div>') + '</button>MAZO (' + G.mazo.length + ')</div>' +
+    '<div class="pila"><button ' + (puedeRobar && top ? '' : 'disabled') + ' onclick="robar(true)">' + (top ? htmlCarta(top, { w: w }) : '<div class="vacia"></div>') + '</button>DESCARTE</div></div>';
+  if (a.maquina) {
+    h += '<p class="info">🤖 ' + pa.nombre + ' está pensando…</p>';
+  } else {
+    var an = analizar(a.mano), orden = [];
+    an.grupos.forEach(function (g, i) { if (i) orden.push(null); orden = orden.concat(g); });
+    if (an.sueltas.length) { if (orden.length) orden.push(null); orden = orden.concat(an.sueltas); }
+    var info = '';
+    if (G.fase === 'robar') info = 'Roba del <b>mazo</b> o coge la carta del <b>descarte</b>';
+    else if (!G.sel) info = 'Toca la carta que quieres tirar';
+    else {
+      var q = analizar(sin(a.mano, G.sel));
+      info = q.chinchon ? '¡Tienes CHINCHÓN! Ciérralo' : 'Te quedarían ' + q.dead + ' puntos sueltos' + (q.dead <= 5 ? ' · ¡puedes cerrar!' : '');
+    }
+    h += '<p class="info">' + info + '</p><div class="mano">' + orden.map(function (c) {
+      if (!c) return '<span class="hueco"></span>';
+      return htmlCarta(c, { w: w, clase: (G.sel === c ? 'sel ' : '') + (G.robada === c ? 'nueva' : ''), attr: G.fase === 'descartar' ? ' data-sel tabindex="0" onclick="seleccionar(\'' + c.k + '\')"' : '' });
+    }).join('') + '</div>';
+    if (G.fase === 'descartar') {
+      var cerrable = G.sel && analizar(sin(a.mano, G.sel)).dead <= 5;
+      h += '<div class="botones"><button class="boton" ' + (G.sel ? 'autofocus' : 'disabled') + ' onclick="descartar(false)">TIRAR CARTA</button>' +
+        (cerrable ? '<button class="boton rojo" onclick="descartar(true)">TIRAR Y CERRAR</button>' : '') + '</div>';
+    }
+    h += '<p class="peq">Junta 3 o 4 del mismo número, o 3+ seguidas del mismo palo. Cierras con 5 puntos sueltos o menos. Figuras = 10.</p>';
+  }
+  mostrar(h, 'arriba fijo');
+}
+
+window.addEventListener('resize', function () { if (G && G.fase && document.querySelector('.mesa')) pintar(); });
+
+Mesa.inicio({ juego: 'chinchon', etq: 'JUEGO DE CARTAS', emoji: '🃏', titulo: 'Chinchón', min: 2,
+  texto: 'Con la baraja española. Si sois varias personas, os pasáis el móvil en cada turno para que nadie vea vuestras cartas.',
+  extra: function () { return '<div class="botones">' + [50, 100].map(function (l) { return '<button class="boton sec" style="' + (LIMITE === l ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="LIMITE=' + l + ';Mesa.pintarInicio()">' + (l === 50 ? '⚡ Rápida (50)' : '🃏 Normal (100)') + '</button>'; }).join('') + '</div>'; },
+  alEmpezar: nuevo });
+</script>
+</body>
+</html>
