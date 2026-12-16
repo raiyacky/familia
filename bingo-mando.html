@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Mi cartón · Bingo navideño</title>
+<link rel="stylesheet" href="mesa.css">
+<link rel="stylesheet" href="bingo.css">
+<style>
+  .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
+  .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
+  .punto.ok{background:#39ff88;box-shadow:0 0 8px #39ff88}
+  input{font:900 34px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:220px;padding:12px;border-radius:14px;
+    border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#ffd36b;outline:none}
+  .rejilla{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,360px)}
+  .rejilla button{appearance:none;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;border-radius:18px;
+    padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:800 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .rejilla button:disabled{opacity:.3}
+  .rejilla button small{font-size:11px;opacity:.7;font-weight:600}
+  .grande{font-size:60px;line-height:1}
+  .arriba-bola{display:flex;align-items:center;gap:14px}
+  .faltan{font-size:20px;font-weight:900}
+  .faltan.cerca{color:#ffd36b;animation:late 1s ease-in-out infinite}
+  .gran-msg{font-size:44px;font-weight:900;line-height:1}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <span class="conx" id="conx"><i class="punto"></i>Sin conectar</span>
+  <!-- Con la tele, el sonido sale solo por la tele -->
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="familia.js"></script>
+<script src="conexion.js"></script>
+<script src="mesa-frases.js"></script>
+<script src="mesa.js"></script>
+<script src="bingo-comun.js"></script>
+<script>
+/* MI CARTÓN: el móvil se une a la sala de la tele, elige personaje y ve su cartón, que se marca solo. */
+var cid = sessionStorage.getItem('bm_cid') || ('b' + Math.random().toString(36).slice(2, 10));
+sessionStorage.setItem('bm_cid', cid);
+var sala = (new URLSearchParams(location.search).get('sala') || sessionStorage.getItem('bm_sala') || '').toUpperCase();
+var miId = null, cliente = null, temas = null, V = null, ultimaClave = '', reenvio = null, ultimaBola = null, avisado = {};
+
+function enviar(m) { if (cliente && temas) { m.cid = cid; cliente.publish(temas.sube, JSON.stringify(m), { qos: 1 }); } }
+function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
+
+function pedirCodigo(error) {
+  mostrar('<div class="etq">BINGO NAVIDEÑO</div><div class="grande">🎱</div><h1>Mi cartón</h1><p class="texto">Escribe el código que sale en la tele</p>' +
+    '<input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" value="' + (sala || '') + '">' +
+    (error ? '<p class="texto" style="color:#ff8a8a">' + error + '</p>' : '') +
+    '<button class="boton" onclick="entrar(document.getElementById(\'cod\').value)">ENTRAR</button>');
+}
+function entrar(c) {
+  c = (c || '').trim().toUpperCase();
+  if (c.length !== 4) return pedirCodigo('El código tiene 4 letras o números');
+  sala = c; sessionStorage.setItem('bm_sala', sala);
+  miId = sessionStorage.getItem('bm_id_' + sala);
+  mostrar('<div class="etq">SALA ' + sala + '</div><h1>Conectando…</h1><div class="grande">📡</div>');
+  temas = temasDe('B' + sala);
+  conectarBroker(brokerDe(sala), function (c2) {
+    if (!c2) { estadoConexion(false, 'Sin conexión'); return pedirCodigo('No se ha podido conectar. ¿Hay internet?'); }
+    cliente = c2;
+    cliente.subscribe(temas.baja, { qos: 1 });
+    cliente.on('message', function (t, m) { try { recibir(JSON.parse(m.toString())); } catch (e) {} });
+    cliente.on('connect', function () { estadoConexion(true, 'Sala ' + sala); });
+    cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
+    estadoConexion(true, 'Sala ' + sala);
+    setTimeout(function () { if (!V) mostrar('<div class="etq">SALA ' + sala + '</div><h1>Buscando la tele…</h1><div class="grande">📺</div><p class="texto">Comprueba que el Bingo está abierto en la tele y que el código es correcto.</p><button class="boton sec" onclick="cambiarSala()">Cambiar código</button>'); }, 4000);
+  });
+}
+function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('bm_sala'); pedirCodigo(); }
+function elegir(id) { miId = id; sessionStorage.setItem('bm_id_' + sala, id); enviar({ t: 'unir', id: id }); ultimaClave = ''; pintar(); }
+function cambiarPersonaje() { enviar({ t: 'salir' }); miId = null; sessionStorage.removeItem('bm_id_' + sala); ultimaClave = ''; pintar(); }
+
+function recibir(v) {
+  if (v.juego !== 'bingo') return;
+  V = v;
+  if (miId && v.jug[cid] !== miId) {
+    var cogido = false; for (var c in v.jug) if (v.jug[c] === miId && c !== cid) cogido = true;
+    if (cogido) { miId = null; sessionStorage.removeItem('bm_id_' + sala); }
+  }
+  clearInterval(reenvio); reenvio = null;
+  if (miId && v.jug[cid] !== miId) reenvio = setInterval(function () { enviar({ t: 'unir', id: miId }); }, 2000);
+  pintar();
+}
+
+function pintar() {
+  if (!V) return;
+  var dentro = miId && V.jug[cid] === miId;
+  var clave = [V.f, V.orden.length, V.pausa, dentro, miId, JSON.stringify(V.jug), V.linea, V.ganador, V.cartones[miId]].join('|');
+  if (clave === ultimaClave) return;
+  ultimaClave = clave;
+  var cogidos = {}; for (var c in V.jug) if (c !== cid) cogidos[V.jug[c]] = true;
+  var nJug = 0, vistos = {}; for (c in V.jug) if (!vistos[V.jug[c]]) { vistos[V.jug[c]] = 1; nJug++; }
+
+  if (!dentro) {
+    if (V.f !== 'sala' && !miId) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>La partida ya ha empezado</h1><div class="grande">🎱</div><p class="texto">Espera a la siguiente partida.</p>');
+    return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>¿Quién eres?</h1><div class="rejilla">' + FAMILIA.map(function (p) {
+      return '<button ' + (cogidos[p.id] ? 'disabled' : '') + ' onclick="elegir(\'' + p.id + '\')">' + av(p, 84) + p.nombre + (cogidos[p.id] ? '<small>Ya está cogido</small>' : '') + '</button>';
+    }).join('') + '</div>');
+  }
+  var yo = porId(miId), cod = V.cartones[miId], m = cod ? carton(cod) : null, sal = aMapa(V.orden), u = V.orden[V.orden.length - 1];
+  var cw = Math.min(innerWidth - 20, 560), e = m ? estadoCarton(m, sal) : null;
+
+  if (V.f === 'sala') {
+    return mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(yo, 90) + '<h1>¡Ya estás aquí, ' + yo.nombre + '!</h1>' +
+      '<p class="texto">Este es tu cartón. Se marca solo cuando salen las bolas.</p>' + (m ? htmlCarton(m, { cw: cw, cf: Math.max(14, cw / 20) }) : '') +
+      '<p class="texto">Jugadores: ' + nJug + ' de 4. Mira la tele 📺</p>' +
+      '<button class="boton" onclick="enviar({t:\'empezar\'})">' + (nJug < 4 ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
+      '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>', 'arriba');
+  }
+  if (V.f === 'juego') {
+    var nueva = u !== ultimaBola; ultimaBola = u;
+    if (V.linea === miId && !avisado.linea) { avisado.linea = 1; Mesa.aviso('🎉 ¡Has cantado LÍNEA!', 4000); confeti([yo.color], 120); }
+    else if (V.linea && V.linea !== miId && !avisado.linea) { avisado.linea = 1; Mesa.aviso('🎉 Línea de ' + porId(V.linea).nombre, 3000); }
+    return mostrar('<div class="etq">BOLA ' + V.orden.length + ' DE 90' + (V.pausa ? ' · ⏸️ PAUSA' : '') + '</div>' +
+      '<div class="arriba-bola"><div class="bola ' + (nueva ? 'sale' : '') + '" style="--b:96px">' + (u || '🎄') + '</div><div style="text-align:left"><div class="texto">' + (u ? cantoBola(u) : '¡Que gire el bombo!') + '</div>' +
+      '<div class="faltan ' + (e.faltan <= 2 ? 'cerca' : '') + '">' + (e.faltan <= 2 ? '¡Te faltan ' + e.faltan + '!' : 'Te faltan ' + e.faltan) + '</div></div></div>' +
+      htmlCarton(m, { salidas: sal, ultima: u, cw: cw, cf: Math.max(14, cw / 20) }) +
+      (V.linea ? '<p class="texto">' + (V.linea === miId ? '🎉 ¡Tu línea!' : 'Línea de ' + porId(V.linea).nombre) + ' · ahora, a por el bingo</p>' : '<p class="texto">Primero línea (una fila entera) y luego bingo (el cartón entero)</p>') +
+      '<button class="boton sec" onclick="enviar({t:\'pausa\'})">' + (V.pausa ? '▶️ SEGUIR' : '⏸️ PAUSA') + '</button>', 'arriba fijo');
+  }
+  // fin
+  avisado = {}; ultimaBola = null;
+  var g = porId(V.ganador), gano = V.ganador === miId;
+  if (gano) confeti([yo.color], 220);
+  mostrar('<div class="gran-msg">' + (gano ? '🎉 ¡BINGO!' : '🎱 ¡Bingo!') + '</div>' + av(g, 110) + '<h1>' + (gano ? '¡Has ganado!' : 'Gana ' + g.nombre) + '</h1>' +
+    (m ? '<p class="texto">Tu cartón: te faltaban ' + e.faltan + '</p>' + htmlCarton(m, { salidas: sal, cw: Math.min(cw, 340), cf: 13 }) : '') +
+    '<button class="boton" onclick="enviar({t:\'otra\'})">OTRA PARTIDA</button>');
+}
+
+window.addEventListener('resize', function () { ultimaClave = ''; pintar(); });
+if (sala) entrar(sala); else pedirCodigo();
+</script>
+</body>
+</html>

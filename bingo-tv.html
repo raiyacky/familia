@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo navideño · Tele</title>
+<link rel="stylesheet" href="bingo.css">
+<style>
+  /* Pantalla de la tele: medidas en vw para que se vea igual en cualquier tele */
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;overflow:hidden;
+    background:radial-gradient(ellipse at 50% 120%,#0f5132 0%,#0a2a1e 40%,#07060c 85%)}
+  .pantalla{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3vh 3vw}
+  .etq{font:800 1.2vw monospace;letter-spacing:.3em;color:#7dffb3;text-shadow:0 0 10px #2bd47a}
+  h1{font-size:4.4vw;font-weight:900;line-height:1;color:#ffe08a;text-shadow:0 .3vw 0 #3b0a3f}
+  .texto{font-size:1.7vw;opacity:.85;line-height:1.35}
+  .sala{display:flex;align-items:center;gap:4vw;margin-top:3vh}
+  .qr{background:#fff;padding:1vw;border-radius:1.2vw;width:19vw;height:19vw}
+  .qr svg{width:100%;height:100%}
+  .codigo{font:900 6vw monospace;letter-spacing:.25em;background:#fff;color:#1a0620;padding:.5vw 2vw;border-radius:1.2vw;margin:1.5vh 0}
+  .url{font:700 1.3vw monospace;opacity:.7}
+  .equipo{display:flex;gap:3vw;margin-top:4vh;align-items:flex-end}
+  .pj{display:flex;flex-direction:column;align-items:center;gap:.6vh;font-weight:800;font-size:1.3vw;transition:opacity .3s}
+  .pj img{height:20vh;width:auto}
+  .pj.fuera{opacity:.25;filter:grayscale(1)}
+  .juego{position:fixed;inset:0;display:flex;gap:3vw;padding:3vh 3vw;align-items:center}
+  .izq{width:34vw;display:flex;flex-direction:column;align-items:center;gap:2vh}
+  .der{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:2vh 2vw;align-content:center}
+  .der.uno{grid-template-columns:1fr}
+  .cj{display:flex;flex-direction:column;align-items:center;gap:.8vh;padding:1vh 1vw;border-radius:1.2vw;background:rgba(255,255,255,.05)}
+  .cj .cab{display:flex;align-items:center;gap:.8vw;font-weight:900;font-size:1.4vw}
+  .cj .cab img{height:4.5vh;border-radius:50%;background:#21102e}
+  .cj.cerca{box-shadow:0 0 0 .25vw #ffd36b}
+  .hist{display:flex;gap:.7vw}
+  .hist .bola{--b:4vw;font-size:1.6vw}
+  .panel90{width:30vw}
+  .panel90 span{font-size:.9vw}
+  .canto{font-size:2.2vw;font-weight:900;min-height:3vw}
+  .ayuda{font-size:1.1vw;opacity:.6}
+  .estado{position:fixed;right:1.5vw;top:1.5vh;display:flex;gap:1vw;align-items:center;font:700 1.1vw monospace;opacity:.8;z-index:30}
+  .estado button{font:700 1.1vw monospace;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);border-radius:2vw;padding:.4vw 1vw}
+  .punto{display:inline-block;width:.8vw;height:.8vw;border-radius:50%;background:#e3242b;margin-right:.5vw}
+  .punto.ok{background:#39ff88}
+  .aviso{position:fixed;left:50%;top:6vh;transform:translateX(-50%);padding:1.2vh 2.4vw;border-radius:1.2vw;background:rgba(10,8,20,.92);border:2px solid #ffd36b;font-size:2.4vw;font-weight:900;z-index:35}
+  .ganador img{height:42vh;filter:drop-shadow(0 0 3vw var(--c));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
+  @keyframes salta{from{transform:translateY(30vh) scale(.6);opacity:0}}
+  .pausa{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-size:5vw;font-weight:900;z-index:20}
+  #arranque{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:#07060c;text-align:center}
+  .boton{font:900 2vw sans-serif;color:#1a0620;padding:1.6vh 3vw;border-radius:1.2vw;border:0;background:linear-gradient(180deg,#fff1c1,#e9c46a)}
+  #confeti{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<meta name="theme-color" content="#0b0418">
+</head>
+<body>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+<div class="estado"><span id="conx"><i class="punto"></i>Conectando…</span><button id="btnVoz" onclick="alternarVoz()">🔊 Voz</button></div>
+<div id="arranque" onclick="arrancar()">
+  <div style="font-size:9vw">🎱</div>
+  <h1>BINGO NAVIDEÑO</h1>
+  <p class="texto">Pantalla de la tele</p>
+  <button class="boton">PULSA OK PARA EMPEZAR</button>
+  <p class="texto" style="font-size:1.4vw;opacity:.6">(así se activa la voz del presentador)</p>
+</div>
+
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="familia.js"></script>
+<script src="voces/indice.js"></script>
+<script src="conexion.js"></script>
+<script src="mesa-frases.js"></script>
+<script src="bingo-comun.js"></script>
+<script>
+/* BINGO EN LA TELE: la tele es el bombo. Cada móvil se une con el código, elige personaje y recibe un cartón.
+   La tele canta las bolas, marca los cartones y avisa sola de la línea y del bingo.
+   Mando de la tele: OK = empezar / pausa / otra partida. */
+var app = document.getElementById('app');
+var cliente = null, temas = null, codigo = null, vozTele = true, auto = null, ritmo = 6000;
+var S = { f: 'sala', jug: {}, cartones: {}, orden: [], linea: null, ganador: null, pausa: false, narra: { n: 0, txt: '' } };
+var bolas = [];
+
+function porId(id) { for (var i = 0; i < FAMILIA.length; i++) if (FAMILIA[i].id === id) return FAMILIA[i]; return null; }
+function idsJugando() { var r = []; for (var c in S.jug) if (r.indexOf(S.jug[c]) < 0) r.push(S.jug[c]); return FAMILIA.map(function (p) { return p.id; }).filter(function (id) { return r.indexOf(id) >= 0; }); }
+function barajar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+var arrancado = false;
+function arrancar() { if (arrancado) return; arrancado = true; document.getElementById('arranque').style.display = 'none'; if (vozTele) Narrador.decir('¡Buenas noches, buenas noches! Bienvenidos a los Juegos de la Familia.'); }
+function alternarVoz() { vozTele = !vozTele; document.getElementById('btnVoz').textContent = vozTele ? '🔊 Voz' : '🔇 Sin voz'; if (!vozTele) { try { speechSynthesis.cancel(); } catch (e) {} try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {} } }
+function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
+function narrar(txt, quien, encolar) { S.narra = { n: S.narra.n + 1, txt: txt }; if (vozTele) Narrador.decir(txt, quien, encolar); }
+function aviso(t, ms) { var v = document.querySelector('.aviso'); if (v) v.remove(); var d = document.createElement('div'); d.className = 'aviso'; d.innerHTML = t; document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.remove(); }, ms || 3500); }
+
+/* ---------- Conexión ---------- */
+function conectar() {
+  var guardado = sessionStorage.getItem('bingo_sala');
+  var intentar = function (b) {
+    conectarBroker(b, function (c) {
+      if (!c) { if (b === 0) return intentar(1); estadoConexion(false, 'Sin conexión. Reintentando…'); return setTimeout(function () { intentar(0); }, 3000); }
+      cliente = c;
+      codigo = (guardado && brokerDe(guardado) === b) ? guardado : nuevoCodigo(b);
+      sessionStorage.setItem('bingo_sala', codigo);
+      temas = temasDe('B' + codigo);
+      cliente.subscribe(temas.sube, { qos: 1 });
+      cliente.on('message', function (t, m) { try { recibir(JSON.parse(m.toString())); } catch (e) {} });
+      cliente.on('connect', function () { estadoConexion(true, 'Sala ' + codigo); publicar(); });
+      cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
+      estadoConexion(true, 'Sala ' + codigo);
+      publicar(); pintar();
+    });
+  };
+  intentar(guardado ? brokerDe(guardado) : 0);
+}
+function publicar() {
+  if (!cliente) return;
+  var v = { juego: 'bingo', f: S.f, sala: codigo, jug: S.jug, cartones: S.cartones, orden: S.orden, linea: S.linea, ganador: S.ganador, pausa: S.pausa, narra: S.narra, t: Date.now() };
+  cliente.publish(temas.baja, JSON.stringify(v), { qos: 1, retain: true });
+}
+function recibir(m) {
+  if (!m || !m.cid) return;
+  if (m.t === 'unir') {
+    var p = porId(m.id); if (!p) return;
+    for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) return publicar();
+    if (S.f !== 'sala' && !S.jug[m.cid] && !S.cartones[m.id]) return publicar();   // en juego solo vuelve quien ya tenía cartón
+    var nuevo = S.jug[m.cid] !== m.id;
+    S.jug[m.cid] = m.id;
+    if (!S.cartones[m.id]) S.cartones[m.id] = codigoCarton();
+    if (nuevo && S.f === 'sala') narrar('¡' + p.nombre + ' se une a la partida! Un aplauso.');
+    publicar(); pintar();
+  } else if (m.t === 'salir') {
+    if (S.f === 'sala') { var id = S.jug[m.cid]; delete S.jug[m.cid]; if (id && idsJugando().indexOf(id) < 0) delete S.cartones[id]; publicar(); pintar(); }
+  } else if (m.t === 'empezar') { if (S.f === 'sala') empezar(); }
+  else if (m.t === 'pausa') { if (S.f === 'juego') pausar(); }
+  else if (m.t === 'otra') { if (S.f === 'fin') otra(); }
+}
+
+/* ---------- Juego ---------- */
+function empezar() {
+  if (!idsJugando().length) { aviso('Primero uníos desde el móvil con el QR'); return; }
+  var b = []; for (var i = 1; i <= 90; i++) b.push(i); bolas = barajar(b);
+  S.f = 'juego'; S.orden = []; S.linea = null; S.ganador = null; S.pausa = false;
+  narrar(MF.bingoEmpieza[0]);
+  publicar(); pintar();
+  programar(4500);
+}
+function programar(ms) { clearTimeout(auto); auto = setTimeout(function () { sacar(); if (S.f === 'juego' && !S.pausa) programar(ritmo); }, ms || ritmo); }
+function pausar() {
+  S.pausa = !S.pausa;
+  if (S.pausa) clearTimeout(auto); else programar(1200);
+  publicar(); pintar();
+}
+function sacar() {
+  if (S.f !== 'juego' || !bolas.length) return;
+  var n = bolas.shift(); S.orden.push(n);
+  narrar(cantoBola(n));
+  comprobar(); publicar(); pintar(true);
+}
+function comprobar() {
+  var sal = aMapa(S.orden), conLinea = [], conBingo = [];
+  idsJugando().forEach(function (id) { var e = estadoCarton(carton(S.cartones[id]), sal); if (e.bingo) conBingo.push(id); else if (e.linea) conLinea.push(id); });
+  if (conBingo.length) {
+    var g = conBingo[0]; clearTimeout(auto);
+    S.f = 'fin'; S.ganador = g;
+    setTimeout(function () {
+      if (vozTele) Narrador.decir(MF_PERSONAJE.bingo[g], g, true);
+      narrar(mf('bingo', porId(g).nombre), null, true);
+      if (vozTele) Narrador.decir(reaccionDe(g), g, true);
+      confeti([porId(g).color], 260);
+    }, 300);
+    return;
+  }
+  if (!S.linea && conLinea.length) {
+    var l = conLinea[0]; S.linea = l;
+    if (vozTele) Narrador.decir(MF_PERSONAJE.linea[l], l, true);
+    narrar(mf('linea', porId(l).nombre), null, true);
+    setTimeout(function () { aviso('🎉 ¡LÍNEA de ' + porId(l).nombre + '!', 4500); }, 600);
+  }
+}
+function otra() { S.f = 'sala'; S.orden = []; S.linea = null; S.ganador = null; S.pausa = false; idsJugando().forEach(function (id) { S.cartones[id] = codigoCarton(); }); narrar('¿Revancha? ¡Así me gusta!'); publicar(); pintar(); }
+
+/* ---------- Dibujo ---------- */
+function pintar(nueva) {
+  var h = '', jugando = idsJugando();
+  if (S.f === 'sala') {
+    var url = location.href.replace(/bingo-tv\.html.*$/, 'bingo-mando.html?sala=' + codigo);
+    var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    h = '<div class="pantalla"><div class="etq">JUEGOS DE LA FAMILIA</div><h1>🎱 Bingo navideño</h1>' +
+      '<div class="sala"><div class="qr">' + qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + '</div>' +
+      '<div><p class="texto">Escanead el QR con la cámara del iPhone<br>o escribid el código:</p><div class="codigo">' + (codigo || '····') + '</div>' +
+      '<p class="url">' + url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '</p>' +
+      '<p class="texto" style="margin-top:2vh">' + (jugando.length ? 'Cuando estéis todos, pulsad <b>EMPEZAR</b> en un móvil<br>o <b>OK</b> en el mando de la tele' : 'Esperando jugadores…') + '</p></div></div>' +
+      '<div class="equipo">' + FAMILIA.map(function (p) { return '<div class="pj ' + (jugando.indexOf(p.id) >= 0 ? '' : 'fuera') + '"><img src="' + p.img + '"><span>' + p.nombre + '</span></div>'; }).join('') + '</div></div>';
+  } else if (S.f === 'juego') {
+    var sal = aMapa(S.orden), u = S.orden[S.orden.length - 1], panel = '';
+    for (var i = 1; i <= 90; i++) panel += '<span class="' + (sal[i] ? 'si' : '') + '">' + i + '</span>';
+    h = '<div class="juego"><div class="izq"><div class="etq">BOLA ' + S.orden.length + ' DE 90' + (S.linea ? ' · ¡YA HAY LÍNEA!' : '') + '</div>' +
+      '<div class="bola ' + (nueva ? 'sale' : '') + '" style="--b:17vw">' + (u || '🎄') + '</div>' +
+      '<div class="canto">' + (u ? cantoBola(u) : '¡Que gire el bombo!') + '</div>' +
+      '<div class="hist">' + S.orden.slice(-6, -1).reverse().map(function (n) { return '<div class="bola">' + n + '</div>'; }).join('') + '</div>' +
+      '<div class="panel90">' + panel + '</div><p class="ayuda">OK en el mando o ⏸️ en el móvil para pausar</p></div>' +
+      '<div class="der ' + (jugando.length === 1 ? 'uno' : '') + '">' + jugando.map(function (id) {
+        var p = porId(id), m = carton(S.cartones[id]), e = estadoCarton(m, sal);
+        return '<div class="cj ' + (e.faltan <= 2 ? 'cerca' : '') + '"><div class="cab"><img src="' + p.img + '" style="object-fit:cover;object-position:50% 10%;width:4.5vh">' + p.nombre + ' · ' +
+          (e.faltan === 0 ? '¡BINGO!' : e.faltan <= 2 ? '¡le faltan ' + e.faltan + '!' : 'le faltan ' + e.faltan) + (S.linea === id ? ' · 🎉 línea' : '') + '</div>' +
+          htmlCarton(m, { salidas: sal, ultima: u, cw: jugando.length === 1 ? 50 : 27, cf: jugando.length === 1 ? 2.4 : 1.35, unidad: 'vw' }) + '</div>';
+      }).join('') + '</div></div>' + (S.pausa ? '<div class="pausa">⏸️ PAUSA</div>' : '');
+  } else {
+    var g = porId(S.ganador);
+    h = '<div class="pantalla ganador"><div class="etq">¡BINGO!</div><img src="' + g.img + '" style="--c:' + g.color + '"><h1>¡Gana ' + g.nombre + '!</h1>' +
+      '<div style="margin-top:2vh">' + htmlCarton(carton(S.cartones[g.id]), { salidas: aMapa(S.orden), cw: 36, cf: 1.8, unidad: 'vw' }) + '</div>' +
+      '<p class="texto" style="margin-top:2vh">Con ' + S.orden.length + ' bolas · Pulsad <b>OTRA PARTIDA</b> en un móvil o <b>OK</b> en el mando</p></div>';
+  }
+  app.innerHTML = h;
+}
+
+/* Mando de la tele */
+document.addEventListener('keydown', function (e) {
+  if (e.keyCode !== 13) return;
+  e.preventDefault();
+  if (!arrancado) return arrancar();
+  if (S.f === 'sala') empezar(); else if (S.f === 'juego') pausar(); else otra();
+});
+
+var confetiId = 0;
+function confeti(colores, cuantos) {
+  var yo = ++confetiId, c = document.getElementById('confeti'), x = c.getContext('2d');
+  c.width = innerWidth; c.height = innerHeight;
+  var paleta = colores.concat(['#ffd36b', '#fff1c1', '#ffffff', '#39ff88']), ps = [];
+  for (var i = 0; i < cuantos; i++) ps.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .5, vx: (Math.random() - .5) * 3, vy: Math.random() * 3 + 2,
+    r: Math.random() * 10 + 6, g: Math.random() * 6, vg: (Math.random() - .5) * .3, col: paleta[Math.floor(Math.random() * paleta.length)] });
+  var f = 0;
+  (function anim() {
+    if (yo !== confetiId) return;
+    x.clearRect(0, 0, c.width, c.height);
+    ps.forEach(function (p) { p.vy += .05; p.x += p.vx + Math.sin(f / 15 + p.g) * .8; p.y += p.vy; p.g += p.vg;
+      x.save(); x.translate(p.x, p.y); x.rotate(p.g); x.fillStyle = p.col; x.fillRect(-p.r / 2, -p.r / 4, p.r, p.r / 2); x.restore(); });
+    if (++f < 320) requestAnimationFrame(anim); else x.clearRect(0, 0, c.width, c.height);
+  })();
+}
+
+pintar();
+conectar();
+Narrador.probarAutoplay(arrancar);
+</script>
+</body>
+</html>

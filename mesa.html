@@ -48,6 +48,7 @@
     '<nav class="lista">' + JUEGOS.map(function (g, i) {
       return '<a href="' + g[0] + '"' + (i === 0 ? ' autofocus' : '') + '><i>' + g[1] + '</i><div><b>' + g[2] + '</b><span>' + g[3] + '</span></div></a>';
     }).join('') + '</nav>', 'arriba');
+  if (tele) { var bl = app.querySelector('a[href="bingo.html"]'); if (bl) bl.href = 'bingo-tv.html'; }
   if (tele) { Mesa.teclado = true; Mesa.enfocar(); }
 </script>
 </body>

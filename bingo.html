@@ -7,37 +7,20 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Bingo navideño</title>
 <link rel="stylesheet" href="mesa.css">
+<link rel="stylesheet" href="bingo.css">
 <style>
   .modos{display:flex;flex-direction:column;gap:10px;width:min(100%,380px)}
   .modo{appearance:none;text-align:left;display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
   .modo i{font-style:normal;font-size:30px}
   .modo b{display:block;font-size:16px}
   .modo span{display:block;font-size:12px;opacity:.75;margin-top:2px}
-  .bola{width:var(--b,120px);height:var(--b,120px);border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
-    background:radial-gradient(circle at 35% 30%,#fff 0 18%,#ffd36b 19% 60%,#c9952e 100%);box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 -8px 16px rgba(0,0,0,.25);
-    font:900 calc(var(--b,120px)*.42)/1 Georgia,serif;color:#3b1a00}
-  .bola.sale{animation:sale .6s cubic-bezier(.2,1.6,.4,1)}
-  @keyframes sale{from{transform:scale(.2) rotate(-200deg)}}
   .bola.chica{--b:38px;font-size:15px}
   .hist{display:flex;gap:6px;justify-content:center}
   .bombo{display:flex;align-items:center;gap:14px;justify-content:center}
-  .panel90{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;width:min(100%,420px)}
-  .panel90 span{aspect-ratio:1.3;border-radius:5px;background:rgba(255,255,255,.06);font:800 11px ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;opacity:.5}
-  .panel90 span.si{background:#ffd36b;color:#3b1a00;opacity:1}
-  .carton{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;padding:5px;border-radius:10px;background:#fff7e3;width:min(100%,var(--cw,420px))}
-  .carton span{aspect-ratio:1.05;border-radius:4px;background:#f0e2bd;color:#3b1a00;font:900 var(--cf,15px)/1 -apple-system,sans-serif;display:flex;align-items:center;justify-content:center;position:relative}
-  .carton span.v{background:#c94b4b}
-  .carton span.m::after{content:"";position:absolute;inset:12%;border-radius:50%;background:rgba(227,36,43,.55);border:2px solid #a0151b}
-  .carton span.ok{background:#9fe3b0}
-  .carton span.falta{outline:3px solid #e3242b;outline-offset:-3px}
   .cartones{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
-  .cj{display:flex;flex-direction:column;align-items:center;gap:4px;width:min(100%,420px)}
+  .cj{display:flex;flex-direction:column;align-items:center;gap:4px}
   .cj .cab{display:flex;align-items:center;gap:6px;font-weight:900;font-size:13px}
-  .numpad{display:grid;grid-template-columns:repeat(3,64px);gap:8px}
-  .numpad button{appearance:none;height:54px;border-radius:12px;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:900 22px -apple-system,sans-serif;cursor:pointer}
-  .codigo{font:900 38px ui-monospace,Menlo,monospace;letter-spacing:.3em;background:#fff;color:#1a0620;padding:6px 16px;border-radius:12px;min-width:180px}
-  .grande{font-size:56px;font-weight:900;line-height:1}
-  @media (orientation:landscape){ .bombo{gap:28px} }
+  .pasos{text-align:left;display:flex;flex-direction:column;gap:8px;max-width:360px}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
@@ -59,60 +42,25 @@
 <script src="conexion.js"></script>
 <script src="mesa-frases.js"></script>
 <script src="mesa.js"></script>
+<script src="bingo-comun.js"></script>
 <script>
-/* BINGO NAVIDEÑO (90 bolas, cartones de 3 filas × 9 columnas con 15 números).
-   Tres formas de jugar:
-   - Todo en una pantalla: el bombo y los cartones de cada uno se marcan solos.
-   - Solo el bombo (en la tele o un móvil) y cada uno con su cartón en su móvil; los cartones se comprueban con su código.
-   - Mi cartón: para el móvil de cada jugador. El código del cartón (4 cifras) dice de quién es y qué números tiene. */
-
-/* ---------- Cartones a partir de su código ---------- */
-function azarDe(semilla) { var a = semilla >>> 0; return function () { a = (a + 0x6D2B79F5) >>> 0; var t = a; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function carton(codigo) {
-  var r = azarDe(Number(codigo) * 2654435761 + 12345), filas, i, c;
-  // qué columnas tienen número en cada fila: 5 por fila, todas las columnas con al menos uno
-  do {
-    filas = [0, 1, 2].map(function () { var cols = [0, 1, 2, 3, 4, 5, 6, 7, 8]; for (var i = 8; i > 0; i--) { var j = Math.floor(r() * (i + 1)), t = cols[i]; cols[i] = cols[j]; cols[j] = t; } return cols.slice(0, 5); });
-    var usadas = {}; filas.forEach(function (f) { f.forEach(function (c) { usadas[c] = 1; }); });
-  } while (Object.keys(usadas).length < 9);
-  var m = [[], [], []];
-  for (c = 0; c < 9; c++) {
-    var lo = c === 0 ? 1 : c * 10, hi = c === 8 ? 90 : c * 10 + 9, pool = [];
-    for (i = lo; i <= hi; i++) pool.push(i);
-    var cuantos = filas.filter(function (f) { return f.indexOf(c) >= 0; }).length, elegidos = [];
-    while (elegidos.length < cuantos) { var k = Math.floor(r() * pool.length); elegidos.push(pool.splice(k, 1)[0]); }
-    elegidos.sort(function (a, b) { return a - b; });
-    for (var f = 0; f < 3; f++) m[f][c] = filas[f].indexOf(c) >= 0 ? elegidos.shift() : 0;
-  }
-  return m;
-}
-var INVITADO = { id: 'invitado', nombre: 'Invitado', color: '#7dd3ff' };
-function dueño(codigo) { var d = Number(String(codigo).charAt(0)); return d >= 1 && d <= 4 ? J[d - 1] : INVITADO; }
-function nuevoCodigo(p) { var d = p && p.id !== 'invitado' ? J.indexOf(p) + 1 : 5 + Math.floor(Math.random() * 5); return String(d) + ('00' + Math.floor(Math.random() * 1000)).slice(-3); }
-function estado(m, salidas) {
-  var lineas = m.map(function (f) { return f.every(function (n) { return !n || salidas[n]; }); });
-  return { linea: lineas.some(Boolean), bingo: lineas.every(Boolean), faltan: m.reduce(function (s, f) { return s + f.filter(function (n) { return n && !salidas[n]; }).length; }, 0) };
-}
-function htmlCarton(m, o) {
-  o = o || {};
-  return '<div class="carton" style="' + (o.cw ? '--cw:' + o.cw + 'px;' : '') + (o.cf ? '--cf:' + o.cf + 'px' : '') + '">' + [0, 1, 2].map(function (f) {
-    return m[f].map(function (n) {
-      if (!n) return '<span class="v"></span>';
-      var cl = (o.marcas && o.marcas[n] ? 'm ' : '') + (o.salidas && o.salidas[n] ? (o.verde ? 'ok ' : 'm ') : (o.verde ? 'falta ' : ''));
-      return '<span class="' + cl + '"' + (o.tocar ? ' data-sel tabindex="0" onclick="tocar(' + n + ')"' : '') + '>' + n + '</span>';
-    }).join('');
-  }).join('') + '</div>';
-}
-
-/* ---------- Inicio ---------- */
+/* BINGO NAVIDEÑO (90 bolas). Dos formas de jugar:
+   - Con la tele: la tele es el bombo (bingo-tv.html) y cada uno tiene su cartón en el móvil (bingo-mando.html).
+   - Todo en esta pantalla: el bombo y los cartones de cada uno, que se marcan solos. */
 var B = null, auto = null, ritmo = 6000, juegan = J.map(function (p) { return p.id; });
+
 function inicio() {
   parar();
   mostrar('<div class="etq">JUEGO DE MESA</div><div style="font-size:46px;line-height:1">🎱</div><h1>Bingo navideño</h1>' +
-    '<p class="texto">El presentador canta las bolas. ¡Primero línea y luego bingo!</p><div class="modos">' +
-    '<button class="modo" autofocus onclick="elegirJugadores()"><i>📺</i><div><b>Todo en esta pantalla</b><span>El bombo y los cartones de cada uno, que se marcan solos. Ideal en la tele.</span></div></button>' +
-    '<button class="modo" onclick="empezarBombo(false)"><i>🎱</i><div><b>Solo el bombo</b><span>Esta pantalla canta las bolas y cada uno juega con su cartón en su móvil.</span></div></button>' +
-    '<button class="modo" onclick="miCarton()"><i>🎟️</i><div><b>Quiero un cartón</b><span>Para el móvil de cada jugador, cuando el bombo está en otra pantalla.</span></div></button></div>');
+    '<p class="texto">El presentador canta las bolas y los cartones se marcan solos. ¡Primero línea y luego bingo!</p><div class="modos">' +
+    '<button class="modo" autofocus onclick="modoTele()"><i>📺</i><div><b>Con la tele</b><span>La tele hace de bombo y cada uno ve su cartón en su móvil.</span></div></button>' +
+    '<button class="modo" onclick="elegirJugadores()"><i>📱</i><div><b>Todo en esta pantalla</b><span>Sin tele: el bombo y los cartones de todos aquí.</span></div></button></div>');
+}
+function modoTele() {
+  mostrar('<div class="etq">BINGO CON LA TELE</div><h1>Cómo se juega</h1><div class="pasos">' + htmlTele() +
+    '<p class="texto"><b>2.</b> En la tele elegid <b>🎱 Bingo</b>. Saldrá un <b>código QR</b>: cada uno lo escanea con la cámara del iPhone y elige quién es.</p>' +
+    '<p class="texto"><b>3.</b> Cada móvil recibe su cartón y se marca solo. La tele canta las bolas y avisa cuando alguien hace línea o bingo.</p></div>' +
+    '<button class="boton" onclick="location.href=\'bingo-mando.html\'">TENGO EL CÓDIGO</button><button class="boton sec" onclick="inicio()">← Volver</button>');
 }
 function elegirJugadores() {
   mostrar('<div class="etq">TODO EN ESTA PANTALLA</div><h1>¿Quién juega?</h1><p class="peq">Cada uno tiene su cartón y se marca solo. Se puede jugar desde 1.</p><div class="roles">' + J.map(function (p) {
@@ -120,128 +68,62 @@ function elegirJugadores() {
     return '<div class="rol ' + (si ? '' : 'fuera') + '">' + av(p, 42) + '<b>' + p.nombre + '</b><button onclick="cambia(\'' + p.id + '\')">' + (si ? '✅ Juega' : '✖ No juega') + '</button></div>';
   }).join('') + '</div><div class="botones">' + [[9000, '🐢 Lento'], [6000, '🎱 Normal'], [4000, '⚡ Rápido']].map(function (v) {
     return '<button class="boton sec" style="' + (ritmo === v[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="ritmo=' + v[0] + ';elegirJugadores()">' + v[1] + '</button>';
-  }).join('') + '</div><button class="boton" autofocus ' + (juegan.length ? '' : 'disabled') + ' onclick="empezarBombo(true)">¡A JUGAR!</button><button class="boton sec" onclick="inicio()">← Volver</button>', 'arriba');
+  }).join('') + '</div><button class="boton" autofocus ' + (juegan.length ? '' : 'disabled') + ' onclick="empezar()">¡A JUGAR!</button><button class="boton sec" onclick="inicio()">← Volver</button>', 'arriba');
 }
 function cambia(id) { juegan = juegan.indexOf(id) >= 0 ? juegan.filter(function (x) { return x !== id; }) : J.map(function (p) { return p.id; }).filter(function (x) { return x === id || juegan.indexOf(x) >= 0; }); elegirJugadores(); }
 
-/* ---------- Bombo ---------- */
-function empezarBombo(conCartones) {
+function empezar() {
   var bolas = []; for (var i = 1; i <= 90; i++) bolas.push(i);
-  B = { bolas: barajar(bolas), salidas: {}, orden: [], linea: false, fin: false, conCartones: conCartones, cartones: [], pausa: !conCartones };
-  if (conCartones) juegan.forEach(function (id) { var p = porId(id), cod = nuevoCodigo(p); B.cartones.push({ p: p, cod: cod, m: carton(cod) }); });
+  B = { bolas: barajar(bolas), salidas: {}, orden: [], linea: false, fin: false, cartones: [], pausa: false };
+  juegan.forEach(function (id) { B.cartones.push({ p: porId(id), m: carton(codigoCarton()) }); });
   decir(MF.bingoEmpieza[0]);
-  pintarBombo();
-  if (conCartones) setTimeout(function () { if (!B.pausa) programar(); }, 4500);
+  pintar();
+  setTimeout(function () { if (!B.pausa) programar(); }, 4500);
 }
 function programar() { parar(); auto = setTimeout(function () { sacar(); if (B && !B.fin && !B.pausa) programar(); }, ritmo); }
 function parar() { if (auto) clearTimeout(auto); auto = null; }
-function pausar() { B.pausa = !B.pausa; if (B.pausa) parar(); else { sacar(); programar(); } pintarBombo(); }
+function pausar() { B.pausa = !B.pausa; if (B.pausa) parar(); else { sacar(); programar(); } pintar(); }
 function sacar() {
   if (!B || B.fin || !B.bolas.length) return;
   var n = B.bolas.shift(); B.salidas[n] = 1; B.orden.push(n);
   decir(cantoBola(n));
-  pintarBombo(true);
-  if (B.conCartones) comprobarTodos();
+  pintar(true);
+  comprobarTodos();
 }
 function comprobarTodos() {
   var conLinea = [], conBingo = [];
-  B.cartones.forEach(function (c) { var e = estado(c.m, B.salidas); if (e.bingo) conBingo.push(c); else if (e.linea) conLinea.push(c); });
+  B.cartones.forEach(function (c) { var e = estadoCarton(c.m, B.salidas); if (e.bingo) conBingo.push(c); else if (e.linea) conLinea.push(c); });
   if (conBingo.length) {
     var g = conBingo[0]; B.fin = true; parar();
     setTimeout(function () {
       decir(MF_PERSONAJE.bingo[g.p.id], g.p.id);
       decir(mf('bingo', g.p.nombre), null, true);
-      Mesa.ganador(g.p.id, htmlCarton(g.m, { salidas: B.salidas, cw: 300, cf: 13 }) + '<p class="peq">Con ' + B.orden.length + ' bolas</p>', function () { empezarBombo(true); });
+      Mesa.ganador(g.p.id, htmlCarton(g.m, { salidas: B.salidas, cw: 300, cf: 13 }) + '<p class="peq">Con ' + B.orden.length + ' bolas</p>', empezar);
     }, 1800);
     return;
   }
-  if (!B.linea && (conLinea.length)) {
+  if (!B.linea && conLinea.length) {
     B.linea = true; var l = conLinea[0];
-    setTimeout(function () { decir(MF_PERSONAJE.linea[l.p.id], l.p.id, true); decir(mf('linea', l.p.nombre), null, true); Mesa.aviso('🎉 ¡Línea de ' + l.p.nombre + '!', 3500); pintarBombo(); }, 1600);
+    setTimeout(function () { decir(MF_PERSONAJE.linea[l.p.id], l.p.id, true); decir(mf('linea', l.p.nombre), null, true); Mesa.aviso('🎉 ¡Línea de ' + l.p.nombre + '!', 3500); pintar(); }, 1600);
   }
 }
-function pintarBombo(nueva) {
+function pintar(nueva) {
   var u = B.orden[B.orden.length - 1], land = innerWidth > innerHeight;
   var h = '<div class="etq">BINGO NAVIDEÑO · ' + B.orden.length + ' DE 90' + (B.linea ? ' · ¡YA HAY LÍNEA!' : '') + '</div>' +
     '<div class="bombo"><div class="bola ' + (nueva ? 'sale' : '') + '" style="--b:' + (land ? 150 : 110) + 'px">' + (u || '🎄') + '</div>' +
     '<div><div class="hist">' + B.orden.slice(-6, -1).reverse().map(function (n) { return '<div class="bola chica">' + n + '</div>'; }).join('') + '</div>' +
-    (u ? '<p class="texto" style="margin-top:8px">' + cantoBola(u) + '</p>' : '<p class="texto" style="margin-top:8px">¡Que gire el bombo!</p>') + '</div></div>';
-  if (B.conCartones) {
-    var cw = Math.min(420, land ? (innerWidth - 60) / Math.min(2, B.cartones.length) - 10 : innerWidth - 24);
-    h += '<div class="cartones">' + B.cartones.map(function (c) {
-      var e = estado(c.m, B.salidas);
-      return '<div class="cj" style="width:' + cw + 'px"><div class="cab">' + av(c.p, 26) + c.p.nombre + ' · ' + (e.bingo ? '¡BINGO!' : 'le faltan ' + e.faltan) + '</div>' + htmlCarton(c.m, { salidas: B.salidas, cw: cw, cf: Math.max(11, cw / 24) }) + '</div>';
-    }).join('') + '</div>';
-    h += '<div class="botones"><button class="boton sec" autofocus onclick="pausar()">' + (B.pausa ? '▶️ SEGUIR' : '⏸️ PAUSA') + '</button><button class="boton sec" onclick="inicio()">✖ SALIR</button></div>';
-  } else {
-    var panel = ''; for (var i = 1; i <= 90; i++) panel += '<span class="' + (B.salidas[i] ? 'si' : '') + '">' + i + '</span>';
-    h += '<div class="botones"><button class="boton" autofocus onclick="' + (B.pausa ? 'sacar()' : 'pausar()') + '">' + (B.pausa ? '🎱 SACAR BOLA' : '⏸️ PAUSA') + '</button>' +
-      '<button class="boton sec" onclick="pausar()">' + (B.pausa ? '▶️ AUTOMÁTICO' : '✋ A MANO') + '</button>' +
-      '<button class="boton sec" onclick="comprobar(\'\')">✅ COMPROBAR CARTÓN</button></div>' +
-      '<div class="panel90">' + panel + '</div><button class="boton sec" onclick="inicio()">✖ SALIR</button>';
-  }
+    '<p class="texto" style="margin-top:8px">' + (u ? cantoBola(u) : '¡Que gire el bombo!') + '</p></div></div>';
+  var cw = Math.min(420, land ? (innerWidth - 60) / Math.min(2, B.cartones.length) - 10 : innerWidth - 24);
+  h += '<div class="cartones">' + B.cartones.map(function (c) {
+    var e = estadoCarton(c.m, B.salidas);
+    return '<div class="cj" style="width:' + cw + 'px"><div class="cab">' + av(c.p, 26) + c.p.nombre + ' · ' + (e.bingo ? '¡BINGO!' : 'le faltan ' + e.faltan) + '</div>' + htmlCarton(c.m, { salidas: B.salidas, ultima: u, cw: cw, cf: Math.max(11, cw / 24) }) + '</div>';
+  }).join('') + '</div>';
+  h += '<div class="botones"><button class="boton sec" autofocus onclick="pausar()">' + (B.pausa ? '▶️ SEGUIR' : '⏸️ PAUSA') + '</button><button class="boton sec" onclick="inicio()">✖ SALIR</button></div>';
   mostrar(h, 'arriba fijo');
 }
 
-/* Comprobar un cartón con su código (modo solo bombo) */
-function comprobar(cod) {
-  parar(); if (B && !B.pausa) { B.pausa = true; }
-  mostrar('<div class="etq">COMPROBAR CARTÓN</div><h1>Código del cartón</h1><div class="codigo">' + (cod || '····') + '</div>' +
-    '<div class="numpad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map(function (k) {
-      var acc = k === '⌫' ? "comprobar('" + cod.slice(0, -1) + "')" : k === '✓' ? "verCarton('" + cod + "')" : cod.length < 4 ? "comprobar('" + cod + k + "')" : '';
-      return '<button ' + (k === 1 ? 'autofocus' : '') + ' onclick="' + acc + '">' + k + '</button>';
-    }).join('') + '</div><button class="boton sec" onclick="pintarBombo()">← Volver al bombo</button>');
-}
-function verCarton(cod) {
-  if (cod.length !== 4) return Mesa.aviso('El código tiene 4 cifras');
-  var m = carton(cod), e = estado(m, B.salidas), p = dueño(cod);
-  var tipo = e.bingo ? 'bingo' : e.linea ? 'linea' : null;
-  if (e.bingo) { decir(MF.bingoOk[0]); B.fin = true; }
-  else if (e.linea) { decir(MF.lineaOk[0]); B.linea = true; }
-  else decir(MF.bingoMalo[0]);
-  mostrar('<div class="etq">CARTÓN ' + cod + '</div><div class="fila">' + (p.id !== 'invitado' ? av(p, 48) : '🎟️') + '<h1 style="font-size:26px">' + p.nombre + '</h1></div>' +
-    htmlCarton(m, { salidas: B.salidas, verde: true, cw: 380, cf: 16 }) +
-    '<div class="grande">' + (e.bingo ? '✅ ¡BINGO!' : e.linea ? '✅ ¡LÍNEA!' : '❌') + '</div><p class="texto">' + (e.bingo ? 'Todos los números han salido.' : e.linea ? 'Tiene una línea completa. Le faltan ' + e.faltan + ' para bingo.' : 'Todavía no: le faltan ' + e.faltan + ' números (en rojo).') + '</p>' +
-    (e.bingo && p.id !== 'invitado' ? '<button class="boton" autofocus onclick="Mesa.ganador(\'' + p.id + '\', \'\', function(){ empezarBombo(false); })">🏆 ¡GANADOR!</button>' : '') +
-    (e.bingo && p.id === 'invitado' ? '<button class="boton" autofocus onclick="empezarBombo(false)">OTRA PARTIDA</button>' : '') +
-    (!e.bingo ? '<button class="boton" autofocus onclick="pintarBombo()">SEGUIR JUGANDO</button>' : ''));
-  if (e.bingo) confeti([p.color], 200);
-}
-
-/* ---------- Mi cartón (en el móvil de cada jugador) ---------- */
-var MC = null;
-function miCarton() {
-  try { MC = JSON.parse(localStorage.getItem('bingo-carton')); } catch (e) {}
-  if (MC && MC.cod) return pintarMiCarton();
-  mostrar('<div class="etq">MI CARTÓN</div><h1>¿Quién eres?</h1><div class="roles">' + J.concat([INVITADO]).map(function (p) {
-    return '<button class="modo" onclick="crearCarton(\'' + p.id + '\')">' + (p.img ? av(p, 40) : '<i>🎟️</i>') + '<div><b>' + p.nombre + '</b></div></button>';
-  }).join('') + '</div><button class="boton sec" onclick="inicio()">← Volver</button>', 'arriba');
-}
-function crearCarton(id) { var p = porId(id) || INVITADO; MC = { cod: nuevoCodigo(p), marcas: {} }; guardar(); pintarMiCarton(); }
-function guardar() { try { localStorage.setItem('bingo-carton', JSON.stringify(MC)); } catch (e) {} }
-function tocar(n) { MC.marcas[n] = !MC.marcas[n]; guardar(); pintarMiCarton(); }
-function pintarMiCarton() {
-  var p = dueño(MC.cod), m = carton(MC.cod), cw = Math.min(innerWidth - 20, 560);
-  var marcadas = estado(m, MC.marcas);
-  mostrar('<div class="etq">MI CARTÓN · CÓDIGO</div><div class="codigo">' + MC.cod + '</div>' +
-    '<div class="fila">' + (p.img ? av(p, 40) : '') + '<b>' + p.nombre + '</b></div>' +
-    htmlCarton(m, { marcas: MC.marcas, tocar: true, cw: cw, cf: Math.max(14, cw / 20) }) +
-    '<p class="peq">Toca los números cuando los cante el bombo. Si cantas, dile al del bombo tu código para comprobarlo.</p>' +
-    '<div class="botones"><button class="boton" ' + (marcadas.linea ? '' : 'disabled') + ' onclick="cantar(\'linea\')">¡LÍNEA!</button><button class="boton rojo" ' + (marcadas.bingo ? '' : 'disabled') + ' onclick="cantar(\'bingo\')">¡BINGO!</button></div>' +
-    '<button class="boton sec" onclick="if(confirmarNuevo())miCartonNuevo()">🎟️ Cartón nuevo</button>');
-}
-function confirmarNuevo() { if (MC._seguro) return true; MC._seguro = true; Mesa.aviso('Pulsa otra vez para tirar este cartón y coger otro'); setTimeout(function () { if (MC) MC._seguro = false; }, 3000); return false; }
-function miCartonNuevo() { try { localStorage.removeItem('bingo-carton'); } catch (e) {} MC = null; miCarton(); }
-function cantar(tipo) {
-  var p = dueño(MC.cod);
-  if (p.id !== 'invitado') decir(MF_PERSONAJE[tipo][p.id], p.id); else decir(tipo === 'bingo' ? MF.gritoBingo[0] : MF.gritoLinea[0]);
-  mostrar('<div class="grande" style="font-size:72px">' + (tipo === 'bingo' ? '🎉 ¡BINGO!' : '🎉 ¡LÍNEA!') + '</div>' + (p.img ? av(p, 110) : '') +
-    '<p class="texto">Código del cartón para comprobar:</p><div class="codigo">' + MC.cod + '</div><button class="boton sec" autofocus onclick="pintarMiCarton()">← Volver al cartón</button>');
-  confeti([p.color], 160);
-}
-
-window.addEventListener('resize', function () { if (B && document.querySelector('.bombo')) pintarBombo(); });
-if (/carton/.test(location.hash)) miCarton(); else inicio();
+window.addEventListener('resize', function () { if (B && document.querySelector('.bombo')) pintar(); });
+inicio();
 </script>
 </body>
 </html>
