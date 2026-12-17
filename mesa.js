@@ -113,7 +113,7 @@ var Mesa = {
     var a = app.querySelector('[autofocus]') || Mesa.focos()[0];
     if (a) try { a.focus(); } catch (e) {}
   },
-  teclado: false
+  teclado: (function () { try { return sessionStorage.getItem('mesa-tele') === '1'; } catch (e) { return false; } })()   // en la tele, mando desde el principio
 };
 
 document.addEventListener('keydown', function (e) {
