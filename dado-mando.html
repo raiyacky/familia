@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Mi dado</title>
+<link rel="stylesheet" href="mesa.css?v=202612170241">
+<style>
+  .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
+  .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
+  .punto.ok{background:#39ff88;box-shadow:0 0 8px #39ff88}
+  input{font:900 34px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:220px;padding:12px;border-radius:14px;
+    border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#ffd36b;outline:none}
+  .rejilla{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,360px)}
+  .rejilla button{appearance:none;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;border-radius:18px;
+    padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:800 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .grande{font-size:60px;line-height:1}
+  .zona{display:flex;align-items:center;justify-content:center;height:220px}
+  .tirar{font-size:26px;padding:22px 40px;animation:late 1.2s ease-in-out infinite}
+  .tuturno{color:#7dffb3;font-weight:900;font-size:24px}
+  .ops{display:flex;flex-direction:column;gap:10px;width:min(100%,380px)}
+  .ops button{appearance:none;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:16px;padding:14px;font:800 16px -apple-system,sans-serif;text-align:left}
+  .ops button:active{background:rgba(255,211,107,.3)}
+  .agitar{appearance:none;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;border-radius:20px;padding:7px 14px;font:700 13px -apple-system,sans-serif;opacity:.8}
+  .agitar.on{border-color:#7dffb3;color:#7dffb3}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <span class="conx" id="conx"><i class="punto"></i>Sin conectar</span>
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="familia.js?v=202612170241"></script>
+<script src="conexion.js?v=202612170241"></script>
+<script src="mesa-frases.js?v=202612170241"></script>
+<script src="mesa.js?v=202612170241"></script>
+<script>
+/* MI DADO: el móvil hace de dado (y en el Parchís, de mano para elegir ficha). El tablero y el sonido van en la tele. */
+voz = false;
+var cid = sessionStorage.getItem('dm_cid') || ('d' + Math.random().toString(36).slice(2, 10));
+sessionStorage.setItem('dm_cid', cid);
+var sala = (new URLSearchParams(location.search).get('sala') || sessionStorage.getItem('dm_sala') || '').toUpperCase();
+var miId = null, cliente = null, temas = null, V = null, ultimaClave = '', animando = false, dadoVisto = 1, agitar = false;
+var NOMBRE_JUEGO = { oca: '🪿 La Oca', parchis: '🎲 Parchís' };
+
+function enviar(m) { if (cliente && temas) { m.cid = cid; m.id = miId; cliente.publish(temas.sube, JSON.stringify(m), { qos: 1 }); } }
+function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
+
+function pedirCodigo(error) {
+  mostrar('<div class="etq">DADO EN EL MÓVIL</div><div class="grande">🎲</div><h1>Mi dado</h1><p class="texto">Escribe el código que sale en la pantalla del juego</p>' +
+    '<input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" value="' + (sala || '') + '">' +
+    (error ? '<p class="texto" style="color:#ff8a8a">' + error + '</p>' : '') +
+    '<button class="boton" onclick="entrar(document.getElementById(\'cod\').value)">ENTRAR</button>');
+}
+function entrar(c) {
+  c = (c || '').trim().toUpperCase();
+  if (c.length !== 4) return pedirCodigo('El código tiene 4 letras o números');
+  sala = c; sessionStorage.setItem('dm_sala', sala);
+  miId = sessionStorage.getItem('dm_id_' + sala);
+  mostrar('<div class="etq">SALA ' + sala + '</div><h1>Conectando…</h1><div class="grande">📡</div>');
+  temas = temasDe('D' + sala);
+  var intentos = 0;
+  (function probar() { conectarBroker(brokerDe(sala), function (c2) {
+    if (!c2 && ++intentos < 3) return probar();
+    if (!c2) { estadoConexion(false, 'Sin conexión'); return pedirCodigo('No se ha podido conectar. ¿Hay internet?'); }
+    cliente = c2;
+    cliente.subscribe(temas.baja, { qos: 1 });
+    cliente.on('message', function (t, m) { try { recibir(JSON.parse(m.toString())); } catch (e) {} });
+    cliente.on('connect', function () { estadoConexion(true, 'Sala ' + sala); enviar({ t: 'hola' }); });
+    cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
+    estadoConexion(true, 'Sala ' + sala);
+    enviar({ t: 'hola' }); setTimeout(function () { if (!V) enviar({ t: 'hola' }); }, 1500);
+    setTimeout(function () { if (!V) mostrar('<div class="etq">SALA ' + sala + '</div><h1>Buscando la partida…</h1><div class="grande">📺</div><p class="texto">Comprueba que el juego está abierto y que el código es correcto.</p><button class="boton sec" onclick="cambiarSala()">Cambiar código</button>'); }, 4000);
+  }); })();
+}
+function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('dm_sala'); pedirCodigo(); }
+function soy(id) { miId = id; sessionStorage.setItem('dm_id_' + sala, id); ultimaClave = ''; pintar(); }
+function cambiar() { miId = null; sessionStorage.removeItem('dm_id_' + sala); ultimaClave = ''; pintar(); }
+
+function recibir(v) {
+  if (V && v.v === V.v) return;   // repetido
+  var antes = V; V = v;
+  // la tele ha empezado a tirar: el dado del móvil rueda a la vez y cae en el mismo número
+  if (v.rodando && v.sale && !(antes && antes.rodando)) {
+    var el = document.getElementById('dado');
+    if (el) { animando = true; Mesa.tirar(function (n) { dadoVisto = n; animando = false; ultimaClave = ''; pintar(); }, v.sale); return; }
+  }
+  if (!v.rodando && v.dado) dadoVisto = v.dado;
+  pintar();
+}
+
+function tirar() { if (agitar === 'pedir') pedirAgitar(); enviar({ t: 'tirar' }); }
+
+/* Agitar el móvil para tirar (en iPhone hay que dar permiso una vez) */
+function pedirAgitar() {
+  var ok = function () { agitar = true; sessionStorage.setItem('dm_agitar', '1'); ultimaClave = ''; pintar(); };
+  if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then(function (r) { if (r === 'granted') ok(); }).catch(function () {});
+  else ok();
+}
+var ultimoMeneo = 0;
+window.addEventListener('devicemotion', function (e) {
+  if (!agitar || agitar === 'pedir' || !V || V.f !== 'juego' || V.t !== miId || V.accion !== 'tirar' || animando) return;
+  var a = e.accelerationIncludingGravity || {}, fuerza = Math.abs(a.x || 0) + Math.abs(a.y || 0) + Math.abs(a.z || 0);
+  if (fuerza > 32 && Date.now() - ultimoMeneo > 2500) { ultimoMeneo = Date.now(); enviar({ t: 'tirar' }); }
+});
+if (sessionStorage.getItem('dm_agitar') === '1') agitar = true;
+
+function pintar() {
+  if (!V || animando) return;
+  var humanos = V.jug.filter(function (j) { return !j.maquina; }).map(function (j) { return j.id; });
+  if (miId && humanos.indexOf(miId) < 0 && V.f !== 'inicio') miId = null;
+  var sinV = {}; for (var k in V) if (k !== 'v') sinV[k] = V[k];
+  var clave = JSON.stringify([sinV, miId, agitar, dadoVisto]);
+  if (clave === ultimaClave) return; ultimaClave = clave;
+  var titulo = NOMBRE_JUEGO[V.juego] || '🎲';
+
+  if (!miId) {
+    var lista = V.f === 'inicio' ? J.filter(function (p) { return humanos.indexOf(p.id) >= 0 || !V.jug.length; }) : J.filter(function (p) { return humanos.indexOf(p.id) >= 0; });
+    if (!lista.length) lista = J;
+    return mostrar('<div class="etq">SALA ' + sala + ' · ' + titulo + '</div><h1>¿Quién eres?</h1><div class="rejilla">' + lista.map(function (p) {
+      return '<button onclick="soy(\'' + p.id + '\')">' + av(p, 84) + p.nombre + '</button>';
+    }).join('') + '</div><p class="peq">Si alguien juega con «máquina», no sale aquí</p>');
+  }
+  var yo = porId(miId);
+  if (V.f === 'inicio') {
+    return mostrar('<div class="etq">SALA ' + sala + ' · ' + titulo + '</div>' + av(yo, 80) + '<h1>¡Hola, ' + yo.nombre + '!</h1>' +
+      '<p class="texto">Cuando empiece la partida, tirarás el dado desde aquí. El tablero se ve en la pantalla grande 📺</p>' +
+      '<button class="boton" ' + (V.puedeEmpezar ? '' : 'disabled') + ' onclick="enviar({t:\'empezar\'})">' + (V.puedeEmpezar ? '¡A JUGAR!' : 'Elegid jugadores en la pantalla') + '</button>' +
+      '<button class="boton sec" onclick="cambiar()">No soy ' + yo.nombre + '</button>', 'arriba');
+  }
+  if (V.f === 'fin') {
+    var g = porId(V.ganador);
+    if (V.ganador === miId) confeti([yo.color], 200);
+    return mostrar('<div class="etq">FIN DE LA PARTIDA</div>' + av(g, 110) + '<h1>' + (V.ganador === miId ? '¡Has ganado!' : '¡Gana ' + g.nombre + '!') + '</h1>' +
+      '<button class="boton" onclick="enviar({t:\'otra\'})">🔁 OTRA PARTIDA</button>');
+  }
+  var mio = V.t === miId, a = porId(V.t), h = '';
+  h += '<div class="etq">' + titulo + ' · ' + yo.nombre + '</div>';
+  h += mio ? '<div class="tuturno">¡TE TOCA!</div>' : '<p class="texto">' + av(a, 40) + ' Le toca a <b>' + a.nombre + '</b></p>';
+  h += '<div class="zona">' + Mesa.htmlDado(dadoVisto).replace('class="dado ', 'class="dado grande ') + '</div>';
+  if (mio && V.accion === 'tirar') {
+    h += '<button class="boton tirar" onclick="tirar()">🎲 TIRAR</button>' +
+      (agitar === true ? '<button class="agitar on" onclick="agitar=false;sessionStorage.removeItem(\'dm_agitar\');ultimaClave=\'\';pintar()">📳 Agita el móvil para tirar</button>'
+        : '<button class="agitar" onclick="pedirAgitar()">📳 Tirar agitando el móvil</button>');
+  } else if (mio && V.accion === 'elegir') {
+    h += '<p class="texto"><b>¿Qué ficha mueves?</b></p><div class="ops">' + V.ops.map(function (o) {
+      return '<button onclick="enviar({t:\'elegir\',i:' + o.i + '})">' + o.txt + '</button>';
+    }).join('') + '</div>';
+  } else {
+    h += '<p class="texto">' + (V.txt || 'Mira la pantalla 📺') + '</p>';
+  }
+  mostrar(h, 'arriba');
+}
+
+if (sala) entrar(sala); else pedirCodigo();
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ var J = FAMILIA, app = document.getElementById('app'), voz = true;
 
 function porId(id) { for (var i = 0; i < J.length; i++) if (J[i].id === id) return J[i]; return null; }
 function av(p, t) { return '<div class="avatar" style="' + estiloAvatar(p) + ';--t:' + t + 'px"></div>'; }
-function mostrar(h, clase) { app.innerHTML = '<section class="pantalla ' + (clase || '') + '">' + h + '</section>'; Mesa.enfocar(); }
+function mostrar(h, clase) { app.innerHTML = '<section class="pantalla ' + (clase || '') + '">' + h + '</section>'; Mesa.enfocar(); if (Mesa.alPintar) Mesa.alPintar(); }
 function decir(t, quien, encolar) { if (voz && t) Narrador.decir(t, quien, encolar); }
 function azar(a) { return a[Math.floor(Math.random() * a.length)]; }
 function barajar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -29,6 +29,7 @@ var Mesa = {
     Mesa.pintarInicio();
   },
   pintarInicio: function () {
+    Mesa.fase = 'inicio';
     var o = Mesa.o, n = Mesa.cuantos(), h = Mesa.cuantos('humano');
     mostrar('<div class="etq">' + o.etq + '</div><div style="font-size:46px;line-height:1">' + o.emoji + '</div><h1>' + o.titulo + '</h1>' +
       '<p class="texto">' + o.texto + '</p>' +
@@ -55,7 +56,7 @@ var Mesa = {
   empezar: function () {
     try { localStorage.setItem('mesa-jugadores-' + Mesa.juego, JSON.stringify(Mesa.roles)); } catch (e) {}
     Mesa.jugadores = J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return { id: p.id, maquina: Mesa.roles[p.id] === 'maquina' }; });
-    Mesa.ultimoHumano = null;
+    Mesa.ultimoHumano = null; Mesa.fase = 'juego';
     Mesa.o.alEmpezar(Mesa.jugadores);
   },
   humanos: function () { return Mesa.jugadores.filter(function (j) { return !j.maquina; }).length; },
@@ -70,18 +71,53 @@ var Mesa = {
       '<button class="boton" autofocus onclick="Mesa._cb()">SOY YO, VER MIS CARTAS</button>');
   },
 
-  /* Dado: html y animación. cb(n) al terminar */
+  /* Dado en 3D: un cubo de verdad que salta, da vueltas y cae en el número. cb(n) al terminar */
   CARAS: { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] },
-  htmlDado: function (n, chico) { var s = ''; for (var i = 0; i < 9; i++) s += '<i style="' + (Mesa.CARAS[n || 1].indexOf(i) >= 0 ? 'visibility:visible' : '') + '"></i>'; return '<div class="dado ' + (chico ? 'chico' : '') + '" id="dado">' + s + '</div>'; },
-  ponDado: function (el, n) { var is = el.querySelectorAll('i'); for (var i = 0; i < 9; i++) is[i].style.visibility = Mesa.CARAS[n].indexOf(i) >= 0 ? 'visible' : 'hidden'; },
+  GIRO: { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] },   // giro del cubo para que mire cada cara
+  htmlDado: function (n, chico) {
+    n = n || 1; var g = Mesa.GIRO[n], caras = '';
+    for (var c = 1; c <= 6; c++) { var s = ''; for (var i = 0; i < 9; i++) s += '<i' + (Mesa.CARAS[c].indexOf(i) >= 0 ? ' class="v"' : '') + '></i>'; caras += '<div class="cara c' + c + '">' + s + '</div>'; }
+    return '<div class="dado ' + (chico ? 'chico' : '') + (Mesa.rodando ? ' rueda' : '') + '" id="dado" data-n="' + n + '" data-rx="' + g[0] + '" data-ry="' + g[1] + '">' +
+      '<div class="sombra"></div><div class="salto"><div class="cubo" style="transform:rotateX(' + g[0] + 'deg) rotateY(' + g[1] + 'deg)">' + caras + '</div></div></div>';
+  },
+  rodando: false,
   tirar: function (cb, trucado) {
-    var el = document.getElementById('dado'), n = trucado || 1 + Math.floor(Math.random() * 6), k = 0;
+    var el = document.getElementById('dado'), n = trucado || 1 + Math.floor(Math.random() * 6);
     if (!el) { cb(n); return; }
-    el.classList.add('rueda');
-    var t = setInterval(function () {
-      Mesa.ponDado(el, 1 + Math.floor(Math.random() * 6));
-      if (++k >= 8) { clearInterval(t); el.classList.remove('rueda'); Mesa.ponDado(el, n); cb(n); }
-    }, 70);
+    Mesa.rodando = true; Mesa.sale = n; if (Mesa.alTirar) Mesa.alTirar();
+    var cubo = el.querySelector('.cubo'), g = Mesa.GIRO[n], rx = +el.getAttribute('data-rx') || 0, ry = +el.getAttribute('data-ry') || 0;
+    // dos o tres vueltas completas en cada eje, y cae justo en la cara que toca
+    var tx = g[0] + 360 * (Math.floor(rx / 360) + 2 + Math.floor(Math.random() * 2)), ty = g[1] + 360 * (Math.floor(ry / 360) + 2 + Math.floor(Math.random() * 2));
+    el.setAttribute('data-rx', tx); el.setAttribute('data-ry', ty); el.setAttribute('data-n', n);
+    el.classList.remove('rueda'); void el.offsetWidth; el.classList.add('rueda');
+    cubo.style.transition = 'transform 1.25s cubic-bezier(.2,.65,.25,1)';
+    cubo.style.transform = 'rotateX(' + tx + 'deg) rotateY(' + ty + 'deg)';
+    Mesa.ruido('dado', 0); Mesa.ruido('dado', 620); Mesa.ruido('toc', 980); Mesa.ruido('toc', 1180);
+    setTimeout(function () { Mesa.rodando = false; el.classList.remove('rueda'); if (Mesa.alTirar) Mesa.alTirar(); cb(n); }, 1350);
+  },
+
+  /* Ruiditos sintetizados (sin archivos): dado, toc, boing, meta. Solo si la voz está activada */
+  ruido: function (tipo, retraso) {
+    if (!voz) return;
+    setTimeout(function () {
+      try {
+        var C = Mesa._ac || (Mesa._ac = new (window.AudioContext || window.webkitAudioContext)()), t = C.currentTime;
+        if (C.state === 'suspended') C.resume();
+        var o = C.createOscillator(), g = C.createGain(); o.connect(g); g.connect(C.destination);
+        if (tipo === 'dado' || tipo === 'toc') {   // golpe seco de madera
+          o.type = 'triangle'; o.frequency.setValueAtTime(tipo === 'dado' ? 420 : 300, t); o.frequency.exponentialRampToValueAtTime(90, t + .08);
+          g.gain.setValueAtTime(tipo === 'dado' ? .35 : .2, t); g.gain.exponentialRampToValueAtTime(.001, t + .11); o.start(t); o.stop(t + .12);
+        } else if (tipo === 'boing') {
+          o.type = 'sine'; o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(620, t + .12); o.frequency.exponentialRampToValueAtTime(140, t + .45);
+          g.gain.setValueAtTime(.3, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.start(t); o.stop(t + .5);
+        } else if (tipo === 'meta') {
+          o.type = 'square'; [523, 659, 784, 1047].forEach(function (f, i) { o.frequency.setValueAtTime(f, t + i * .09); });
+          g.gain.setValueAtTime(.08, t); g.gain.setValueAtTime(.08, t + .34); g.gain.exponentialRampToValueAtTime(.001, t + .6); o.start(t); o.stop(t + .6);
+        } else if (tipo === 'paso') {
+          o.type = 'sine'; o.frequency.setValueAtTime(880, t); g.gain.setValueAtTime(.05, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); o.start(t); o.stop(t + .06);
+        }
+      } catch (e) {}
+    }, retraso || 0);
   },
 
   aviso: function (t, ms) {
@@ -92,7 +128,7 @@ var Mesa = {
 
   /* Pantalla final con el ganador */
   ganador: function (id, detalle, otra) {
-    var p = porId(id);
+    var p = porId(id); Mesa.fase = 'fin'; Mesa.ganadorId = id;
     decir(mf('gana', p.nombre)); decir(reaccionDe(id), id, true);
     mostrar('<div class="etq">FIN DE LA PARTIDA</div><div class="cuerpos"><img src="' + p.img + '" style="--c:' + p.color + '"></div>' +
       '<h1>¡Gana ' + p.nombre + '!</h1>' + (detalle || '') +
@@ -101,7 +137,7 @@ var Mesa = {
     Mesa._otra = otra;
     confeti([p.color], 220);
   },
-  otra: function () { decir(MF.revancha[0]); if (Mesa._otra) Mesa._otra(); else Mesa.pintarInicio(); },
+  otra: function () { decir(MF.revancha[0]); Mesa.fase = 'juego'; if (Mesa._otra) Mesa._otra(); else Mesa.pintarInicio(); },
 
   /* Mando de la tele / teclado: flechas para moverse entre botones y OK para pulsar */
   focos: function () {
