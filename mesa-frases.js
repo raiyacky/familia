@@ -110,7 +110,7 @@ function cantoBola(n) { return '¡El ' + n + '!' + (APODOS[n] ? ' ' + APODOS[n] 
 
 /* Elige una frase al azar y pone el nombre */
 function mf(clave, nombre) {
-  var l = MF[clave] || [clave], t = l[Math.floor(Math.random() * l.length)];
+  var l = MF[clave] || [clave], t = typeof sinRepetir === 'function' ? sinRepetir(l) : l[Math.floor(Math.random() * l.length)];
   return t.replace(/\{n\}/g, nombre || '');
 }
 

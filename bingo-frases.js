@@ -144,6 +144,7 @@ var BP = {
 /* Al azar, pero sin repetir la última frase de esa lista */
 function bfAzar(l) {
   if (l.length < 2) return l[0];
+  if (typeof sinRepetir === 'function') return sinRepetir(l);
   var t; do { t = l[Math.floor(Math.random() * l.length)]; } while (t === l._ultima);
   l._ultima = t; return t;
 }
@@ -165,3 +166,30 @@ function todasFrasesBingo() {
   for (var b in BP.apodo) for (var id2 in BP.apodo[b]) BP.apodo[b][id2].forEach(function (t) { L.push([id2, t]); });
   return L;
 }
+
+/* ---------- Más piques del bingo ---------- */
+(function () {
+  var mas = {
+    jefe: { reina: ['Reina, deja de contar los números en voz alta, que me lías.', 'Reina, ¿ese número lo has marcado o lo has soñado?'],
+      dictadora: ['Dictadora, que esto no es un control, no hace falta mirar tanto.', 'Hija, relájate, que es un bingo, no una persecución.'],
+      player404: ['Player, que se te ha pasado el número. Otra vez.', 'Player, ¿quieres que te marque yo el cartón?'] },
+    reina: { jefe: ['Jefe, que no se marca con el dedo de la cuchara.', 'Jefe, como cantes en falso, esta noche duermes en el sofá.'],
+      dictadora: ['Dictadora, no pongas esa cara, que se te quedará así.', 'Hija, deja algo para los demás.'],
+      player404: ['Player, siéntate bien, que te vas a destrozar la espalda.', 'Player, cariño, eso no es un tres, es un ocho.'] },
+    dictadora: { jefe: ['Jefe, le estoy vigilando el cartón. Ni se le ocurra.', 'Jefe, como cante en falso, se queda sin postre.'],
+      reina: ['Mamá, no hagas trampas con el bolígrafo.', 'Reina, ese número no ha salido. Lo he visto.'],
+      player404: ['Player, sé lo que tramas.', 'Player, a la mínima, al calabozo.'] },
+    player404: { jefe: ['Jefe, que ese número es el de la tele, no el del bingo.', 'Jefe, tu cartón va en modo fácil y aun así no avanzas.'],
+      reina: ['Mamá, no me mires el cartón, que te veo.', 'Reina, si ganas tú, pido revisión.'],
+      dictadora: ['Dictadora, relájate, que esto no es un tiroteo.', 'Dictadora, tu cartón da pena. Lo digo con cariño.'] }
+  };
+  for (var de in mas) for (var a in mas[de]) BP.pique[de][a] = BP.pique[de][a].concat(mas[de][a]);
+  BP.pierde.jefe = BP.pierde.jefe.concat(['Pues yo tenía casi todo. Casi.', 'Me ha faltado uno. Siempre me falta uno.']);
+  BP.pierde.reina = BP.pierde.reina.concat(['Bueno, {n}, pues ya sabes a quién le toca el café.', 'Enhorabuena, {n}… por esta vez.']);
+  BP.pierde.dictadora = BP.pierde.dictadora.concat(['{n}, te estaré vigilando el próximo cartón.', 'Esto es un escándalo. Quiero ver las bolas.']);
+  BP.pierde.player404 = BP.pierde.player404.concat(['{n} ha tenido suerte. Yo tenía estrategia.', 'Vale, GG, {n}. Pero que conste que me dolió.']);
+  BP.celosLinea.jefe = BP.celosLinea.jefe.concat(['{n}, esa línea la estaba cantando yo por dentro.']);
+  BP.celosLinea.reina = BP.celosLinea.reina.concat(['Muy bien, {n}, cariño. Ahora déjanos a los demás.']);
+  BP.celosLinea.dictadora = BP.celosLinea.dictadora.concat(['{n}, voy a comprobar esa línea con lupa.']);
+  BP.celosLinea.player404 = BP.celosLinea.player404.concat(['{n}, eso es suerte de novato. Clarísimo.']);
+})();

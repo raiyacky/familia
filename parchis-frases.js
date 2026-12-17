@@ -59,7 +59,7 @@ var PP = {
   }
 };
 var pfUltima = {};
-function pfAzar(l, clave) { if (!l) return ''; if (l.length < 2) return l[0]; var t; do t = l[Math.floor(Math.random() * l.length)]; while (t === pfUltima[clave]); pfUltima[clave] = t; return t; }
+function pfAzar(l, clave) { if (!l) return ''; if (typeof sinRepetir === 'function') return sinRepetir(l); if (l.length < 2) return l[0]; var t; do t = l[Math.floor(Math.random() * l.length)]; while (t === pfUltima[clave]); pfUltima[clave] = t; return t; }
 function pf(clave, nombre) { return pfAzar(PF[clave], clave).replace(/\{n\}/g, nombre || ''); }
 
 /* Todas las frases, para grabar las voces */
@@ -72,3 +72,41 @@ function todasFrasesParchis() {
   ['comido', 'meta'].forEach(function (c) { for (var id in PP[c]) PP[c][id].forEach(function (t) { L.push([id, t]); }); });
   return L;
 }
+
+/* ---------- Más piques del parchís ---------- */
+(function () {
+  var masCome = {
+    jefe: { reina: ['Reina, lo siento, pero esto es parchís, no la cena.', 'A casa, Reina. Y aprovecha para traer turrón.'],
+      dictadora: ['Dictadora, aquí no hay placa que te salve. A casa.', 'Hija, esto es lo que llamo yo una detención.'],
+      player404: ['Player, a casa, que ya es tarde para ti.', 'Player, te he hecho un… ¿cómo era? Un zasca.'] },
+    reina: { jefe: ['Jefe, a casa, que ahí sí sabes estar.', 'Jefe, esto por dejar los calcetines en el salón.'],
+      dictadora: ['Dictadora, a casa, que una madre siempre gana.', 'Hija, lo siento… pero me ha encantado.'],
+      player404: ['Player, a casa a hacer la cama.', 'Player, cariño, esto es amor de madre. Del duro.'] },
+    dictadora: { jefe: ['Jefe, documentación. ¿No la tiene? A casa.', 'Jefe, le he cazado en zona prohibida.'],
+      reina: ['Mamá, no es personal. Es procedimiento.', 'Reina, queda usted detenida. Con cariño, pero detenida.'],
+      player404: ['Player, te he pillado sin casco. A casa.', 'Player, al calabozo. Y sin wifi.'] },
+    player404: { jefe: ['Jefe, a casa. Respawn en la base.', 'Jefe, eso ha sido un combo de los buenos.'],
+      reina: ['Mamá, no te enfades… era un movimiento táctico.', 'Reina, a casa. Te quiero, ¿eh? Pero a casa.'],
+      dictadora: ['Dictadora, ¿y ahora quién detiene a quién?', 'Dictadora, a casa. Ni tu placa te salva.'] }
+  };
+  for (var de in masCome) for (var a in masCome[de]) PP.come[de][a] = PP.come[de][a].concat(masCome[de][a]);
+  PP.comido.jefe = PP.comido.jefe.concat(['¡Esto lo recurro!', 'Pues ahora no pago el roscón.', '¿A mí? ¿Al que paga la luz?']);
+  PP.comido.reina = PP.comido.reina.concat(['Esto mañana en el desayuno lo hablamos.', 'Muy bonito comerse a tu madre en Navidad.', 'Ya no hay croquetas para nadie.']);
+  PP.comido.dictadora = PP.comido.dictadora.concat(['Agresión a la autoridad. Lo apunto.', 'Esto es una emboscada en toda regla.', 'Nadie se come a la Dictadora. Nadie.']);
+  PP.comido.player404 = PP.comido.player404.concat(['¡Me han campeado!', 'Esto es pay to win, seguro.', 'Vale, rage quit. Es broma. No lo es.']);
+  PP.meta.jefe = PP.meta.jefe.concat(['A casita, como yo los domingos.', 'Otra para el Jefe. Aprended.']);
+  PP.meta.reina = PP.meta.reina.concat(['Ficha recogida, como la cocina. Bueno, la cocina no.', 'Una más en casa. Así me gusta.']);
+  PP.meta.dictadora = PP.meta.dictadora.concat(['Objetivo asegurado.', 'Ficha a salvo. Las vuestras, no tanto.']);
+  PP.meta.player404 = PP.meta.player404.concat(['Checkpoint alcanzado.', 'Una ficha en la base. Easy.']);
+  PF.comentario = PF.comentario.concat([
+    'Si alguien se va a enfadar, que sea ahora, que todavía queda turrón.',
+    'Este parchís lo van a estudiar en las universidades.',
+    'Tranquilidad, que solo es un juego… un juego que decide quién friega.',
+    'He visto más compañerismo en un atasco.',
+    'Qué ambiente más tenso. Me encanta.',
+    'Aquí cada ficha cuenta… y cada rencor también.'
+  ]);
+  PF.barrera = PF.barrera.concat(['{n} cierra el paso. Esto es la frontera.', 'Barrera de {n}. Que pase quien pueda… o sea, nadie.']);
+  PF.peligro = PF.peligro.concat(['{n}, yo que tú no me quedaba ahí.', 'Esa ficha de {n} está pidiendo que se la coman.']);
+  PF.sinCinco = PF.sinCinco.concat(['{n} y el cinco no se hablan desde hace rato.', 'Otro tiro sin cinco para {n}. Las fichas ya se están echando la siesta.']);
+})();

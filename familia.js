@@ -14,7 +14,7 @@ const REACCIONES = {
   reina:     ["¿Yo? Si yo no he hecho nada.", "Ay, qué cosas tenéis.", "Bueno, pero ¿habéis comido?", "Ya lo hago yo, como siempre."],
   jefe:      ["¡Esto en mis tiempos no pasaba!", "¡Árbitro, esto es penalti!", "Pregúntale a tu madre.", "Yo ya estoy jubilado de esto."],
 };
-function reaccionDe(id) { const r = REACCIONES[id] || []; return r[Math.floor(Math.random() * r.length)]; }
+function reaccionDe(id) { const r = REACCIONES[id] || []; return typeof sinRepetir === 'function' ? sinRepetir(r) : r[Math.floor(Math.random() * r.length)]; }
 
 /* Estilo para un avatar redondo centrado en la cara */
 function estiloAvatar(p, zoom = 3.2) {
@@ -84,3 +84,22 @@ function htmlSoyInvitado(fn) {
 function unirCon(id, m) { var p = personaDe(id); if (p && p.invitado) m.nombre = p.nombre; return m; }
 /* La tele, al recibir «unir» de un invitado */
 function invitadoDe(m) { return m && typeof m.id === 'string' && /^inv[a-z0-9]{2,14}$/.test(m.id) && m.nombre ? registrarInvitado(m.id, m.nombre) : null; }
+
+/* FRASES SIN REPETIR: elige al azar entre las que no han salido en los últimos 40 minutos
+   (se recuerda en el aparato, así que vale aunque cambiéis de juego). Si ya han salido todas, la que salió hace más tiempo. */
+var Usadas = { mapa: null, MIN: 40 * 60000,
+  cargar: function () { if (Usadas.mapa) return; try { Usadas.mapa = JSON.parse(localStorage.getItem('frases-usadas') || '{}'); } catch (e) { Usadas.mapa = {}; } var ya = Date.now(); for (var k in Usadas.mapa) if (ya - Usadas.mapa[k] > 6 * 3600000) delete Usadas.mapa[k]; },
+  ult: 0,
+  marcar: function (k) { Usadas.cargar(); Usadas.ult = Math.max(Date.now(), Usadas.ult + 1); Usadas.mapa[k] = Usadas.ult; try { localStorage.setItem('frases-usadas', JSON.stringify(Usadas.mapa)); } catch (e) {} }
+};
+function claveFrase(x) { var t = typeof x === 'string' ? x : JSON.stringify(x[0] || x); return t.length > 70 ? t.slice(0, 70) : t; }
+function libresDe(l) { Usadas.cargar(); var ya = Date.now(); return (l || []).filter(function (x) { var t = Usadas.mapa[claveFrase(x)]; return !t || ya - t > Usadas.MIN; }); }
+function sinRepetir(l) {
+  if (!l || !l.length) return l ? l[0] : undefined;
+  Usadas.cargar();
+  var ya = Date.now(), libres = l.filter(function (x) { var t = Usadas.mapa[claveFrase(x)]; return !t || ya - t > Usadas.MIN; }), x;
+  if (libres.length) x = libres[Math.floor(Math.random() * libres.length)];
+  else x = l.slice().sort(function (a, b) { return (Usadas.mapa[claveFrase(a)] || 0) - (Usadas.mapa[claveFrase(b)] || 0); })[0];
+  Usadas.marcar(claveFrase(x));
+  return x;
+}

@@ -118,6 +118,159 @@ var PIQ = {
   }
 };
 
+/* ---------- MÁS PIQUES (diciembre 2026) ---------- */
+PIQ.dialogos = PIQ.dialogos.concat([
+  [['reina', '¿Quién se ha comido el último polvorón?'], ['player404', 'Yo no he sido.'], ['dictadora', 'Tienes azúcar en la barbilla, Player.'], ['player404', 'Eso es nieve.']],
+  [['jefe', 'Este año pongo yo el belén.'], ['reina', 'El año pasado pusiste al buey encima del portal.'], ['jefe', 'Era una perspectiva moderna.']],
+  [['dictadora', 'Jefe, ¿cuántos turrones llevas?'], ['jefe', 'Uno.'], ['dictadora', 'He contado cuatro envoltorios.'], ['jefe', 'Eran pequeñitos.']],
+  [['player404', 'Mamá, ¿me puedo levantar de la mesa?'], ['reina', 'Cuando acabe la sobremesa.'], ['player404', '¿Y eso cuándo es?'], ['jefe', 'En enero.']],
+  [['reina', 'Dictadora, ¿y ese novio?'], ['dictadora', 'Mamá, por favor.'], ['player404', 'Uy, uy, uy…'], ['dictadora', 'Tú calla o te detengo.']],
+  [['jefe', '¿Quién ha cambiado de canal?'], ['player404', 'Estabas dormido, Jefe.'], ['jefe', 'Estaba viendo el partido con los ojos cerrados.']],
+  [['dictadora', 'Player, ¿cuánto te ha costado ese juego?'], ['player404', 'Era gratis.'], ['dictadora', '¿Y esas cuarenta compras dentro del juego?'], ['player404', 'Eso es otra cosa.']],
+  [['reina', 'Este año la cena la hago más ligera.'], ['jefe', 'Eso dijiste el año pasado y hubo cinco platos.'], ['reina', 'Cinco platos ligeros.']],
+  [['player404', 'Jefe, ¿tú sabías lo que es un meme?'], ['jefe', 'Claro. Lo que manda tu tía al grupo.'], ['player404', 'Bueno… técnicamente sí.']],
+  [['dictadora', 'Mamá, has mandado el mismo audio tres veces al grupo.'], ['reina', 'Es que no sabía si había llegado.'], ['jefe', 'Llegó. Y duraba siete minutos.']],
+  [['jefe', 'En mis tiempos con una naranja éramos felices en Navidad.'], ['player404', 'Y sin wifi. Qué miedo.'], ['reina', 'Y sin fregar tú nada, ¿verdad, Jefe?']],
+  [['reina', 'Player, ese jersey de renos te lo regaló tu abuela.'], ['player404', 'Por eso lo guardo en un sitio muy seguro.'], ['dictadora', 'Debajo de la cama.']],
+  [['dictadora', 'Atención: esta noche queda prohibido hablar de política.'], ['jefe', 'Pues yo opino que…'], ['dictadora', 'Primera advertencia, Jefe.']],
+  [['player404', 'He calculado que si gano esta partida, gano el año.'], ['reina', '¿Y si pierdes?'], ['player404', 'Entonces el año no cuenta.']],
+  [['jefe', 'Reina, ¿dónde está el mando?'], ['reina', 'Donde lo dejaste.'], ['jefe', 'Eso no me ayuda.'], ['dictadora', 'Lo tienes en el bolsillo, Jefe.']],
+  [['reina', '¡Nadie toca los langostinos hasta que esté todo el mundo!'], ['player404', 'Pues el Jefe lleva tres.'], ['jefe', 'Chivato.']],
+  [['dictadora', 'Player, he revisado tu historial de búsqueda.'], ['player404', '¿¡Qué!?'], ['dictadora', 'Es broma. Pero te has puesto blanco, ¿eh?']],
+  [['jefe', '¿Por qué hay tanto papel de regalo por el suelo?'], ['reina', 'Porque alguien no ha reciclado.'], ['jefe', 'Ya. Alguien.'], ['player404', 'Alguien que se llama Jefe.']],
+  [['player404', 'Reina, ¿puedo invitar a unos amigos a cenar?'], ['reina', '¿Cuántos?'], ['player404', 'Online. No comen.'], ['reina', 'Ah, pues entonces sí.']],
+  [['reina', 'Jefe, este año vas tú a por el roscón.'], ['jefe', 'Yo voy. Pero sin cola.'], ['dictadora', 'El seis de enero, sin cola. Qué optimista.']],
+  [['dictadora', '¿Quién ha dejado la luz del baño encendida?'], ['jefe', 'Eso sale en la factura, ¿eh?'], ['player404', 'Fuiste tú, Jefe.'], ['jefe', 'Pues sale en mi factura, que pago yo.']],
+  [['jefe', 'Este turrón está duro.'], ['reina', 'Es turrón duro, Jefe. Se llama así.'], ['jefe', 'Pues que lo llamen turrón imposible.']],
+  [['player404', 'Si me toca la lotería, me compro un ordenador nuevo.'], ['reina', '¿Y para tu madre?'], ['player404', 'Otro ordenador.']],
+  [['dictadora', 'Si me toca la lotería, me jubilo mañana.'], ['jefe', 'Si llevas dos meses trabajando.'], ['dictadora', 'Por eso. Antes de cogerle cariño.']],
+  [['reina', 'Si me toca la lotería, reparto entre todos.'], ['player404', '¡Esa es mi madre!'], ['reina', 'Después de pagar la reforma de la cocina.']],
+  [['jefe', 'Si me toca la lotería, no me entero nadie.'], ['dictadora', 'Si lo vas contando ya, Jefe.']],
+  [['player404', 'Dictadora, ¿tú tienes pistola?'], ['dictadora', 'Tengo una libreta. Y es peor.']],
+  [['reina', 'Que nadie se vaya, que voy a sacar los dulces.'], ['jefe', 'No puedo más.'], ['reina', 'Hay hueco, siempre hay hueco.'], ['jefe', 'Bueno, uno.']],
+  [['dictadora', 'Jefe, ¿te pongo la mascarilla del pelo de mamá?'], ['jefe', '¿Qué pelo?'], ['player404', 'Eso, ¿qué pelo?']],
+  [['jefe', 'Player, ¿qué quieres ser de mayor?'], ['player404', 'Streamer.'], ['jefe', '¿Y eso da dinero?'], ['player404', 'A veces. Casi nunca.'], ['reina', 'Pues estudia, hijo.']],
+  [['reina', 'Este año nadie me ayuda a poner la mesa.'], ['dictadora', 'Yo te ayudé.'], ['reina', 'Pusiste las servilletas.'], ['dictadora', 'Bien dobladas.']],
+  [['player404', 'Jefe, te has puesto el jersey del revés.'], ['jefe', 'Es la moda.'], ['dictadora', 'La moda de 1987.']],
+  [['dictadora', 'He puesto una multa al coche del vecino.'], ['reina', '¡Hija! ¿Por qué?'], ['dictadora', 'Por aparcar feo.']],
+  [['jefe', 'Reina, el cordero está espectacular.'], ['reina', '¿Qué quieres?'], ['jefe', 'Nada… bueno, ver el fútbol después.']],
+  [['player404', 'Mamá, ¿a qué hora cenamos?'], ['reina', 'A las diez.'], ['player404', '¿Y qué hago hasta entonces?'], ['reina', 'Ayudar.'], ['player404', 'Ah, pues mejor cenamos ya.']],
+  [['reina', 'Dictadora, sonríe en la foto.'], ['dictadora', 'Estoy sonriendo.'], ['player404', 'Esa es su cara de interrogatorio.']],
+  [['jefe', 'Antes las Navidades eran más bonitas.'], ['reina', 'Antes tenías pelo, Jefe.'], ['jefe', 'Por eso eran más bonitas.']],
+  [['dictadora', 'Player, ¿has hecho la cama?'], ['player404', 'La cama se hace por la noche cuando me acuesto.'], ['dictadora', 'Eso es deshacerla.']],
+  [['player404', 'Reina, ¿cuántos tuppers me llevo mañana?'], ['reina', 'Todos los que quepan.'], ['jefe', 'Y los devuelves, que ya van tres años.']],
+  [['jefe', '¿Alguien sabe dónde están mis zapatillas?'], ['dictadora', 'En el lugar de los hechos: debajo del sofá.']],
+  [['reina', '¿Os acordáis de cuando Player creía en los Reyes?'], ['player404', 'Mamá, no.'], ['dictadora', 'Hasta los doce años.'], ['player404', 'Once y medio.']],
+  [['dictadora', '¿Os acordáis de cuando el Jefe se cayó del árbol poniendo la estrella?'], ['jefe', 'Fue un descenso controlado.'], ['reina', 'Rompiste tres bolas.']],
+  [['player404', 'Jefe, te reto a una partida a la consola.'], ['jefe', 'Acepto. ¿Cuál es el botón de disparar?'], ['player404', 'Esto va a ser rápido.']],
+  [['reina', 'Este año en Nochevieja no me duermo antes de las uvas.'], ['dictadora', 'Mamá, el año pasado te dormiste con la uva en la mano.'], ['reina', 'Estaba meditando.']],
+  [['jefe', 'Cuando me jubile voy a viajar.'], ['reina', 'Al sofá.'], ['jefe', 'Y a la cocina, a ver qué hay.']],
+  [['dictadora', 'He decidido que este año los regalos los reparto yo.'], ['player404', '¿Con multa incluida?'], ['dictadora', 'Si te portas mal, sí.']],
+  [['player404', 'Reina, ¿por qué siempre tenemos sopa en Navidad?'], ['reina', 'Porque es tradición.'], ['jefe', 'Y porque sobró del año pasado.']],
+  [['reina', 'Jefe, no te comas el turrón de la abuela.'], ['jefe', 'La abuela no se va a enterar.'], ['dictadora', 'Yo sí. Y tengo memoria.']],
+  [['jefe', 'Dictadora, ¿tú me pondrías una multa a mí?'], ['dictadora', 'Ya te he puesto cuatro.'], ['jefe', '¿¡Cuándo!?'], ['dictadora', 'Mentalmente.']],
+  [['player404', 'Esta familia necesita un parche.'], ['reina', '¿Un qué?'], ['player404', 'Una actualización, mamá.'], ['jefe', 'Lo que necesita es que alguien friegue.']]
+]);
+/* Durante las partidas */
+PIQ.juego = [
+  [['jefe', 'Esta partida la tengo controlada.'], ['player404', 'Lo mismo dijiste antes de perder la anterior.']],
+  [['reina', 'Qué bien lo estamos pasando, ¿eh?'], ['dictadora', 'Tú porque vas ganando, mamá.']],
+  [['player404', '¿Alguien más huele a trampa?'], ['dictadora', 'Yo huelo a polvorón. Y a envidia.']],
+  [['dictadora', 'Que conste que estoy grabando la partida. Por si acaso.'], ['jefe', '¿Por si acaso qué?'], ['dictadora', 'Por si acaso tú.']],
+  [['jefe', 'A mí esto me lo explicaron mal.'], ['reina', 'Te lo explicamos tres veces, Jefe.'], ['jefe', 'Pues mal las tres.']],
+  [['player404', 'Voy a activar el modo concentración.'], ['reina', '¿Eso es cuando no oyes a tu madre?'], ['player404', 'Exacto.']],
+  [['reina', '¿Quién va ganando?'], ['dictadora', 'Yo.'], ['player404', 'Por ahora.'], ['jefe', 'Moralmente, yo.']],
+  [['dictadora', 'Jefe, no mires el móvil de los demás.'], ['jefe', 'Estaba mirando la hora.'], ['dictadora', 'En el móvil de Player.']],
+  [['jefe', 'Que nadie se levante, que esto se pone interesante.'], ['reina', 'Me levanto a por más turrón.'], ['jefe', 'Bueno, eso sí.']],
+  [['player404', 'Si gano, friego yo.'], ['reina', '¿De verdad?'], ['player404', 'No. Pero queda bonito decirlo.']],
+  [['reina', 'Jugad limpio, que estamos en Navidad.'], ['dictadora', 'En Navidad se juega igual de sucio, mamá.']],
+  [['dictadora', 'Si alguien hace trampas, lo sabré.'], ['player404', '¿Cómo?'], ['dictadora', 'Tengo métodos.']],
+  [['jefe', 'Esto antes era más fácil.'], ['player404', 'Antes era con piedras, Jefe.']],
+  [['player404', 'Estoy a un paso de la victoria.'], ['reina', 'Y a dos de fregar.']],
+  [['reina', 'Ay, que me pongo nerviosa.'], ['jefe', 'Si es un juego, Reina.'], ['reina', 'Por eso. Los juegos son muy serios.']],
+  [['dictadora', 'Esta partida va a acabar en juicio.'], ['jefe', 'Yo pido abogado.'], ['player404', 'Yo pido pizza.']],
+  [['jefe', 'Me parece que alguien me tiene manía.'], ['dictadora', 'Todos, Jefe. Todos.']],
+  [['player404', 'Tengo una estrategia secreta.'], ['reina', '¿Cuál?'], ['player404', 'Si la digo deja de ser secreta.'], ['dictadora', 'No tiene ninguna.']],
+  [['reina', 'Al que gane le pongo más postre.'], ['jefe', '¡Así sí que juego!'], ['player404', 'Esto es soborno.'], ['dictadora', 'Lo apruebo igualmente.']],
+  [['dictadora', 'Player, deja de sonreír así.'], ['player404', '¿Así cómo?'], ['dictadora', 'Como alguien que trama algo.']],
+  [['jefe', 'Yo de joven era imbatible a esto.'], ['reina', 'De joven eras imbatible a dormirte en el sofá.']],
+  [['player404', 'GG a todos. Bueno, todavía no, pero casi.'], ['jefe', '¿Qué es GG?'], ['player404', 'Que he ganado.'], ['dictadora', 'Que se cree que ha ganado.']],
+  [['reina', 'Uy, qué mala suerte llevo hoy.'], ['jefe', 'Eso es por no dejarme el mando.']],
+  [['dictadora', 'Se acerca el momento decisivo.'], ['player404', 'Pon música épica, tele.'], ['jefe', 'Que pongan el fútbol.']],
+  [['jefe', 'Una más y nos vamos a la cama.'], ['reina', 'Eso has dicho tres veces.'], ['jefe', 'Y las tres lo decía en serio.']],
+  [['player404', 'Esto lo estoy retransmitiendo en directo.'], ['dictadora', '¿A cuánta gente?'], ['player404', 'A dos. Y uno es mi otra cuenta.']],
+  [['reina', 'Ni se os ocurra pelearos.'], ['dictadora', 'No nos peleamos. Debatimos con intensidad.']],
+  [['jefe', '¿Puedo pedir tiempo muerto?'], ['dictadora', 'Esto no es baloncesto, Jefe.'], ['jefe', 'Pues debería.']]
+];
+PIQ.menu = PIQ.menu.concat([
+  [['reina', '¿Jugamos a algo tranquilito?'], ['dictadora', 'Aquí no hay nada tranquilito, mamá.']],
+  [['jefe', 'Que elija el que va perdiendo esta noche.'], ['player404', 'O sea, tú.']],
+  [['player404', 'Al blackjack. Que tengo un sistema.'], ['dictadora', 'Tu sistema es perder rápido.']],
+  [['dictadora', 'Al impostor. Detectar mentiras es mi trabajo.'], ['jefe', 'Pues ya estamos todos perdidos.']],
+  [['reina', 'A la escoba, que ahí barro yo. Como siempre.'], ['jefe', 'Lo dice con segundas.']],
+  [['jefe', 'A la carrera de renos, que tengo brazo.'], ['reina', 'Tienes brazo para el mando, Jefe.']],
+  [['player404', '¿Y si cada uno juega a lo suyo en su móvil?'], ['reina', 'En esta casa se juega en familia.'], ['player404', 'Era broma, era broma.']],
+  [['dictadora', 'Que elija mamá, que es su noche.'], ['reina', 'Ay, qué detalle, hija.'], ['dictadora', 'Así luego no se queja.']],
+  [['jefe', '¿Hay algún juego donde se pueda jugar sentado?'], ['player404', 'Todos, Jefe.'], ['jefe', 'Pues cualquiera.']],
+  [['reina', '¿Cuál es el de los precios? Ese lo gano yo seguro.'], ['jefe', 'Claro, si eres la que hace la compra.'], ['reina', 'Por eso, cariño. Por eso.']]
+]);
+PIQ.sala = PIQ.sala.concat([
+  [['player404', 'Ya me he unido. Esperando a los boomers.'], ['jefe', '¿A los qué?'], ['reina', 'Nos está llamando viejos, Jefe.']],
+  [['jefe', 'Me pide un permiso. ¿Le doy?'], ['dictadora', 'Depende. ¿Qué permiso?'], ['jefe', 'No sé, pone cosas en inglés.']],
+  [['reina', '¿Hace falta ponerse las gafas para esto?'], ['player404', 'Para el código sí, mamá.']],
+  [['dictadora', 'Voy a comprobar la identidad de todos los jugadores.'], ['player404', 'Somos los de siempre.'], ['dictadora', 'Eso lo decido yo.']],
+  [['jefe', 'Se me ha apagado el móvil.'], ['reina', '¿Lo has cargado?'], ['jefe', 'En septiembre.']],
+  [['player404', '¿Alguien me pasa la contraseña del wifi?'], ['jefe', 'Está en el router.'], ['player404', '¿Y el router dónde está?'], ['reina', 'Detrás de la planta.']],
+  [['reina', 'Esperad, que voy a por la manta.'], ['dictadora', 'Mamá, que la partida dura diez minutos.'], ['reina', 'Por eso, no me voy a quedar fría.']],
+  [['dictadora', 'Os doy un minuto para uniros. Luego empiezo yo sola.'], ['player404', 'Y ganas sola.'], ['dictadora', 'Exacto.']],
+  [['jefe', 'Yo me pido el personaje del Jefe.'], ['player404', 'Eres el Jefe, Jefe.'], ['jefe', 'Por si acaso.']],
+  [['reina', 'Qué bonito vernos a todos en la tele.'], ['player404', 'Salgo raro.'], ['dictadora', 'Sales como eres.']]
+]);
+['jefe', 'reina', 'dictadora', 'player404'].forEach(function (de) {
+  var mas = {
+    jefe: { reina: ['Reina, que esto no es la cola de la carnicería. Juega.', 'Reina, mujer, decide algo, que me hago viejo.', 'Reina, ¿estás pensando o rezando?'],
+      dictadora: ['Dictadora, que no hace falta pedir una orden judicial. Juega.', 'Dictadora, ¿estás esperando refuerzos o qué?', 'Hija, que te toca, que no es un interrogatorio.'],
+      player404: ['Player, ¿te has quedado congelado como tus juegos?', 'Player, que te toca. Sí, a ti, el de los cascos.', 'Player, que esto no se guarda solo.'] },
+    reina: { jefe: ['Jefe, que te toca. Deja de mirar la tele.', 'Jefe, ¿quieres que te lo haga yo, como todo?', 'Cariño, que te estamos esperando. Todos.'],
+      dictadora: ['Hija, juega ya, que pareces tu padre.', 'Dictadora, que esto no es una oposición, cielo.', 'Dictadora, que te toca. No me pongas esa cara.'],
+      player404: ['Player, si no juegas ya, mañana no hay wifi.', 'Hijo, que te toca. ¿Quieres un bocadillo mientras?', 'Player, que te toca. Suelta el móvil… el otro móvil.'] },
+    dictadora: { jefe: ['Jefe, le comunico que está usted bloqueando la partida.', 'Jefe, a la de tres le pongo la multa. Una…', 'Jefe, ¿necesita asistencia? Porque no se mueve.'],
+      reina: ['Mamá, que la partida no espera como la cena.', 'Reina, le recuerdo que tiene usted un turno pendiente.', 'Mamá, deja de hablar y juega.'],
+      player404: ['Player, eso es obstrucción a la partida. Delito grave.', 'Player, ¿te despierto con la sirena?', 'Player, juega ya o te requiso la consola.'] },
+    player404: { jefe: ['Jefe, ¿te has quedado en pantalla de carga?', 'Jefe, que el botón es el de la pantalla, no el de la tele.', 'Jefe, a este ritmo acabamos en Reyes.'],
+      reina: ['Mamá, que te toca. No hace falta consultarlo con la abuela.', 'Reina, que esto no es elegir melón en el mercado.', 'Mamá, juega ya, que se me acaba la batería.'],
+      dictadora: ['Dictadora, ¿estás pidiendo permiso a la comisaría?', 'Dictadora, que te toca. Esto no es un control de carretera.', 'Dictadora, más lenta que un trámite. Juega.'] }
+  }[de];
+  for (var a in mas) PIQ.lento[de][a] = PIQ.lento[de][a].concat(mas[a]);
+});
+PIQ.excusa.jefe = PIQ.excusa.jefe.concat(['¡Que no me agobiéis, que así no pienso!', 'Estaba leyendo la letra pequeña.', 'Un momento, que se me ha bloqueado el dedo.', 'Ya voy. Es que el móvil este va a pedales.']);
+PIQ.excusa.reina = PIQ.excusa.reina.concat(['Perdón, perdón, que estaba contestando a la tía.', 'Ya voy, cariño, que se me había ido el santo al cielo.', '¡Ya está! No me metáis prisa, que me lío.', 'Es que estaba pensando qué hay de cena mañana.']);
+PIQ.excusa.dictadora = PIQ.excusa.dictadora.concat(['Una buena decisión requiere su tiempo.', 'Estaba redactando el informe de la jugada.', 'Silencio, que estoy calculando.', 'Ya voy. Y que no se repita el tono.']);
+PIQ.excusa.player404 = PIQ.excusa.player404.concat(['Perdón, estaba en otra partida.', 'Ya voy, ya voy, que tenía el móvil al uno por ciento.', 'Es que me ha llegado una notificación importante.', 'Ya está. Estaba haciendo una captura para el grupo.']);
+var MAS_REAC = {
+  malo: { jefe: ['¡Eso! ¡Para que aprendas!', 'Esto me lo apunto para la cena.', 'Qué pena más grande. Qué alegría, digo.', 'Así se escribe la historia. Mal, pero se escribe.'],
+    reina: ['Uy, uy, uy… qué disgusto. Para ti.', 'Bueno, hijo, otra vez será. O no.', 'Eso es por no comerte la verdura.', 'Ay, qué penita… qué penita más graciosa.'],
+    dictadora: ['Caso cerrado. Culpable.', 'Lo vi venir desde la comisaría.', 'Eso queda en tu expediente.', 'Daño colateral. Me da igual.'],
+    player404: ['Eso ha sido un speedrun al fracaso.', 'Game over, colega.', 'Le ha caído un nerf de los gordos.', 'Eso lo subo a internet.'] },
+  bueno: { jefe: ['Bah, suerte de principiante.', 'Eso lo hago yo con los ojos cerrados.', 'Ya, ya… disfruta, que luego llego yo.', 'Pues yo también lo habría hecho.'],
+    reina: ['Muy bien, cariño. Pero no te lo creas mucho.', 'Ole, ole. Ahora a fregar con esa energía.', 'Qué suerte… igualita que tu padre.', 'Bueno, bueno, que no se diga que no lo celebro.'],
+    dictadora: ['Voy a pedir una revisión del vídeo.', 'Te estoy vigilando. Muy de cerca.', 'Eso no ha sido suerte. Ha sido delito.', 'Apuntado. Para la próxima auditoría.'],
+    player404: ['Eso es RNG puro.', 'Reportado por hacks.', 'Vale, eso ha sido bastante pro. Pero me fastidia.', 'Qué rota está esa suerte, de verdad.'] },
+  adelanta: { jefe: ['¡Respeta a tus mayores, hombre!', 'Me adelantan como a un domingo en la autovía.'],
+    reina: ['Pues muy bonito. Ya verás mañana el desayuno.', 'A tu madre no se la adelanta, que lo sepas.'],
+    dictadora: ['Exceso de velocidad. Lo dejo anotado.', 'Ni un adelantamiento más sin intermitente.'],
+    player404: ['Me están haciendo un speedrun encima.', 'Eso es spawn kill, no vale.'] }
+};
+for (var ev in MAS_REAC) for (var q in MAS_REAC[ev]) PIQ.reaccion[ev][q] = PIQ.reaccion[ev][q].concat(MAS_REAC[ev][q]);
+PIQ.invitado.jefe = PIQ.invitado.jefe.concat(['Tú siéntate donde quieras… menos en mi sitio del sofá.', 'Bienvenido. Si ganas, no vuelves a venir.']);
+PIQ.invitado.reina = PIQ.invitado.reina.concat(['Qué alegría tenerte aquí. ¿Te pongo un platito de algo?', 'Tú juega tranquilo, que aquí somos muy buena gente. Casi siempre.']);
+PIQ.invitado.dictadora = PIQ.invitado.dictadora.concat(['Te he buscado en la base de datos. Estás limpio. De momento.', 'Bienvenido. Aquí las trampas se pagan caras.']);
+PIQ.invitado.player404 = PIQ.invitado.player404.concat(['Nuevo jugador en la partida. Que empiece el tutorial.', 'Te aviso: aquí el Jefe hace trampas sin saberlo.']);
+PIQ.lentoInv.jefe = PIQ.lentoInv.jefe.concat(['Venga, que aquí no cobramos por hora.']);
+PIQ.lentoInv.reina = PIQ.lentoInv.reina.concat(['Cielo, juega cuando quieras… pero que sea ya.']);
+PIQ.lentoInv.dictadora = PIQ.lentoInv.dictadora.concat(['Último aviso para el invitado. Juegue.']);
+PIQ.lentoInv.player404 = PIQ.lentoInv.player404.concat(['Que te toca, que tienes más lag que el Jefe.']);
+
 var Piques = {
   ultimo: 0, bolsas: {},
   ok: function () { return true; },
@@ -128,12 +281,15 @@ var Piques = {
     var hay = Piques.presentes(); if (hay.length < 2) return null;
     // si hay invitados, a veces se meten con ellos
     var fam = hay.filter(function (x) { return PIQ.invitado[x]; });
-    if (ctx !== 'menu' && fam.length && fam.length < hay.length && Math.random() < .3) { var o = Piques.azar(fam); return [[o, Piques.azar(PIQ.invitado[o])]]; }
-    var lista = (PIQ[ctx] && Math.random() < .55 ? PIQ[ctx] : PIQ.dialogos).filter(function (d) { return d.every(function (l) { return hay.indexOf(l[0]) >= 0; }); });
+    if (ctx !== 'menu' && fam.length && fam.length < hay.length && Math.random() < .3) { var o = Piques.azar(fam); return [[o, sinRepetir(PIQ.invitado[o])]]; }
+    var vale = function (L) { return (L || []).filter(function (d) { return d.every(function (l) { return hay.indexOf(l[0]) >= 0; }); }); };
+    var propia = vale(PIQ[ctx]), comun = vale(PIQ.dialogos);
+    // la del momento o la general; si una ya ha salido entera hace poco, la otra
+    var lista = propia.length && Math.random() < .55 ? propia : comun;
+    if (!libresDe(lista).length) lista = libresDe(propia).length ? propia : libresDe(comun).length ? comun : lista;
     if (!lista.length) return null;
     var b = Piques.bolsas[ctx] || [], d = null;
-    for (var i = 0; i < 20 && !d; i++) { var c = Piques.azar(lista); if (b.indexOf(c) < 0) d = c; }
-    d = d || Piques.azar(lista); b.push(d); if (b.length > 12) b.shift(); Piques.bolsas[ctx] = b;
+    d = sinRepetir(lista);   // no vuelve a salir hasta dentro de un buen rato
     return d;
   },
   hablar: function (lineas) {
@@ -165,7 +321,7 @@ var Piques = {
     if (ev === 'adelanta') otros = PIQ.reaccion.adelanta[id] ? [id] : [];   // en «adelanta», se queja el adelantado (si no es invitado)
     if (!otros.length) return;
     var o = Piques.azar(otros);
-    Piques.hablar([[o, Piques.azar(PIQ.reaccion[ev][o])]]);
+    Piques.hablar([[o, sinRepetir(PIQ.reaccion[ev][o])]]);
   },
   /* Si alguien tarda más de 15 s en jugar su turno, los demás le meten prisa (y repiten cada 20 s, hasta 3 veces).
      quien() → id del que tiene que jugar ahora (una persona), o null */
@@ -183,8 +339,8 @@ var Piques = {
     var inv = !PIQ.excusa[id];   // los invitados no tienen voz propia
     var otros = Piques.presentes().filter(function (x) { return x !== id && PIQ.lento[x] && (inv || PIQ.lento[x][id]); });
     if (!otros.length) return;
-    var o = Piques.azar(otros), l = [[o, Piques.azar(inv ? PIQ.lentoInv[o] : PIQ.lento[o][id])]];
-    if (!inv && Math.random() < .5) l.push([id, Piques.azar(PIQ.excusa[id])]);
+    var o = Piques.azar(otros), l = [[o, sinRepetir(inv ? PIQ.lentoInv[o] : PIQ.lento[o][id])]];
+    if (!inv && Math.random() < .5) l.push([id, sinRepetir(PIQ.excusa[id])]);
     Piques.hablar(l);
   },
   /* Cada poco, si nadie está hablando, salta un pique */
@@ -193,7 +349,7 @@ var Piques = {
     if (ok) Piques.ok = ok;
     Piques.contexto = contexto;
     if (Piques._t) return;
-    var CADA = { menu: [14000, 26000], sala: [12000, 22000], juego: [20000, 38000] };
+    var CADA = { menu: [12000, 22000], sala: [10000, 18000], juego: [16000, 30000] };
     (function bucle(primera) {
       var ctx = Piques.contexto(), r = CADA[ctx] || CADA.juego, ms = primera ? 7000 + Math.random() * 5000 : r[0] + Math.random() * (r[1] - r[0]);
       Piques._t = setTimeout(function () {
@@ -224,7 +380,7 @@ function porIdPiq(id) { return personaDe(id) || FAMILIA[0]; }
 /* Todas las frases, para grabar las voces */
 function todasFrasesPiques() {
   var L = [];
-  ['dialogos', 'menu', 'sala'].forEach(function (k) { PIQ[k].forEach(function (d) { d.forEach(function (l) { L.push([l[0], l[1]]); }); }); });
+  ['dialogos', 'menu', 'sala', 'juego'].forEach(function (k) { PIQ[k].forEach(function (d) { d.forEach(function (l) { L.push([l[0], l[1]]); }); }); });
   for (var ev in PIQ.reaccion) for (var id in PIQ.reaccion[ev]) PIQ.reaccion[ev][id].forEach(function (t) { L.push([id, t]); });
   for (var de in PIQ.lento) for (var a in PIQ.lento[de]) PIQ.lento[de][a].forEach(function (t) { L.push([de, t]); });
   for (var ex in PIQ.excusa) PIQ.excusa[ex].forEach(function (t) { L.push([ex, t]); });
