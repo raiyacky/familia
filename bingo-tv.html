@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo navideño · Tele</title>
-<link rel="stylesheet" href="bingo.css?v=202612170252">
+<link rel="stylesheet" href="bingo.css?v=202612170253">
 <style>
   :root{--u:1vw}
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
@@ -80,13 +80,13 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612170252"></script>
-<script src="voces/indice.js?v=202612170252"></script>
-<script src="conexion.js?v=202612170252"></script>
-<script src="mesa-frases.js?v=202612170252"></script>
-<script src="bingo-comun.js?v=202612170252"></script>
-<script src="bingo-frases.js?v=202612170252"></script>
-<script src="piques.js?v=202612170252"></script>
+<script src="familia.js?v=202612170253"></script>
+<script src="voces/indice.js?v=202612170253"></script>
+<script src="conexion.js?v=202612170253"></script>
+<script src="mesa-frases.js?v=202612170253"></script>
+<script src="bingo-comun.js?v=202612170253"></script>
+<script src="bingo-frases.js?v=202612170253"></script>
+<script src="piques.js?v=202612170253"></script>
 <script>
 /* BINGO EN LA TELE: la tele es el bombo y no enseña los cartones de nadie.
    Cada móvil se une con el código, elige personaje y coge los cartones que quiera.
@@ -107,7 +107,7 @@ var arrancado = false;
 function arrancar() { if (arrancado) return; arrancado = true; Piques.ambiente(function () { return S.f === 'sala' ? 'sala' : null; }, null, function () { return vozTele; }); document.getElementById('arranque').style.display = 'none'; if (vozTele) Narrador.decir(saludoTele(BF.bienvenida[0], BF.bienvenidaOtra[0])); }
 function alternarVoz() { vozTele = !vozTele; document.getElementById('btnVoz').textContent = vozTele ? '🔊 Voz' : '🔇 Sin voz'; if (!vozTele) { try { speechSynthesis.cancel(); } catch (e) {} try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {} } }
 function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
-function narrar(txt, quien, encolar) { S.narra = { n: S.narra.n + 1, txt: txt }; if (vozTele) Narrador.decir(txt, quien, encolar); }
+function narrar(txt, quien, encolar, urgente) { S.narra = { n: S.narra.n + 1, txt: txt }; if (vozTele) Narrador.decir(txt, quien, encolar, urgente); }
 
 /* ---------- Conexión ---------- */
 function conectar() {
@@ -178,7 +178,7 @@ function pausar() {
 function sacar() {
   if (S.f !== 'juego' || S.canto || !bolas.length) return;
   var n = bolas.shift(); S.orden.push(n);
-  narrar(cantoBola(n));
+  narrar(cantoBola(n), null, false, true);   // los números, lo primero
   var extra = animar(n);
   publicar(); pintar(true);
   return extra;
@@ -242,9 +242,9 @@ function cantar(id, tipo) {
     S.canto = { id: id, tipo: tipo, fase: 'resultado', ok: ok, cod: ok ? buenos[0] : (S.cartones[id] || [])[0] };
     var otros = idsJugando().filter(function (x) { return x !== id; }), otro = otros.length ? bfAzar(otros) : null;
     var dice = function (t, q) { if (vozTele && t) Narrador.decir(t, q, true); };
-    if (ok && tipo === 'linea') { S.linea = id; narrar(bf('lineaFavor', p.nombre)); if (otro) dice(bp('celosLinea', otro, p.nombre), otro); }
-    else if (ok) { narrar(bf('bingoFavor', p.nombre)); if (otro) dice(bp('pierde', otro, p.nombre), otro); }
-    else { narrar(bf(tipo === 'linea' ? 'lineaMala' : 'bingoMalo')); dice(bp('falsoPropio', id), id); if (otro) dice(bp('burlaFalsa', otro, p.nombre), otro); }
+    if (ok && tipo === 'linea') { S.linea = id; narrar(bf('lineaFavor', p.nombre), null, false, true); if (otro) dice(bp('celosLinea', otro, p.nombre), otro); }
+    else if (ok) { narrar(bf('bingoFavor', p.nombre), null, false, true); if (otro) dice(bp('pierde', otro, p.nombre), otro); }
+    else { narrar(bf(tipo === 'linea' ? 'lineaMala' : 'bingoMalo'), null, false, true); dice(bp('falsoPropio', id), id); if (otro) dice(bp('burlaFalsa', otro, p.nombre), otro); }
     publicar(); pintar();
     if (ok && tipo === 'bingo') { confeti([p.color], 260); setTimeout(function () { S.f = 'fin'; S.ganador = id; S.canto = null; selFin = 0; publicar(); pintar(); }, 7000); return; }
     setTimeout(function () { S.canto = null; publicar(); pintar(); if (!S.pausa) programar(3000); }, otro ? 9000 : 7000);

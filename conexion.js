@@ -144,7 +144,7 @@ var Narrador = {
     document.body.appendChild(d);
     setTimeout(function () { if (d.parentNode) d.remove(); }, 7000);
   },
-  decir: function (txt, quien, encolar) {
+  decir: function (txt, quien, encolar, urgente) {
     if (!window.speechSynthesis || !txt) return;
     if (!Narrador.voz) Narrador.elegir();
     // Safari 16.4+: que suene como un vídeo, aunque el iPhone esté en silencio
@@ -155,6 +155,19 @@ var Narrador = {
        El presentador nuevo sustituye al presentador viejo, pero espera a que los personajes acaben;
        si tiene que esperar demasiado, lo que iba a decir ya no viene a cuento y se salta. */
     var pers = q !== 'presentador', fid = ++Narrador.frases;
+    /* Urgente (las bolas del bingo, el veredicto de una línea): va la primera de la cola. Espera solo a que
+       termine la frase que suena si es de un personaje; al presentador lo corta. Una bola nueva quita la anterior sin decir. */
+    if (urgente) {
+      partes.forEach(function (p) { p.pers = true; p.urg = true; p.fid = fid; });
+      Narrador.cola = partes.concat(Narrador.cola.filter(function (p) { return !p.urg; }));
+      if (Narrador.hablando && Narrador.actual && !Narrador.actual.pers) {
+        Narrador.turno++; Narrador.hablando = false;
+        try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
+        try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {}
+      }
+      if (!Narrador.hablando) Narrador.siguiente(Narrador.turno);
+      return;
+    }
     partes.forEach(function (p) { p.pers = pers; p.fid = fid; if (!pers) p.caduca = Date.now() + 9000; });
     var hablaPers = Narrador.hablando && Narrador.actual && Narrador.actual.pers;
     if (!encolar) {

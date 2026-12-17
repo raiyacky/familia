@@ -8,7 +8,7 @@ var J = FAMILIA, app = document.getElementById('app'), voz = true;
 function porId(id) { for (var i = 0; i < J.length; i++) if (J[i].id === id) return J[i]; return null; }
 function av(p, t) { return '<div class="avatar" style="' + estiloAvatar(p) + ';--t:' + t + 'px"></div>'; }
 function mostrar(h, clase) { app.innerHTML = '<section class="pantalla ' + (clase || '') + '">' + h + '</section>'; Mesa.enfocar(); if (Mesa.alPintar) Mesa.alPintar(); }
-function decir(t, quien, encolar) { if (voz && t) Narrador.decir(t, quien, encolar); }
+function decir(t, quien, encolar, urgente) { if (voz && t) Narrador.decir(t, quien, encolar, urgente); }
 function azar(a) { return a[Math.floor(Math.random() * a.length)]; }
 function barajar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function alternarVoz() {
