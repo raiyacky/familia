@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612170313">
+<link rel="stylesheet" href="mesa.css?v=202612171340">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -60,6 +60,25 @@
   .punto{display:inline-block;width:calc(.8*var(--u));height:calc(.8*var(--u));border-radius:50%;background:#e3242b;margin-right:calc(.5*var(--u))}
   .punto.ok{background:#39ff88}
   .aviso{font-size:calc(1.8*var(--u));top:calc(4*var(--u));padding:calc(1*var(--u)) calc(2*var(--u));border-radius:calc(1.2*var(--u))}
+  .tapete-tv{min-width:calc(40*var(--u));max-width:calc(62*var(--u));min-height:calc(14*var(--u));padding:calc(1.2*var(--u));border-radius:calc(2*var(--u));background:radial-gradient(ellipse at center,#1f6b3a,#123f23);border:calc(.2*var(--u)) solid rgba(255,255,255,.12);box-shadow:inset 0 0 calc(3*var(--u)) rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center}
+  .tapete-tv .mano{padding:0;flex-wrap:wrap;gap:calc(.6*var(--u))}
+  table.cuenta-tv{border-collapse:collapse;font-size:calc(1.4*var(--u))}
+  table.cuenta-tv th,table.cuenta-tv td{padding:calc(.6*var(--u)) calc(1.2*var(--u));border-bottom:1px solid rgba(255,255,255,.12);text-align:center}
+  table.cuenta-tv td:first-child{display:flex;align-items:center;gap:calc(.8*var(--u));font-weight:800;text-align:left}
+  .banca-tv{display:flex;flex-direction:column;align-items:center;gap:calc(.6*var(--u));padding:calc(1*var(--u)) calc(3*var(--u));border-radius:calc(2*var(--u));background:radial-gradient(ellipse at top,#1f6b3a,#0f3a20);border:calc(.2*var(--u)) solid rgba(255,211,107,.35)}
+  .mano.montada{padding:0;gap:0}
+  .mano.montada .carta+.carta{margin-left:calc(var(--w)*-.4)}
+  .sitios-bj{display:flex;gap:calc(1.4*var(--u));justify-content:center;flex-wrap:wrap}
+  .sbj{display:flex;flex-direction:column;align-items:center;gap:calc(.5*var(--u));padding:calc(.8*var(--u)) calc(1.2*var(--u));border-radius:calc(1.4*var(--u));background:rgba(255,255,255,.05);min-width:calc(13*var(--u));transition:transform .3s}
+  .sbj.turno{background:rgba(125,255,179,.14);box-shadow:0 0 0 calc(.3*var(--u)) #7dffb3;transform:scale(1.06)}
+  .sbj.fuera{opacity:.35;filter:grayscale(1)}
+  .sbj b{font-size:calc(1.2*var(--u))}
+  .sbj .ficha{font-size:calc(1.1*var(--u));color:#ffe08a;font-weight:800}
+  .valor{display:inline-block;font:900 calc(1.4*var(--u)) -apple-system,sans-serif;background:#0b0418;border:calc(.2*var(--u)) solid #ffd36b;color:#ffd36b;border-radius:999px;padding:calc(.2*var(--u)) calc(1*var(--u))}
+  .valor.pasa{border-color:#ff5a5a;color:#ff8a8a}
+  .valor.bj{background:#ffd36b;color:#0b0418}
+  .res{font-size:calc(1.3*var(--u));font-weight:900}
+  .res.gana,.res.bj{color:#7dffb3}.res.pierde{color:#ff8a8a}.res.empate{color:#ffe08a}
   #arranque{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vh;background:#07060c;text-align:center}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -81,24 +100,24 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612170313"></script>
-<script src="voces/indice.js?v=202612170313"></script>
-<script src="conexion.js?v=202612170313"></script>
-<script src="mesa-frases.js?v=202612170313"></script>
-<script src="mesa.js?v=202612170313"></script>
-<script src="cartas-motor.js?v=202612170313"></script>
-<script src="piques.js?v=202612170313"></script>
+<script src="familia.js?v=202612171340"></script>
+<script src="voces/indice.js?v=202612171340"></script>
+<script src="conexion.js?v=202612171340"></script>
+<script src="mesa-frases.js?v=202612171340"></script>
+<script src="mesa.js?v=202612171340"></script>
+<script src="cartas-motor.js?v=202612171340"></script>
+<script src="piques.js?v=202612171340"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
    La tele publica lo que ve todo el mundo (retenido en temas.baja) y a cada jugador sus cartas en temas.baja + '/' + su id. */
-var JUEGO = /chinchon/.test(location.search) ? 'chinchon' : 'mentiroso';
-var TITULO = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso' }[JUEGO];
+var JUEGO = (location.search.match(/juego=(chinchon|mentiroso|escoba|blackjack)/) || [0, 'mentiroso'])[1];
+var TITULO = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso', escoba: '🧹 La Escoba', blackjack: '🎰 Blackjack' }[JUEGO];
 document.title = TITULO.replace(/^\S+ /, '') + ' · Tele';
 document.getElementById('tituloArranque').textContent = TITULO.replace(/^\S+ /, '').toUpperCase();
 Mesa.teclado = true;
 var cliente = null, temas = null, codigo = null, vozTele = true;
-var S = { f: 'sala', jug: {}, maq: {}, opc: { limite: 100 }, ganador: null, detalle: '' };
+var S = { f: 'sala', jug: {}, maq: {}, opc: { limite: 100, meta: 15, rondas: 5 }, ganador: null, detalle: '' };
 
 function idsHumanos() { var r = []; for (var c in S.jug) if (r.indexOf(S.jug[c]) < 0) r.push(S.jug[c]); return r; }
 function participantes() { var h = idsHumanos(); return J.filter(function (p) { return h.indexOf(p.id) >= 0 || S.maq[p.id]; }).map(function (p) { return { id: p.id, maquina: h.indexOf(p.id) < 0 }; }); }
@@ -116,6 +135,7 @@ function arrancar() { if (arrancado) return; arrancado = true;
   // si alguien tarda en jugar desde su móvil, le meten prisa
   Piques.vigilar(function () {
     if (S.f !== 'juego' || !G) return null;
+    if (MOTOR[JUEGO].espera) return MOTOR[JUEGO].espera();
     var a = MOTOR[JUEGO].actual(); if (a.maquina) return null;
     return ['jugar', 'decidir', 'robar', 'descartar'].indexOf(G.fase) >= 0 ? a.id : null;
   }); document.getElementById('arranque').style.display = 'none'; decir(saludoTele(CF[JUEGO][0], CF[JUEGO][1])); pintar(); }
@@ -183,6 +203,7 @@ function recibir(m) {
     if (S.f === 'sala') { delete S.jug[m.cid]; if (id && personaDe(id) && personaDe(id).invitado) { quitarInvitado(id); delete S.maq[id]; J = todos(); } publicar(); pintar(); }
   } else if (m.t === 'maq') { if (S.f === 'sala') cambiarMaquina(m.id); }
   else if (m.t === 'limite') { if (S.f === 'sala' && (m.l === 50 || m.l === 100)) { S.opc.limite = m.l; publicar(); pintar(); } }
+  else if (m.t === 'opc') { if (S.f === 'sala') ponerOpcion(m.v); }
   else if (m.t === 'empezar') { if (S.f === 'sala') empezar(); }
   else if (m.t === 'otra') { if (S.f === 'fin') empezar(true); }
   else if (m.t === 'sala') { if (S.f === 'fin') aSala(); }
@@ -195,9 +216,11 @@ function cambiarMaquina(id) {
   if (S.maq[id]) delete S.maq[id]; else S.maq[id] = true;
   publicar(); pintar();
 }
-function puedeEmpezar() { return participantes().length >= 2 && idsHumanos().length >= 1; }
+function ponerOpcion(v) { var o = OPCIONES[JUEGO]; if (o && o.l.some(function (x) { return x[0] === v; })) { S.opc[o.k] = v; publicar(); pintar(); } }
+function minJ() { return MINJ[JUEGO] || 2; }
+function puedeEmpezar() { var n = participantes().length; return n >= minJ() && n <= (MAXJ[JUEGO] || 8) && idsHumanos().length >= 1; }
 function empezar(otraVez) {
-  if (!puedeEmpezar()) { Mesa.aviso('Hacen falta 2 jugadores como mínimo (uno con móvil)'); return; }
+  if (!puedeEmpezar()) { Mesa.aviso(participantes().length > (MAXJ[JUEGO] || 8) ? 'Como mucho ' + MAXJ[JUEGO] + ' jugadores en este juego' : 'Hacen falta ' + minJ() + ' jugadores como mínimo (uno con móvil)'); return; }
   if (otraVez) decir(MF.revancha[0]);
   S.f = 'juego'; S.ganador = null; S.detalle = '';
   MOTOR[JUEGO].nuevo(participantes(), S.opc);
@@ -222,11 +245,11 @@ function pintar() {
         return '<div class="sitio ' + (dentro || maq ? 'dentro' : 'fuera') + '" style="--c:' + p.color + '">' + av(p, Math.round(5 * U)) + '<b>' + p.nombre + '</b>' +
           (dentro ? '<span>📱 Con su móvil</span>' : '<button onclick="cambiarMaquina(\'' + p.id + '\')">' + (maq ? '🤖 Juega la máquina' : '➕ Que juegue la máquina') + '</button>') + '</div>';
       }).join('') + '</div>' +
-      (JUEGO === 'chinchon' ? '<div class="botones">' + [50, 100].map(function (l) { return '<button class="boton sec" style="' + (S.opc.limite === l ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="S.opc.limite=' + l + ';publicar();pintar()">' + (l === 50 ? '⚡ Rápida (50 puntos)' : '🃏 Normal (100 puntos)') + '</button>'; }).join('') + '</div>' : '') +
-      '<button class="boton" autofocus ' + (puedeEmpezar() ? '' : 'disabled') + ' onclick="empezar()">' + (puedeEmpezar() ? '¡A JUGAR! (' + n + ')' : 'ESPERANDO JUGADORES…') + '</button>' +
+      (OPCIONES[JUEGO] ? '<div class="botones">' + OPCIONES[JUEGO].l.map(function (o) { return '<button class="boton sec" style="' + (S.opc[OPCIONES[JUEGO].k] === o[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="ponerOpcion(' + o[0] + ')">' + o[1] + '</button>'; }).join('') + '</div>' : '') +
+      '<button class="boton" autofocus ' + (puedeEmpezar() ? '' : 'disabled') + ' onclick="empezar()">' + (puedeEmpezar() ? '¡A JUGAR! (' + n + ')' : n > (MAXJ[JUEGO] || 8) ? 'COMO MUCHO ' + MAXJ[JUEGO] + ' JUGADORES' : 'ESPERANDO JUGADORES…') + '</button>' +
       '<p class="peq">Con el mando: flechas y OK · O pulsad EMPEZAR en un móvil</p></section>';
   } else if (S.f === 'juego' && G) {
-    h = JUEGO === 'mentiroso' ? mesaMentiroso(U) : mesaChinchon(U);
+    h = { mentiroso: mesaMentiroso, chinchon: mesaChinchon, escoba: mesaEscoba, blackjack: mesaBlackjack }[JUEGO](U);
   } else if (S.f === 'fin') {
     var g = porId(S.ganador);
     h = '<section class="ganador"><div class="etq">FIN DE LA PARTIDA</div><img src="' + g.img + '" style="--c:' + g.color + '"><h1>¡Gana ' + g.nombre + '!</h1>' +
@@ -287,6 +310,43 @@ function mesaChinchon(U) {
       '<button class="boton" autofocus onclick="MOTOR.chinchon.tras()">' + (G.ganador ? 'VER GANADOR' : 'SIGUIENTE RONDA') + '</button>' +
       '<p class="peq">OK en el mando o el botón en cualquier móvil</p></div>';
   }
+  return h;
+}
+function mesaEscoba(U) {
+  var P = MOTOR.escoba.publico(), a = porId(P.t), w = Math.round((P.mesa.length > 8 ? 6.2 : 7.5) * U), ult = P.ult ? P.ult.lleva.map(function (c) { return c.k; }) : [];
+  var estado = P.fase !== 'jugar' ? '' : MOTOR.escoba.actual().maquina ? '🤖 ' + a.nombre + ' está pensando…' : '📱 Le toca a ' + a.nombre + ': ¡a sumar quince!';
+  var h = '<section>' + filaJugadores(P, function (j) { return j.pts + ' pts' + (j.escobas ? ' · 🧹 ' + j.escobas : '') + ' · 📚 ' + j.bazas; }) +
+    '<div class="centro"><div class="pilon">' + (P.mazo ? htmlCarta(null, { dorso: true, w: Math.round(6 * U) }) : carta(null, Math.round(6 * U))) + 'MAZO · ' + P.mazo + '</div>' +
+    '<div class="tapete-tv"><div class="mano">' + (P.mesa.length ? P.mesa.map(function (c) { return htmlCarta(c, { w: w }); }).join('') : '<span class="texto" style="opacity:.6">Mesa vacía</span>') + '</div></div>' +
+    (P.ult ? '<div class="pilon">' + htmlCarta(P.ult.c, { w: Math.round(6 * U), clase: 'nueva' }) + (P.ult.lleva.length ? '<div class="mano" style="padding:0;gap:calc(.3*var(--u))">' + P.ult.lleva.map(function (c) { return htmlCarta(c, { w: Math.round(3.2 * U) }); }).join('') + '</div>' : '') + 'ÚLTIMA JUGADA</div>' : '') + '</div>' +
+    '<div class="jugada">' + (P.jugada || '') + '</div><div class="estado">' + estado + '</div>' +
+    '<p class="peq">Se juega a ' + P.meta + ' puntos · sota 8, caballo 9, rey 10</p></section>';
+  if (P.fase === 'ronda' && P.res) {
+    var c = function (gana, n) { return gana ? '<span style="color:#ffd36b;font-weight:900">' + n + ' ⭐</span>' : n; };
+    h += '<div class="capa"><div class="etq">FIN DEL REPARTO</div><h1>Cuenta de puntos</h1><table class="cuenta-tv"><tr><th></th><th>🧹 Escobas</th><th>Cartas</th><th>Oros</th><th>Sietes</th><th>7 de oros</th><th>Ronda</th><th>Total</th></tr>' +
+      P.res.filas.map(function (f) {
+        return '<tr><td>' + av(porId(f.id), Math.round(3.4 * U)) + porId(f.id).nombre + '</td><td>' + (f.escobas ? c(1, f.escobas) : 0) + '</td><td>' + c(f.masCartas, f.cartas) + '</td><td>' + c(f.masOros, f.oros) + '</td><td>' + c(f.masSietes, f.sietes) + '</td><td>' + (f.sieteOros ? c(1, '') : '') + '</td><td><b>+' + f.suma + '</b></td><td><b>' + f.pts + '</b></td></tr>';
+      }).join('') + '</table>' +
+      (P.res.resto ? '<p class="peq">Las ' + P.res.resto.n + ' cartas que quedaban en la mesa son para ' + porId(P.res.resto.id).nombre + '</p>' : '') +
+      '<button class="boton" autofocus onclick="MOTOR.escoba.tras()">' + (G.ganador ? 'VER GANADOR' : 'SIGUIENTE REPARTO') + '</button><p class="peq">OK en el mando o el botón en cualquier móvil</p></div>';
+  }
+  return h;
+}
+var TXT_RES = { gana: '✅ GANA', bj: '🃏 ¡BLACKJACK!', pierde: '❌ PIERDE', empate: '🤝 EMPATE' };
+function valorTV(v, estado) { return '<span class="valor ' + (v > 21 ? 'pasa' : estado === 'bj' ? 'bj' : '') + '">' + (estado === 'bj' ? 'BJ' : v) + '</span>'; }
+function mesaBlackjack(U) {
+  var P = MOTOR.blackjack.publico(), w = Math.round(6.5 * U), wj = Math.round((P.jug.length > 4 ? 4.2 : 5.2) * U);
+  var a = P.t && porId(P.t), estado = P.fase === 'apostar' ? '📱 ¡Hagan sus apuestas desde el móvil!' : P.fase === 'jugar' && a ? (MOTOR.blackjack.actual().maquina ? '🤖 ' : '📱 ') + a.nombre + ': ¿pide o se planta?' : P.fase === 'banca' ? '🎩 Juega la banca…' : '';
+  var h = '<section style="gap:calc(1.2*var(--u))"><div class="etq">🎰 RONDA ' + P.ronda + ' DE ' + P.rondas + '</div><div class="banca-tv"><div class="etq">🎩 LA BANCA ' + (P.banca.length ? valorTV(P.vb, '') : '') + '</div><div class="mano montada">' +
+    (P.banca.length ? P.banca.map(function (c) { return htmlCartaF(c, { w: w }); }).join('') : '<span class="texto" style="opacity:.6">Esperando apuestas…</span>') + '</div></div>' +
+    '<div class="sitios-bj">' + P.jug.map(function (j) {
+      var p = porId(j.id);
+      return '<div class="sbj ' + (j.id === P.t && P.fase === 'jugar' ? 'turno' : '') + (j.fuera ? ' fuera' : '') + '">' + av(p, Math.round(4 * U)) + '<b>' + p.nombre + (j.maquina ? ' 🤖' : '') + '</b>' +
+        '<span class="ficha">🍫 ' + j.fichas + (j.apuesta ? ' · apuesta ' + j.apuesta : P.fase === 'apostar' && !j.fuera ? ' · pensando…' : '') + '</span>' +
+        (j.mano.length ? '<div class="mano montada">' + j.mano.map(function (c) { return htmlCartaF(c, { w: wj }); }).join('') + '</div>' + valorTV(j.v, j.estado) : '') +
+        (j.res ? '<span class="res ' + j.res + '">' + TXT_RES[j.res] + (j.ganado ? ' ' + (j.ganado > 0 ? '+' : '') + j.ganado : '') + '</span>' : '') + (j.fuera ? '<span>💸 Sin turrones</span>' : '') + '</div>';
+    }).join('') + '</div><div class="jugada">' + (P.jugada || '') + '</div><div class="estado">' + estado + '</div>' +
+    '<p class="peq">La banca pide hasta 17 · Blackjack paga 3 a 2 · Gana quien más turrones tenga al final</p></section>';
   return h;
 }
 addEventListener('resize', function () { pintar(); });

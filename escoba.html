@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>La Escoba</title>
+<link rel="stylesheet" href="mesa.css?v=202612171340">
+<style>
+  .rivales{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .rival{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);min-width:70px}
+  .rival.turno{background:rgba(125,255,179,.16);box-shadow:0 0 0 2px #7dffb3}
+  .tapete{width:min(100%,560px);min-height:110px;padding:10px;border-radius:18px;background:radial-gradient(ellipse at center,#1f6b3a,#123f23);border:2px solid rgba(255,255,255,.12);box-shadow:inset 0 0 30px rgba(0,0,0,.5)}
+  .tapete .mano{padding-top:4px;flex-wrap:wrap;gap:5px}
+  .tapete .etq{opacity:.8}
+  .info{font-size:13px;opacity:.9;min-height:18px}
+  .opciones{display:flex;flex-direction:column;gap:8px;width:min(100%,420px)}
+  .opciones button{appearance:none;display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;border-radius:14px;border:2px solid rgba(125,255,179,.5);background:rgba(125,255,179,.12);color:#fff;font:800 14px -apple-system,sans-serif;cursor:pointer}
+  .opciones button.escoba{border-color:#ffd36b;background:rgba(255,211,107,.22)}
+  .opciones button.dejar{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
+  .opciones .mini{display:flex;gap:3px}
+  .resumen{display:flex;flex-direction:column;gap:6px;width:min(100%,480px)}
+  table.cuenta{border-collapse:collapse;width:min(100%,480px);font-size:13px}
+  table.cuenta th,table.cuenta td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.1);text-align:center}
+  table.cuenta td:first-child{text-align:left;font-weight:800}
+  table.cuenta .si{color:#ffd36b;font-weight:900}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <button id="btnVoz" class="on" onclick="alternarVoz()">🔊 Voz</button>
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="familia.js?v=202612171340"></script>
+<script src="voces/indice.js?v=202612171340"></script>
+<script src="conexion.js?v=202612171340"></script>
+<script src="mesa-frases.js?v=202612171340"></script>
+<script src="mesa.js?v=202612171340"></script>
+<script src="cartas-motor.js?v=202612171340"></script>
+<script src="piques.js?v=202612171340"></script>
+<script>
+/* LA ESCOBA en un solo móvil o tablet. La partida la lleva MOTOR.escoba (cartas-motor.js); aquí solo se dibuja.
+   Si hay varias personas, se pasan el móvil en cada turno para no verse las cartas. */
+var META = 15, selK = null;
+H.decir = decir;
+H.aviso = function (t) { Mesa.aviso(t, 2600); };
+H.cambio = function () { selK = null; pintar(); };
+H.fin = function (id, detalle) { Mesa.ganador(id, '<p class="texto">' + detalle + '</p>', function () { nuevo(Mesa.jugadores); }); };
+function nuevo(jug) { MOTOR.escoba.nuevo(jug, { meta: META }); }
+
+function rivales(P) {
+  return '<div class="rivales">' + P.jug.map(function (j) {
+    return '<div class="rival ' + (j.id === P.t && P.fase === 'jugar' ? 'turno' : '') + '">' + av(porId(j.id), 34) + '<span>' + porId(j.id).nombre.replace(/^(El|La) /, '') + (j.maquina ? ' 🤖' : '') + '</span>' +
+      '<span>' + j.pts + ' pts' + (j.escobas ? ' · 🧹' + j.escobas : '') + '</span><span style="opacity:.7">🂠 ' + j.n + ' · 📚 ' + j.bazas + '</span></div>';
+  }).join('') + '</div>';
+}
+function tapete(P, w, marcadas) {
+  return '<div class="tapete"><div class="etq">MESA · MAZO ' + P.mazo + '</div><div class="mano">' +
+    (P.mesa.length ? P.mesa.map(function (c) { return htmlCarta(c, { w: w, clase: marcadas && marcadas.indexOf(c.k) >= 0 ? 'sel' : '' }); }).join('') : '<p class="peq">Mesa vacía</p>') + '</div></div>';
+}
+
+function pintar() {
+  if (!G || Mesa.fase !== 'juego') return;
+  var P = MOTOR.escoba.publico(), a = MOTOR.escoba.actual(), pa = porId(a.id);
+  var w = Math.floor(Math.min(58, (Math.min(innerWidth, 600) - 40) / 7.5));
+  if (P.fase === 'ronda' && P.res) return pintarCuenta(P);
+  if (a.maquina || P.fase !== 'jugar') {
+    return mostrar(rivales(P) + tapete(P, w, G.ult ? G.ult.lleva.map(function (c) { return c.k; }) : null) +
+      '<p class="info">' + (P.jugada || '') + '</p>' + (a.maquina && P.fase === 'jugar' ? '<p class="texto">🤖 ' + pa.nombre + ' está pensando…</p>' : ''), 'arriba fijo');
+  }
+  Mesa.pasa(a.id, pintarMano);
+}
+function elegir(k) { selK = selK === k ? null : k; pintarMano(); }
+function jugar(i) {
+  var a = MOTOR.escoba.actual(), c = cartaDe(a, selK); if (!c) return;
+  var l = i < 0 ? [] : bazasEscoba(G.mesa, c)[i];
+  selK = null;
+  MOTOR.escoba.accion(a.id, { t: 'jugar', k: c.k, lleva: l.map(function (x) { return x.k; }) });
+}
+function pintarMano() {
+  var P = MOTOR.escoba.publico(), a = MOTOR.escoba.actual();
+  var w = Math.floor(Math.min(58, (Math.min(innerWidth, 600) - 40) / 7.5)), wm = Math.floor(Math.min(80, (Math.min(innerWidth, 600) - 40) / 4));
+  var c = selK && cartaDe(a, selK), ops = c ? bazasEscoba(G.mesa, c) : [];
+  var h = rivales(P) + tapete(P, w) + '<p class="info">' + (P.jugada ? P.jugada + '<br>' : '') + '<b>' + porId(a.id).nombre + '</b>: ' +
+    (c ? (ops.length ? '¿Qué te llevas con el ' + textoCartas([c]) + '?' : 'Con el ' + textoCartas([c]) + ' no sumas 15: se queda en la mesa') : 'elige una carta (vale ' + '1-7, sota 8, caballo 9, rey 10)') + '</p>';
+  if (c) {
+    h += '<div class="opciones">' + ops.map(function (l, i) {
+      var esc = l.length === G.mesa.length;
+      return '<button class="' + (esc ? 'escoba' : '') + '" ' + (i === 0 ? 'autofocus' : '') + ' onclick="jugar(' + i + ')">' + (esc ? '🧹 ¡ESCOBA! ' : '✅ Llevarme ') +
+        '<span class="mini">' + l.map(function (x) { return htmlCarta(x, { w: 26 }); }).join('') + '</span></button>';
+    }).join('') + '<button class="dejar" ' + (ops.length ? '' : 'autofocus') + ' onclick="jugar(-1)">⬇️ Dejarla en la mesa</button></div>';
+  }
+  h += '<div class="mano">' + a.mano.map(function (x) {
+    return htmlCarta(x, { w: wm, clase: selK === x.k ? 'sel' : '', attr: ' data-sel tabindex="0" onclick="elegir(\'' + x.k + '\')"' });
+  }).join('') + '</div><p class="peq">Suma 15 con tu carta y las de la mesa para llevártelas. Si dejas la mesa vacía: ¡escoba!</p>';
+  mostrar(h, 'arriba fijo');
+}
+function filaCuenta(f) {
+  var c = function (gana, n) { return gana ? '<span class="si">' + n + ' ⭐</span>' : n; };
+  return '<tr><td>' + porId(f.id).nombre.replace(/^(El|La) /, '') + '</td><td>' + (f.escobas ? '<span class="si">' + f.escobas + ' ⭐</span>' : 0) + '</td><td>' + c(f.masCartas, f.cartas) + '</td>' +
+    '<td>' + c(f.masOros, f.oros) + '</td><td>' + c(f.masSietes, f.sietes) + '</td><td>' + (f.sieteOros ? '<span class="si">⭐</span>' : '') + '</td>' +
+    '<td><b>+' + f.suma + '</b></td><td><b>' + f.pts + '</b></td></tr>';
+}
+function tablaCuenta(P) {
+  return '<table class="cuenta"><tr><th></th><th>🧹</th><th>Cartas</th><th>Oros</th><th>Sietes</th><th>7🪙</th><th>Ronda</th><th>Total</th></tr>' + P.res.filas.map(filaCuenta).join('') + '</table>';
+}
+function pintarCuenta(P) {
+  mostrar('<div class="etq">FIN DEL REPARTO</div><h1>Cuenta de puntos</h1>' + tablaCuenta(P) +
+    (P.res.resto ? '<p class="peq">Las ' + P.res.resto.n + ' cartas que quedaban en la mesa son para ' + porId(P.res.resto.id).nombre + ' (fue el último en llevarse algo)</p>' : '') +
+    '<p class="peq">⭐ = 1 punto: cada escoba, tener más cartas, más oros, más sietes y el siete de oros (si hay empate, nadie). Se gana al llegar a ' + P.meta + '.</p>' +
+    '<button class="boton" autofocus onclick="MOTOR.escoba.tras()">' + (G.ganador ? 'VER GANADOR' : 'SIGUIENTE REPARTO') + '</button>', 'arriba');
+}
+
+window.addEventListener('resize', function () { if (G && G.fase === 'jugar' && document.querySelector('.tapete')) { var a = MOTOR.escoba.actual(); if (a.maquina) pintar(); else pintarMano(); } });
+
+Piques.vigilar(function () { return Mesa.fase === 'juego' && G && G.juego === 'escoba' ? MOTOR.escoba.espera() : null; });
+Mesa.inicio({ juego: 'escoba', etq: 'JUEGO DE CARTAS', emoji: '🧹', titulo: 'La Escoba', min: 2, max: 4,
+  texto: 'Con la baraja española: suma 15 con tu carta y las de la mesa. Si sois varias personas, os pasáis el móvil en cada turno.',
+  extra: function () { return '<div class="botones">' + OPCIONES.escoba.l.map(function (o) { return '<button class="boton sec" style="' + (META === o[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="META=' + o[0] + ';Mesa.pintarInicio()">' + o[1] + '</button>'; }).join('') + '</div>'; },
+  tele: 'cartas-mando.html', alEmpezar: nuevo });
+</script>
+</body>
+</html>

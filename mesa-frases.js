@@ -67,7 +67,24 @@ var MF = {
   lineaFavor: ['¡Línea correcta a favor de {n}! Seguimos jugando… ahora, a por el bingo.'],
   bingoFavor: ['¡Bingo correcto a favor de {n}! ¡Enhorabuena!'],
   gritoLinea: ['¡Línea!'],
-  gritoBingo: ['¡Bingo!']
+  gritoBingo: ['¡Bingo!'],
+
+  /* La Escoba */
+  escoba: ['¡ESCOBA de {n}! Ha barrido la mesa entera.', '¡{n} hace escoba! Mesa limpia, más limpia que la cocina en Nochebuena.'],
+  escobaMano: ['¡La mesa ya sumaba quince! Escoba de regalo para {n}.'],
+  sieteOros: ['¡{n} se lleva el siete de oros! El guindis, la carta más deseada.', '¡Ojo! El siete de oros se va para {n}.'],
+  cuentaEscoba: ['¡Se acabaron las cartas! Vamos a contar los puntos.'],
+
+  /* Blackjack */
+  bjEmpieza: ['¡Bienvenidos al casino de la familia! Cada uno empieza con cien turrones. Que no se entere el Jefe de Hacienda.'],
+  bjApuestas: ['¡Hagan sus apuestas!', 'Señoras y señores… ¡hagan juego!', '¡Venga, que la banca no espera! A apostar.'],
+  bjBlackjack: ['¡BLACKJACK de {n}! Veintiuno a la primera.', '¡{n} saca blackjack! La banca llora.'],
+  bjPasa: ['¡{n} se pasa de veintiuno! Turrones para la banca.', '{n} ha pedido una de más… ¡y se pasa!'],
+  bjDobla: ['¡{n} dobla la apuesta! Hay que tener valor.', '¡{n} va con todo y dobla! Esto se pone serio.'],
+  bjBancaPasa: ['¡La banca se pasa! Hoy paga la casa.', '¡La banca revienta! Turrones para todos.'],
+  bjBancaBJ: ['¡Blackjack de la banca! La casa siempre gana.'],
+  bjBancaGana: ['La banca gana esta ronda. Lo siento, familia.', 'Ronda para la banca. Los turrones se quedan en casa.'],
+  bjQuiebra: ['¡{n} se ha quedado sin turrones! Fuera de la mesa.']
 };
 
 /* Lo que gritan los personajes con su propia voz */
@@ -75,6 +92,8 @@ var MF_PERSONAJE = {
   mentiroso: { jefe: '¡Mentiroso! ¡Eso es penalti!', reina: '¡Mentiroso! A mí no me engañas, que te he parido.', dictadora: '¡Mentiroso! Queda usted detenido.', player404: '¡Mentiroso! Te he pillado el bug.' },
   linea:     { jefe: '¡Línea!', reina: '¡Línea!', dictadora: '¡Línea!', player404: '¡Línea!' },
   bingo:     { jefe: '¡Bingo!', reina: '¡Bingo!', dictadora: '¡Bingo!', player404: '¡Bingo!' },
+  escoba:    { jefe: '¡Escoba! Así se barre, y no como en esta casa.', reina: '¡Escoba! Si es que barrer, siempre barro yo.', dictadora: '¡Escoba! Despejado el lugar de los hechos.', player404: '¡Escoba! Mesa limpia, full clear.' },
+  blackjack: { jefe: '¡Veintiuno! Como en mis tiempos.', reina: '¡Veintiuno! Y sin mirar, que lo sepáis.', dictadora: '¡Veintiuno! Exactamente lo que marca el reglamento.', player404: '¡Veintiuno! Speedrun de blackjack.' },
   cierro:    { jefe: 'Cierro. Y no se hable más.', reina: 'Cierro, que se enfría la cena.', dictadora: 'Cierro. Fin de la discusión.', player404: 'Cierro. GG.' }
 };
 

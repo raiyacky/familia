@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612170313">
+<link rel="stylesheet" href="mesa.css?v=202612171340">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -42,6 +42,17 @@
   .linea .mano{padding-top:0;justify-content:flex-start;gap:3px}
   .linea em{margin-left:auto;font-style:normal;font-weight:900;white-space:nowrap;text-align:right;font-size:13px}
   .grito{font-size:30px;font-weight:900}
+  .tapete-m{width:min(100%,520px);padding:8px;border-radius:16px;background:radial-gradient(ellipse at center,#1f6b3a,#123f23);border:2px solid rgba(255,255,255,.12)}
+  .tapete-m .mano{padding-top:2px;flex-wrap:wrap;gap:4px}
+  .opciones{display:flex;flex-direction:column;gap:8px;width:min(100%,420px)}
+  .opciones button{appearance:none;display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;padding:10px;border-radius:14px;border:2px solid rgba(125,255,179,.5);background:rgba(125,255,179,.12);color:#fff;font:800 14px -apple-system,sans-serif;cursor:pointer}
+  .opciones button.escoba{border-color:#ffd36b;background:rgba(255,211,107,.22)}
+  .opciones button.dejar{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
+  .opciones .mini{display:flex;gap:3px}
+  .apuestas{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .apuestas button{appearance:none;width:68px;height:68px;border-radius:50%;border:4px dashed #fff;font:900 17px -apple-system,sans-serif;color:#fff;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+  .apuestas button:nth-child(1){background:#1f5fa8}.apuestas button:nth-child(2){background:#2f7d32}.apuestas button:nth-child(3){background:#c0262d}.apuestas button:nth-child(4){background:#111;border-color:#ffd36b;color:#ffd36b;font-size:12px}
+  .apuestas button:disabled{opacity:.3}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
@@ -60,11 +71,11 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612170313"></script>
-<script src="conexion.js?v=202612170313"></script>
-<script src="mesa-frases.js?v=202612170313"></script>
-<script src="mesa.js?v=202612170313"></script>
-<script src="cartas-motor.js?v=202612170313"></script>
+<script src="familia.js?v=202612171340"></script>
+<script src="conexion.js?v=202612171340"></script>
+<script src="mesa-frases.js?v=202612171340"></script>
+<script src="mesa.js?v=202612171340"></script>
+<script src="cartas-motor.js?v=202612171340"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -73,7 +84,8 @@ var cid = sessionStorage.getItem('cm_cid') || ('c' + Math.random().toString(36).
 sessionStorage.setItem('cm_cid', cid);
 var sala = (new URLSearchParams(location.search).get('sala') || sessionStorage.getItem('cm_sala') || '').toUpperCase();
 var miId = null, cliente = null, temas = null, V = null, PR = null, ultimaClave = '', reenvio = null;
-var sel = [], elegido = null, selTurno = '';   // lo que vas eligiendo en tu turno
+var sel = [], elegido = null, selTurno = '';
+var TITULOS = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso', escoba: '🧹 La Escoba', blackjack: '🎰 Blackjack' };   // lo que vas eligiendo en tu turno
 
 function enviar(m) { if (cliente && temas) { m.cid = cid; cliente.publish(temas.sube, JSON.stringify(m), { qos: 1 }); } }
 function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
@@ -115,7 +127,7 @@ function elegir(id) {
 function cambiarPersonaje() { enviar({ t: 'salir' }); if (cliente && miId) cliente.unsubscribe(temas.baja + '/' + miId); miId = null; PR = null; sessionStorage.removeItem('cm_id_' + sala); ultimaClave = ''; pintar(); }
 
 function recibir(v) {
-  if (v.juego !== 'chinchon' && v.juego !== 'mentiroso') return;
+  if (!TITULOS[v.juego]) return;
   V = v; recibirInvitados(v.inv); J = todos();
   // si la tele aún no me tiene (por ejemplo, se ha recargado), me vuelvo a unir solo
   clearInterval(reenvio);
@@ -139,7 +151,7 @@ function pintar() {
   if (clave === ultimaClave) return;
   ultimaClave = clave;
   var cogidos = {}; for (var c in V.jug) if (c !== cid) cogidos[V.jug[c]] = true;
-  var titulo = V.juego === 'chinchon' ? '🃏 Chinchón' : '🤥 El Mentiroso';
+  var titulo = TITULOS[V.juego];
 
   if (!dentro) {
     var enPartida = V.f !== 'sala' && V.pub && V.pub.jug.some(function (j) { return j.id === miId && !j.maquina; });
@@ -153,6 +165,7 @@ function pintar() {
   if (V.f === 'sala') {
     var n = 0, vistos = {}; for (c in V.jug) if (!vistos[V.jug[c]]) { vistos[V.jug[c]] = 1; n++; }
     for (var k in V.maq) if (V.maq[k] && !vistos[k]) n++;
+    var mn = MINJ[V.juego] || 2, mx = MAXJ[V.juego] || 8;
     return mostrar('<div class="etq">SALA ' + V.sala + ' · ' + titulo + '</div>' + av(yo, 70) + '<h1>¡Ya estás en la mesa, ' + yo.nombre + '!</h1>' +
       '<p class="texto">Tus cartas saldrán aquí, en tu móvil. La mesa se ve en la tele 📺</p>' +
       '<div class="otros">' + J.filter(function (p) { return p.id !== miId; }).map(function (p) {
@@ -160,8 +173,8 @@ function pintar() {
         return '<div class="otro">' + av(p, 36) + '<b>' + p.nombre + '</b>' + (hum ? '<span class="peq">📱 Con su móvil</span>' :
           '<button class="' + (V.maq[p.id] ? 'on' : '') + '" onclick="enviar({t:\'maq\',id:\'' + p.id + '\'})">' + (V.maq[p.id] ? '🤖 Juega la máquina' : '➕ Que juegue la máquina') + '</button>') + '</div>';
       }).join('') + '</div>' +
-      (V.juego === 'chinchon' ? '<div class="botones">' + [50, 100].map(function (l) { return '<button class="boton sec" style="' + (V.opc.limite === l ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="enviar({t:\'limite\',l:' + l + '})">' + (l === 50 ? '⚡ Rápida (50)' : '🃏 Normal (100)') + '</button>'; }).join('') + '</div>' : '') +
-      '<button class="boton" ' + (n >= 2 ? '' : 'disabled') + ' onclick="enviar({t:\'empezar\'})">' + (n >= 2 ? '¡A JUGAR! (' + n + ')' : 'HACEN FALTA 2 JUGADORES') + '</button>' +
+      (OPCIONES[V.juego] ? '<div class="botones">' + OPCIONES[V.juego].l.map(function (o) { return '<button class="boton sec" style="' + (V.opc[OPCIONES[V.juego].k] === o[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="enviar({t:\'opc\',v:' + o[0] + '})">' + o[1] + '</button>'; }).join('') + '</div>' : '') +
+      '<button class="boton" ' + (n >= mn && n <= mx ? '' : 'disabled') + ' onclick="enviar({t:\'empezar\'})">' + (n >= mn && n <= mx ? '¡A JUGAR! (' + n + ')' : n > mx ? 'COMO MUCHO ' + mx + ' JUGADORES' : 'HACEN FALTA ' + mn + ' JUGADORES') + '</button>' +
       '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>', 'arriba');
   }
   if (V.f === 'fin') {
@@ -175,7 +188,7 @@ function pintar() {
   // en cada turno nuevo, se borra lo que tenías elegido
   var turnoAhora = V.pub.t + '|' + V.pub.fase + '|' + (V.pub.jugada || '');
   if (turnoAhora !== selTurno) { selTurno = turnoAhora; sel = sel.filter(function (k) { return cartaK(k); }); if (V.pub.t !== miId) { sel = []; elegido = null; } }
-  return V.juego === 'mentiroso' ? pintarMentiroso(yo) : pintarChinchon(yo);
+  return { mentiroso: pintarMentiroso, chinchon: pintarChinchon, escoba: pintarEscoba, blackjack: pintarBlackjack }[V.juego](yo);
 }
 function anchoCarta(n) { return Math.floor(Math.min(62, (Math.min(innerWidth, 640) - 24) / n)); }
 
@@ -246,6 +259,58 @@ function pintarChinchon(yo) {
   }
   h += '<p class="peq">Junta 3 o 4 del mismo número, o 3+ seguidas del mismo palo. Cierras con 5 puntos sueltos o menos. Figuras = 10.</p>';
   mostrar(h, 'arriba fijo');
+}
+/* ---------- La Escoba ---------- */
+function elegirEsc(k) { sel = sel[0] === k ? [] : [k]; ultimaClave = ''; pintar(); }
+function jugarEsc(i) {
+  var c = cartaK(sel[0]); if (!c) return;
+  var l = i < 0 ? [] : bazasEscoba(V.pub.mesa, c)[i];
+  enviar({ t: 'jugar', k: c.k, lleva: l.map(function (x) { return x.k; }) }); sel = [];
+}
+function pintarEscoba(yo) {
+  var P = V.pub, mio = P.t === miId && P.fase === 'jugar', a = porId(P.t), h = '', m = mano();
+  var w = anchoCarta(8), wm = Math.floor(Math.min(84, (Math.min(innerWidth, 600) - 40) / 3.6));
+  if (P.fase === 'ronda' && P.res) {
+    return mostrar('<div class="etq">FIN DEL REPARTO</div><h1>Puntos</h1><div class="resumen">' + P.res.filas.map(function (f) {
+      return '<div class="linea">' + av(porId(f.id), 32) + '<div style="flex:1"><b>' + porId(f.id).nombre + '</b><br><span class="peq">🧹 ' + f.escobas + ' · ' + f.cartas + ' cartas · ' + f.oros + ' oros · ' + f.sietes + ' sietes' + (f.sieteOros ? ' · 7 de oros' : '') + '</span></div><em>+' + f.suma + '<br><span class="peq">total ' + f.pts + '</span></em></div>';
+    }).join('') + '</div><button class="boton" onclick="enviar({t:\'seguir\'})">SIGUIENTE</button><p class="peq">El detalle está en la tele 📺</p>', 'arriba');
+  }
+  var yoJ = P.jug.filter(function (j) { return j.id === miId; })[0];
+  h += '<div class="cabeza">' + av(a, 40) + '<div class="info">' + (mio ? '<span class="tuturno">¡TE TOCA!</span>' : 'Le toca a <b>' + a.nombre + '</b>') +
+    '<br>Tienes <b>' + (yoJ ? yoJ.pts : 0) + '</b> puntos · se juega a ' + P.meta + (yoJ && yoJ.escobas ? ' · 🧹 ' + yoJ.escobas : '') + '</div></div>';
+  h += '<div class="tapete-m"><div class="etq">MESA</div><div class="mano">' + (P.mesa.length ? P.mesa.map(function (c) { return htmlCarta(c, { w: w }); }).join('') : '<span class="peq">Mesa vacía</span>') + '</div></div>';
+  var c = mio && sel.length && cartaK(sel[0]), ops = c ? bazasEscoba(P.mesa, c) : [];
+  if (!mio) h += '<p class="texto">' + (P.jugada || 'Mira la tele 📺') + '</p>';
+  else if (!c) h += '<p class="texto">Elige una carta. Suma 15 con la mesa (sota 8, caballo 9, rey 10)</p>';
+  else h += '<p class="texto">' + (ops.length ? '¿Qué te llevas con el ' + textoCartas([c]) + '?' : 'Con el ' + textoCartas([c]) + ' no sumas 15') + '</p><div class="opciones">' + ops.map(function (l, i) {
+    var esc = l.length === P.mesa.length;
+    return '<button class="' + (esc ? 'escoba' : '') + '" onclick="jugarEsc(' + i + ')">' + (esc ? '🧹 ¡ESCOBA! ' : '✅ Llevarme ') + '<span class="mini">' + l.map(function (x) { return htmlCarta(x, { w: 26 }); }).join('') + '</span></button>';
+  }).join('') + '<button class="dejar" onclick="jugarEsc(-1)">⬇️ Dejarla en la mesa</button></div>';
+  h += '<div class="mano">' + m.map(function (x) {
+    return htmlCarta(x, { w: wm, clase: sel[0] === x.k ? 'sel' : '', attr: mio ? ' data-sel tabindex="0" onclick="elegirEsc(\'' + x.k + '\')"' : '' });
+  }).join('') + '</div>';
+  mostrar(h, 'arriba fijo');
+}
+
+/* ---------- Blackjack ---------- */
+var TXT_RES = { gana: '✅ ¡Ganas!', bj: '🃏 ¡Blackjack!', pierde: '❌ Pierdes', empate: '🤝 Empate' };
+function pintarBlackjack(yo) {
+  var P = V.pub, yoJ = P.jug.filter(function (j) { return j.id === miId; })[0], h = '', w = anchoCarta(6);
+  if (!yoJ) return mostrar('<p class="texto">Mira la tele 📺</p>');
+  h += '<div class="cabeza">' + av(yo, 40) + '<div class="info"><b>' + yo.nombre + '</b> · ronda ' + P.ronda + ' de ' + P.rondas + '<br>Tienes <b>' + yoJ.fichas + ' 🍫</b>' + (yoJ.apuesta ? ' · apuestas ' + yoJ.apuesta : '') + '</div></div>';
+  if (yoJ.fuera) return mostrar(h + '<div class="grande">💸</div><h1>Te has quedado sin turrones</h1><p class="texto">Mira cómo acaba en la tele 📺</p>', 'arriba');
+  h += '<div class="tapete-m"><div class="etq">🎩 BANCA · ' + (P.banca.length ? P.vb : '–') + '</div><div class="mano">' + P.banca.map(function (c) { return htmlCartaF(c, { w: Math.round(w * .7) }); }).join('') + '</div></div>';
+  if (yoJ.mano.length) h += '<div class="mano">' + yoJ.mano.map(function (c) { return htmlCartaF(c, { w: w }); }).join('') + '</div><p class="texto">Tienes <b style="font-size:26px">' + yoJ.v + '</b>' + (yoJ.estado === 'bj' ? ' · ¡BLACKJACK!' : yoJ.v > 21 ? ' · te has pasado' : '') + '</p>';
+  if (P.fase === 'apostar' && !yoJ.apuesta) {
+    h += '<p class="texto">¿Cuánto apuestas?</p><div class="apuestas">' + APUESTAS.map(function (c) { return '<button ' + (c > yoJ.fichas ? 'disabled' : '') + ' onclick="enviar({t:\'apostar\',c:' + c + '})">' + c + '</button>'; }).join('') +
+      '<button onclick="enviar({t:\'apostar\',c:\'todo\'})">TODO<br>' + yoJ.fichas + '</button></div>';
+  } else if (P.fase === 'jugar' && P.t === miId) {
+    h += '<span class="tuturno">¡TE TOCA!</span><div class="botones"><button class="boton" onclick="enviar({t:\'pedir\'})">🃏 PEDIR</button><button class="boton rojo" onclick="enviar({t:\'plantarse\'})">✋ PLANTARSE</button>' +
+      (yoJ.mano.length === 2 && yoJ.fichas >= yoJ.apuesta ? '<button class="boton sec" onclick="enviar({t:\'doblar\'})">💰 DOBLAR</button>' : '') + '</div>';
+  } else if (yoJ.res) {
+    h += '<div class="grito">' + TXT_RES[yoJ.res] + '</div>' + (yoJ.ganado ? '<p class="texto">' + (yoJ.ganado > 0 ? '+' : '') + yoJ.ganado + ' 🍫</p>' : '');
+  } else h += '<p class="texto">' + (P.jugada || 'Mira la tele 📺') + '</p>';
+  mostrar(h, 'arriba');
 }
 window.addEventListener('resize', function () { ultimaClave = ''; pintar(); });
 

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Blackjack de la Familia</title>
+<link rel="stylesheet" href="mesa.css?v=202612171340">
+<style>
+  .tapete{width:min(100%,600px);padding:10px;border-radius:22px;background:radial-gradient(ellipse at top,#1f6b3a,#0f3a20);border:2px solid rgba(255,211,107,.35);box-shadow:inset 0 0 40px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:10px}
+  .banca{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .banca .mano,.sitio .mano{padding-top:0;gap:0}
+  .banca .mano .carta+.carta,.sitio .mano .carta+.carta{margin-left:calc(var(--w)*-.45)}
+  .valor{display:inline-block;font:900 14px -apple-system,sans-serif;background:#0b0418;border:2px solid #ffd36b;color:#ffd36b;border-radius:999px;padding:2px 9px}
+  .valor.pasa{border-color:#ff5a5a;color:#ff8a8a}
+  .valor.bj{background:#ffd36b;color:#0b0418}
+  .sitios{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .sitio{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 8px;border-radius:14px;background:rgba(0,0,0,.25);min-width:96px;font-size:11px;font-weight:800}
+  .sitio.turno{box-shadow:0 0 0 2px #7dffb3;background:rgba(125,255,179,.14)}
+  .sitio.fuera{opacity:.35;filter:grayscale(1)}
+  .sitio .res{font-size:12px;font-weight:900}
+  .res.gana,.res.bj{color:#7dffb3}.res.pierde{color:#ff8a8a}.res.empate{color:#ffe08a}
+  .ficha{color:#ffe08a}
+  .info{font-size:14px;opacity:.95;min-height:20px}
+  .apuestas{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .apuestas button{appearance:none;width:64px;height:64px;border-radius:50%;border:4px dashed #fff;font:900 16px -apple-system,sans-serif;color:#fff;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+  .apuestas button:nth-child(1){background:#1f5fa8}.apuestas button:nth-child(2){background:#2f7d32}.apuestas button:nth-child(3){background:#c0262d}.apuestas button:nth-child(4){background:#111;border-color:#ffd36b;color:#ffd36b;font-size:12px}
+  .apuestas button:disabled{opacity:.3}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <button id="btnVoz" class="on" onclick="alternarVoz()">🔊 Voz</button>
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="familia.js?v=202612171340"></script>
+<script src="voces/indice.js?v=202612171340"></script>
+<script src="conexion.js?v=202612171340"></script>
+<script src="mesa-frases.js?v=202612171340"></script>
+<script src="mesa.js?v=202612171340"></script>
+<script src="cartas-motor.js?v=202612171340"></script>
+<script src="piques.js?v=202612171340"></script>
+<script>
+/* BLACKJACK en un solo móvil o tablet: todas las cartas se ven (no hay nada secreto), así que no hace falta pasarse el móvil.
+   La partida la lleva MOTOR.blackjack (cartas-motor.js). Se puede jugar solo contra la banca. */
+var RONDAS = 5;
+H.decir = decir;
+H.aviso = function (t) { Mesa.aviso(t, 2200); };
+H.cambio = function () { pintar(); };
+H.fin = function (id, detalle) { Mesa.ganador(id, '<p class="texto">' + detalle + '</p>', function () { nuevo(Mesa.jugadores); }); };
+function nuevo(jug) { MOTOR.blackjack.nuevo(jug, { rondas: RONDAS }); }
+
+var TXT_RES = { gana: '✅ Gana', bj: '🃏 ¡Blackjack!', pierde: '❌ Pierde', empate: '🤝 Empate' };
+function htmlValor(v, estado) { return '<span class="valor ' + (v > 21 ? 'pasa' : estado === 'bj' ? 'bj' : '') + '">' + (estado === 'bj' ? 'BJ' : v) + '</span>'; }
+function pintar() {
+  if (!G || G.juego !== 'blackjack' || Mesa.fase !== 'juego') return;
+  var P = MOTOR.blackjack.publico(), w = Math.floor(Math.min(56, (Math.min(innerWidth, 600) - 40) / 7));
+  var wj = P.jug.length > 4 ? Math.round(w * .6) : P.jug.length > 2 ? Math.round(w * .72) : w;
+  var h = '<div class="etq">RONDA ' + P.ronda + ' DE ' + P.rondas + '</div><div class="tapete"><div class="banca"><div class="etq">🎩 LA BANCA ' + (P.banca.length ? htmlValor(P.vb, '') : '') + '</div><div class="mano">' +
+    (P.banca.length ? P.banca.map(function (c) { return htmlCartaF(c, { w: w }); }).join('') : '<p class="peq">Esperando apuestas…</p>') + '</div><p class="peq">La banca pide hasta 17</p></div>' +
+    '<div class="sitios">' + P.jug.map(function (j) {
+      var p = porId(j.id);
+      return '<div class="sitio ' + (j.id === P.t && P.fase === 'jugar' ? 'turno' : '') + (j.fuera ? ' fuera' : '') + '">' + av(p, 30) + '<span>' + p.nombre.replace(/^(El|La) /, '') + (j.maquina ? ' 🤖' : '') + '</span>' +
+        '<span class="ficha">🍫 ' + j.fichas + (j.apuesta ? ' · apuesta ' + j.apuesta : '') + '</span>' +
+        (j.mano.length ? '<div class="mano">' + j.mano.map(function (c) { return htmlCartaF(c, { w: wj }); }).join('') + '</div>' + htmlValor(j.v, j.estado) : '') +
+        (j.res ? '<span class="res ' + j.res + '">' + TXT_RES[j.res] + (j.ganado ? ' (' + (j.ganado > 0 ? '+' : '') + j.ganado + ')' : '') + '</span>' : '') +
+        (j.fuera ? '<span>💸 Sin turrones</span>' : '') + '</div>';
+    }).join('') + '</div></div><p class="info">' + (P.jugada || '') + '</p>';
+  // lo que tiene que hacer una persona
+  if (P.fase === 'apostar') {
+    var f = P.jug.filter(function (j) { return !j.maquina && !j.fuera && !j.apuesta; })[0];
+    if (f) {
+      var yo = G.jug.filter(function (j) { return j.id === f.id; })[0];
+      h += '<p class="texto"><b>' + porId(f.id).nombre + '</b>, ¿cuánto apuestas? Tienes ' + f.fichas + ' 🍫</p><div class="apuestas">' + APUESTAS.map(function (c, i) {
+        return '<button ' + (i === 0 ? 'autofocus ' : '') + (c > f.fichas ? 'disabled' : '') + ' onclick="MOTOR.blackjack.apostar(G.jug[' + G.jug.indexOf(yo) + '],' + c + ')">' + c + '</button>';
+      }).join('') + '<button onclick="MOTOR.blackjack.apostar(G.jug[' + G.jug.indexOf(yo) + '],' + f.fichas + ')">TODO<br>' + f.fichas + '</button></div>';
+    } else h += '<p class="texto">🤖 Las máquinas están apostando…</p>';
+  } else if (P.fase === 'jugar') {
+    var a = MOTOR.blackjack.actual();
+    if (a.maquina) h += '<p class="texto">🤖 ' + porId(a.id).nombre + ' está pensando…</p>';
+    else {
+      var puedeDoblar = a.mano.length === 2 && a.fichas >= a.apuesta;
+      h += '<p class="texto"><b>' + porId(a.id).nombre + '</b>: tienes <b>' + valorBJ(a.mano) + '</b></p><div class="botones">' +
+        '<button class="boton" autofocus onclick="MOTOR.blackjack.pedir(MOTOR.blackjack.actual())">🃏 PEDIR</button>' +
+        '<button class="boton rojo" onclick="MOTOR.blackjack.plantar(MOTOR.blackjack.actual())">✋ PLANTARSE</button>' +
+        (puedeDoblar ? '<button class="boton sec" onclick="MOTOR.blackjack.doblar(MOTOR.blackjack.actual())">💰 DOBLAR</button>' : '') + '</div>' +
+        '<p class="peq">Doblar: apuestas el doble y recibes una sola carta más</p>';
+    }
+  } else if (P.fase === 'resultado') h += '<p class="peq">Siguiente ronda en un momento…</p>';
+  mostrar(h, 'arriba');
+}
+window.addEventListener('resize', function () { if (G && G.juego === 'blackjack' && document.querySelector('.tapete')) pintar(); });
+
+Piques.vigilar(function () { return Mesa.fase === 'juego' && G && G.juego === 'blackjack' ? MOTOR.blackjack.espera() : null; });
+Mesa.inicio({ juego: 'blackjack', etq: 'JUEGO DE CARTAS', emoji: '🎰', titulo: 'Blackjack', min: 1, max: 7, sinPersonas: false,
+  texto: 'Todos contra la banca. Acércate a 21 sin pasarte. Empezáis con 100 turrones 🍫 y gana quien más tenga al final. Se puede jugar solo.',
+  extra: function () { return '<div class="botones">' + OPCIONES.blackjack.l.map(function (o) { return '<button class="boton sec" style="' + (RONDAS === o[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="RONDAS=' + o[0] + ';Mesa.pintarInicio()">' + o[1] + '</button>'; }).join('') + '</div>'; },
+  tele: 'cartas-mando.html', alEmpezar: nuevo });
+</script>
+</body>
+</html>

@@ -120,3 +120,7 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[data-sel]:focus:no
 .inv-nuevo input{font:700 15px -apple-system,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;width:190px;outline:none}
 .inv-nuevo input:focus{border-color:#7dffb3}
 .inv-nuevo .boton{margin:0}
+
+/* Baraja francesa (blackjack) */
+.carta.francesa .p{font:400 calc(var(--w)*.62)/1 Georgia,'Segoe UI Symbol',serif;color:var(--pc)}
+.carta.francesa .n,.carta.francesa .n2{font-size:calc(var(--w)*.28)}
