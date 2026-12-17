@@ -17,6 +17,18 @@ var MF = {
   carcel: ['¡A la cárcel! La Dictadora te ha detenido. Dos turnos sin tirar.'],
   muerte: ['¡Oh, no! Se ha caído el wifi. Vuelta a empezar desde la casilla uno.'],
   rebote: ['¡Te has pasado! Rebotas hacia atrás.'],
+  papanoel: ['¡Papá Noel te ha visto portarte bien! Te lleva hasta la siete.'],
+  mando: ['¡Has encontrado el mando de la tele! Vuelve a tirar.'],
+  regalo: ['¡Un regalo! Avanzas tres casillas.'],
+  trineo: ['¡Al trineo de Papá Noel! Vuelas un buen trozo.'],
+  carbon: ['¡Carbón! Los Reyes te han traído carbón. Cuatro casillas atrás.'],
+  siesta: ['¡El sofá del Jefe! Te quedas frito en la siesta. Un turno sin tirar.'],
+  cambio: ['¡La Dictadora ordena un cambio! Te cambias el sitio con {n}.'],
+  cambioNada: ['¡Ya vas el primero! La Dictadora te deja en paz… por ahora.'],
+  tobogan: ['¡Tobogán! Te resbalas con el papel de regalo hasta la treinta y cuatro.'],
+  quemado: ['¡Se te ha quemado el turrón! Diez casillas para atrás.'],
+  karaoke: ['¡Karaoke de villancicos! Cantas tan mal que todos los demás retroceden dos casillas.'],
+  casi: ['¡Uy, casi! El Jefe te manda a por el periódico. Vuelves a la cincuenta y cinco.'],
   sinTirar: ['Este turno, {n} se queda sin tirar.'],
 
   /* Parchís */

@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>La Oca de la Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612170221">
+<link rel="stylesheet" href="mesa.css?v=202612170227">
 <style>
   .tablero{position:relative;display:grid;gap:3px;width:var(--tw);margin:0 auto}
   .cas{position:relative;aspect-ratio:1;border-radius:7px;background:#f3e7c9;color:#5a3a12;display:flex;align-items:center;justify-content:center;
@@ -17,7 +17,12 @@
   .cas.oca{background:#9fe3b0}
   .cas.mala{background:#ffb1a8}
   .cas.meta{background:linear-gradient(135deg,#ffe08a,#ff8fb1)}
-  .fichas{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;pointer-events:none}
+  .tablero{isolation:isolate}
+  .flechas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+  .flechas path{fill:none;stroke-width:.07;stroke-dasharray:.18 .12;stroke-linecap:round;animation:hilo 1.2s linear infinite;filter:drop-shadow(0 0 .05px #000)}
+  @keyframes hilo{to{stroke-dashoffset:-.72}}
+  .cas .va{position:absolute;right:2px;bottom:1px;font-size:calc(var(--tw) / var(--cols) * .16);font-weight:900;opacity:.8}
+  .fichas{z-index:2;position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;pointer-events:none}
   .fichas .avatar{border-width:2px;transition:transform .2s}
   .fichas .avatar.mueve{animation:bote .35s ease-out}
   @keyframes bote{50%{transform:translateY(-8px) scale(1.15)}}
@@ -43,18 +48,23 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612170221"></script>
-<script src="voces/indice.js?v=202612170221"></script>
-<script src="conexion.js?v=202612170221"></script>
-<script src="mesa-frases.js?v=202612170221"></script>
-<script src="mesa.js?v=202612170221"></script>
+<script src="familia.js?v=202612170227"></script>
+<script src="voces/indice.js?v=202612170227"></script>
+<script src="conexion.js?v=202612170227"></script>
+<script src="mesa-frases.js?v=202612170227"></script>
+<script src="mesa.js?v=202612170227"></script>
 <script>
 /* LA OCA DE LA FAMILIA: 63 casillas, un dado, gana quien llega justo a la 63. */
 var OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
+/* [icono, tipo, a dónde va] · buenas en amarillo, malas en rojo */
 var CASILLAS = {
-  6: ['🌉', 'puente'], 12: ['🌉', 'puente'], 19: ['🍲', 'posada'], 26: ['🎲', 'dados'], 53: ['🎲', 'dados'],
-  31: ['🕳️', 'pozo'], 42: ['🌀', 'laberinto'], 52: ['🚔', 'carcel'], 58: ['📵', 'muerte'], 63: ['🏁', 'meta']
+  3: ['🎅', 'papanoel', 7], 6: ['🌉', 'puente', 12], 8: ['📺', 'mando'], 10: ['🎁', 'regalo', 13], 12: ['🌉', 'puente', 6],
+  16: ['🌉', 'puente', 24], 19: ['🍲', 'posada'], 20: ['🛷', 'trineo', 33], 25: ['🧦', 'carbon', 21], 26: ['🎲', 'dados', 53],
+  29: ['🛋️', 'siesta'], 31: ['🕳️', 'pozo'], 35: ['🔄', 'cambio'], 37: ['🎁', 'regalo', 40], 39: ['🌉', 'puente', 47],
+  42: ['🌀', 'laberinto', 30], 43: ['📺', 'mando'], 44: ['🛝', 'tobogan', 34], 48: ['🔥', 'quemado', 38], 51: ['🎤', 'karaoke'],
+  52: ['🚔', 'carcel'], 53: ['🎲', 'dados', 26], 56: ['🛷', 'trineo', 61], 58: ['📵', 'muerte', 1], 62: ['📰', 'casi', 55], 63: ['🏁', 'meta']
 };
+var MALAS = /posada|pozo|laberinto|carcel|muerte|carbon|siesta|tobogan|quemado|casi/;
 OCAS.forEach(function (n) { CASILLAS[n] = ['🪿', 'oca']; });
 var G = null, ocupado = false;
 
@@ -66,6 +76,22 @@ function nuevo(jug) {
 }
 function actual() { return G.jug[G.t]; }
 
+/* Hilos animados entre las casillas que te mandan a otra (verde = adelante, rojo = atrás) */
+function flechas(celdas, cols, filas) {
+  var pos = {}; celdas.forEach(function (c) { pos[c.n] = [c.c - .5, c.r - .5]; });
+  var vistos = {}, h = '<svg class="flechas" viewBox="0 0 ' + cols + ' ' + filas + '" preserveAspectRatio="none"><defs>' +
+    ['#2fd36b', '#ff4d4d', '#ffb02e'].map(function (col, i) { return '<marker id="pf' + i + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="' + col + '" style="animation:none;stroke:none"/></marker>'; }).join('') + '</defs>';
+  for (var n in CASILLAS) {
+    var e = CASILLAS[n]; if (!e[2]) continue; n = +n;
+    var k = Math.min(n, e[2]) + '-' + Math.max(n, e[2]); if (vistos[k]) continue; vistos[k] = 1;
+    var ida = e[1] === 'puente' || e[1] === 'dados', i = ida ? 2 : e[2] > n ? 0 : 1, col = ['#2fd36b', '#ff4d4d', '#ffb02e'][i];
+    var a = pos[n], b = pos[e[2]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (d > 3.2) continue;
+    var curva = .3 + d * .15, cx = mx - dy / d * curva, cy = my + dx / d * curva;
+    h += '<path d="M' + a[0] + ',' + a[1] + ' Q' + cx + ',' + cy + ' ' + b[0] + ',' + b[1] + '" stroke="' + col + '" marker-end="url(#pf' + i + ')"' + (ida ? ' marker-start="url(#pf2)"' : '') + ' opacity=".85"/>';
+  }
+  return h + '</svg>';
+}
 function pintar(mueve) {
   var land = innerWidth > innerHeight, cols = land ? 9 : 7, filas = 63 / cols;
   var tw = land ? Math.min(innerWidth * .62, (innerHeight - 90) * cols / filas) : Math.min(innerWidth - 20, (innerHeight - 280) * cols / filas);
@@ -76,17 +102,18 @@ function pintar(mueve) {
   }
   var tam = Math.max(12, tw / cols * .42);
   var h = '<div class="juego"><div class="tablero" style="--tw:' + tw + 'px;--cols:' + cols + ';grid-template-columns:repeat(' + cols + ',1fr)">' + celdas.map(function (c) {
-    var e = CASILLAS[c.n], cl = e ? (e[1] === 'oca' ? 'oca' : e[1] === 'meta' ? 'meta' : /pozo|laberinto|carcel|muerte|posada/.test(e[1]) ? 'mala' : 'esp') : '';
+    var e = CASILLAS[c.n], cl = e ? (e[1] === 'oca' ? 'oca' : e[1] === 'meta' ? 'meta' : MALAS.test(e[1]) ? 'mala' : 'esp') : '';
     var aqui = G.jug.filter(function (j) { return j.pos === c.n; });
     return '<div class="cas ' + cl + '" style="grid-row:' + c.r + ';grid-column:' + c.c + '"><span class="num">' + c.n + '</span>' + (e ? '<span class="ico">' + e[0] + '</span>' : '') +
+      (e && e[2] ? '<span class="va">' + (e[2] > c.n ? '→' : '←') + e[2] + '</span>' : '') +
       '<div class="fichas">' + aqui.map(function (j) { return '<div class="avatar ' + (j.id === mueve ? 'mueve' : '') + '" style="' + estiloAvatar(porId(j.id)) + ';--t:' + (aqui.length > 2 ? tam * .75 : tam) + 'px"></div>'; }).join('') + '</div></div>';
-  }).join('') + '</div>';
+  }).join('') + flechas(celdas, cols, filas) + '</div>';
   var enSalida = G.jug.filter(function (j) { return j.pos === 0; });
   var a = actual(), p = porId(a.id);
   h += '<div class="lado"><div class="salida">' + (enSalida.length ? '<span class="peq">SALIDA:</span>' + enSalida.map(function (j) { return av(porId(j.id), 30); }).join('') : '') + '</div>' +
     '<div class="panel"><div class="quien">' + av(p, 46) + '<span>' + p.nombre + (a.maquina ? ' 🤖' : '') + '</span></div>' + Mesa.htmlDado(G.dado) + '</div>' +
     '<button class="boton" id="btnTirar" autofocus ' + (a.maquina || ocupado ? 'disabled' : '') + ' onclick="tirar()">' + (a.maquina ? 'JUEGA LA MÁQUINA…' : 'TIRAR DADO') + '</button>' +
-    '<p class="leyenda">🪿 oca: salta a la siguiente y repite · 🌉 puente · 🎲 dados · 🍲 posada (1 turno) · 🕳️ pozo y 🚔 cárcel (2 turnos) · 🌀 laberinto (a la 30) · 📵 sin wifi (a la 1) · Hay que llegar justo a la 63</p></div></div>';
+    '<p class="leyenda">🪿 oca y 🌉 puente: saltas y repites · 📺 mando: repites · 🎅🎁🛷 te adelantan · 🔄 te cambias con el primero · 🎤 los demás atrás · 🧦🔥🛝📰 te echan atrás · 🍲🛋️ 1 turno y 🕳️🚔 2 sin tirar · 🌀 a la 30 · 📵 a la 1 · Hay que llegar justo a la 63</p></div></div>';
   mostrar(h, 'arriba fijo');
 }
 
@@ -111,31 +138,48 @@ function tirar() {
   Mesa.tirar(function (n) { G.dado = n; setTimeout(function () { mover(n); }, 350); });
 }
 
+/* La ficha anda casilla a casilla (más rápido cuanto más lejos va) */
+function andar(a, hasta, cb) {
+  var dist = Math.abs(hasta - a.pos), ms = Math.max(45, Math.min(190, 1400 / Math.max(1, dist))), paso = hasta > a.pos ? 1 : -1;
+  (function sig() {
+    if (a.pos === hasta) return cb();
+    a.pos += paso; pintar(a.id); setTimeout(sig, ms);
+  })();
+}
 function mover(n) {
-  var a = actual(), destino = a.pos + n, txt = '', otraVez = false;
-  if (destino > 63) { destino = 63 - (destino - 63); txt = mf('rebote'); }
-  a.pos = destino;
-  pintar(a.id);
-  setTimeout(function () {
-    var e = CASILLAS[a.pos], tipo = e && e[1];
-    if (tipo === 'oca') {
-      var sig = OCAS.filter(function (o) { return o > a.pos; })[0] || 63;
-      a.pos = sig; otraVez = true; txt = mf('oca');
-    } else if (tipo === 'puente') { a.pos = a.pos === 6 ? 12 : 6; otraVez = true; txt = mf('puente'); }
-    else if (tipo === 'dados') { a.pos = a.pos === 26 ? 53 : 26; otraVez = true; txt = mf('dados'); }
-    else if (tipo === 'posada') { a.castigo = 1; txt = mf('posada'); }
-    else if (tipo === 'pozo') { a.castigo = 2; txt = mf('pozo'); }
-    else if (tipo === 'carcel') { a.castigo = 2; txt = mf('carcel'); }
-    else if (tipo === 'laberinto') { a.pos = 30; txt = mf('laberinto'); }
-    else if (tipo === 'muerte') { a.pos = 1; txt = mf('muerte'); }
-    if (txt) { decir(txt); Mesa.aviso(e ? e[0] + ' ' + txt : txt, 3200); }
+  var a = actual(), destino = a.pos + n, rebote = 0;
+  if (destino > 63) { rebote = destino - 63; destino = 63; }
+  andar(a, destino, function () {
+    if (rebote) { decir(mf('rebote')); Mesa.aviso('↩️ ' + mf('rebote'), 1800); setTimeout(function () { andar(a, 63 - rebote, efecto); }, 350); }
+    else efecto();
+  });
+  function efecto() {
+    var e = CASILLAS[a.pos], tipo = e && e[1], txt = '', otraVez = false, va = null;
+    if (tipo === 'oca') { va = OCAS.filter(function (o) { return o > a.pos; })[0] || 63; otraVez = true; txt = mf('oca'); }
+    else if (tipo === 'puente') { va = e[2]; otraVez = true; txt = mf('puente'); }
+    else if (tipo === 'dados') { va = e[2]; otraVez = true; txt = mf('dados'); }
+    else if (tipo === 'mando') { otraVez = true; txt = mf('mando'); }
+    else if (tipo === 'posada' || tipo === 'siesta') { a.castigo = 1; txt = mf(tipo); }
+    else if (tipo === 'pozo' || tipo === 'carcel') { a.castigo = 2; txt = mf(tipo); }
+    else if (tipo === 'cambio') {
+      var primero = G.jug.filter(function (j) { return j !== a; }).sort(function (x, y) { return y.pos - x.pos; })[0];
+      if (primero && primero.pos > a.pos) { var p = primero.pos; primero.pos = a.pos; a.pos = p; txt = mf('cambio', porId(primero.id).nombre); }
+      else txt = mf('cambioNada');
+    } else if (tipo === 'karaoke') {
+      G.jug.forEach(function (j) { if (j !== a) j.pos = Math.max(0, j.pos - 2); }); txt = mf('karaoke');
+    } else if (tipo && tipo !== 'meta') { va = e[2]; txt = mf(tipo); }
+    if (txt) { decir(txt); Mesa.aviso(e[0] + ' ' + txt, 3400); }
     pintar(a.id);
-    if (a.pos === 63) { setTimeout(function () { Mesa.ganador(a.id, '<p class="texto">Ha llegado al jardín de la oca 🏁</p>', function () { nuevo(Mesa.jugadores); }); }, 900); return; }
-    setTimeout(function () {
-      if (otraVez) { ocupado = false; pintar(); if (a.maquina) setTimeout(tirar, 900); }
-      else siguienteTurno();
-    }, txt ? 1800 : 500);
-  }, 600);
+    var seguir = function () {
+      pintar(a.id);
+      if (a.pos === 63) { setTimeout(function () { Mesa.ganador(a.id, '<p class="texto">Ha llegado al jardín de la oca 🏁</p>', function () { nuevo(Mesa.jugadores); }); }, 900); return; }
+      setTimeout(function () {
+        if (otraVez) { ocupado = false; pintar(); if (a.maquina) setTimeout(tirar, 900); }
+        else siguienteTurno();
+      }, txt ? 1500 : 400);
+    };
+    if (va !== null) setTimeout(function () { andar(a, va, seguir); }, 700); else seguir();
+  }
 }
 
 window.addEventListener('resize', function () { if (G && document.querySelector('.tablero')) pintar(); });
