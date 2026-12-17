@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Juegos de mesa · Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612171351">
+<link rel="stylesheet" href="mesa.css?v=202612171358">
 <style>
   .lista{display:grid;grid-template-columns:1fr;gap:10px;width:min(100%,420px)}
   .lista a{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;padding:14px 16px;border-radius:16px;text-align:left;
@@ -31,11 +31,11 @@
 </div>
 <div id="app"></div>
 
-<script src="familia.js?v=202612171351"></script>
-<script src="voces/indice.js?v=202612171351"></script>
-<script src="conexion.js?v=202612171351"></script>
-<script src="mesa.js?v=202612171351"></script>
-<script src="piques.js?v=202612171351"></script>
+<script src="familia.js?v=202612171358"></script>
+<script src="voces/indice.js?v=202612171358"></script>
+<script src="conexion.js?v=202612171358"></script>
+<script src="mesa.js?v=202612171358"></script>
+<script src="piques.js?v=202612171358"></script>
 <script>
   // Desde la tele se vuelve a la pantalla de la tele
   var tele = /tele/.test(location.hash); try { tele = tele || sessionStorage.getItem('mesa-tele') === '1'; } catch (e) {}
@@ -50,6 +50,8 @@
     ['precio.html', '🛒', '¿Cuánto cuesta?', 'Adivina el precio de cosas navideñas sin pasarte'],
     ['bingo.html', '🎱', 'Bingo navideño', 'El presentador canta las bolas']
   ];
+  // solo con la tele: cada uno agita su móvil
+  if (tele) JUEGOS.splice(7, 0, ['cartas-tv.html?juego=renos', '🦌', 'Carrera de renos', 'Agita el móvil todo lo rápido que puedas']);
   mostrar('<div class="etq">JUEGOS DE MESA</div><h1>¿A qué jugamos?</h1>' +
     '<p class="peq">Jugad los que seáis, con invitados incluidos. Los huecos los puede llevar la máquina 🤖</p>' +
     '<nav class="lista">' + JUEGOS.map(function (g, i) {

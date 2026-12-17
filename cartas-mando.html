@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612171351">
+<link rel="stylesheet" href="mesa.css?v=202612171358">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -77,12 +77,13 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612171351"></script>
-<script src="conexion.js?v=202612171351"></script>
-<script src="mesa-frases.js?v=202612171351"></script>
-<script src="mesa.js?v=202612171351"></script>
-<script src="cartas-motor.js?v=202612171351"></script>
-<script src="precio-datos.js?v=202612171351"></script>
+<script src="familia.js?v=202612171358"></script>
+<script src="conexion.js?v=202612171358"></script>
+<script src="mesa-frases.js?v=202612171358"></script>
+<script src="mesa.js?v=202612171358"></script>
+<script src="cartas-motor.js?v=202612171358"></script>
+<script src="precio-datos.js?v=202612171358"></script>
+<script src="renos-datos.js?v=202612171358"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -92,7 +93,7 @@ sessionStorage.setItem('cm_cid', cid);
 var sala = (new URLSearchParams(location.search).get('sala') || sessionStorage.getItem('cm_sala') || '').toUpperCase();
 var miId = null, cliente = null, temas = null, V = null, PR = null, ultimaClave = '', reenvio = null;
 var sel = [], elegido = null, selTurno = '';
-var TITULOS = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso', escoba: '🧹 La Escoba', blackjack: '🎰 Blackjack', precio: '🛒 ¿Cuánto cuesta?' };   // lo que vas eligiendo en tu turno
+var TITULOS = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso', escoba: '🧹 La Escoba', blackjack: '🎰 Blackjack', precio: '🛒 ¿Cuánto cuesta?', renos: '🦌 Carrera de renos' };   // lo que vas eligiendo en tu turno
 
 function enviar(m) { if (cliente && temas) { m.cid = cid; cliente.publish(temas.sube, JSON.stringify(m), { qos: 1 }); } }
 function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
@@ -174,7 +175,7 @@ function pintar() {
     for (var k in V.maq) if (V.maq[k] && !vistos[k]) n++;
     var mn = MINJ[V.juego] || 2, mx = MAXJ[V.juego] || 8;
     return mostrar('<div class="etq">SALA ' + V.sala + ' · ' + titulo + '</div>' + av(yo, 70) + '<h1>¡Ya estás en la mesa, ' + yo.nombre + '!</h1>' +
-      '<p class="texto">Tus cartas saldrán aquí, en tu móvil. La mesa se ve en la tele 📺</p>' +
+      (V.juego === 'renos' ? htmlMov() : '<p class="texto">Tus cartas saldrán aquí, en tu móvil. La mesa se ve en la tele 📺</p>') +
       '<div class="otros">' + J.filter(function (p) { return p.id !== miId; }).map(function (p) {
         var hum = cogidos[p.id];
         return '<div class="otro">' + av(p, 36) + '<b>' + p.nombre + '</b>' + (hum ? '<span class="peq">📱 Con su móvil</span>' :
@@ -195,7 +196,7 @@ function pintar() {
   // en cada turno nuevo, se borra lo que tenías elegido
   var turnoAhora = V.pub.t + '|' + V.pub.fase + '|' + (V.pub.jugada || '');
   if (turnoAhora !== selTurno) { selTurno = turnoAhora; sel = sel.filter(function (k) { return cartaK(k); }); if (V.pub.t !== miId) { sel = []; elegido = null; } }
-  return { mentiroso: pintarMentiroso, chinchon: pintarChinchon, escoba: pintarEscoba, blackjack: pintarBlackjack, precio: pintarPrecio }[V.juego](yo);
+  return { mentiroso: pintarMentiroso, chinchon: pintarChinchon, escoba: pintarEscoba, blackjack: pintarBlackjack, precio: pintarPrecio, renos: pintarRenos }[V.juego](yo);
 }
 function anchoCarta(n) { return Math.floor(Math.min(62, (Math.min(innerWidth, 640) - 24) / n)); }
 
@@ -297,6 +298,68 @@ function pintarEscoba(yo) {
     return htmlCarta(x, { w: wm, clase: sel[0] === x.k ? 'sel' : '', attr: mio ? ' data-sel tabindex="0" onclick="elegirEsc(\'' + x.k + '\')"' : '' });
   }).join('') + '</div>';
   mostrar(h, 'arriba fijo');
+}
+
+/* ---------- Carrera de renos: agitar el móvil ---------- */
+var movOK = false, vioMov = false, misSac = 0, sacCarrera = 0, sacEnviado = -1, armado = true, tSac = 0, bloqueo = null;
+function htmlMov() {
+  return movOK ? '<p class="texto">✅ Movimiento activado.<br>Cuando la tele diga <b>¡YA!</b>, agita el móvil todo lo rápido que puedas.<br>🤝 <b>¡Agárralo fuerte!</b></p>' :
+    '<button class="boton" onclick="activarMov()">📲 ACTIVAR EL MOVIMIENTO</button><p class="peq">El iPhone te preguntará si dejas usar el movimiento: dale a <b>Permitir</b></p>';
+}
+function activarMov() {
+  var ok = function () { movOK = true; ultimaClave = ''; pintar(); despierto(); };
+  if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().then(function (r) { if (r === 'granted') ok(); else Mesa.aviso('Sin permiso: podrás jugar dando toques'); }).catch(function () { Mesa.aviso('Sin permiso: podrás jugar dando toques'); ok(); });
+  else ok();
+}
+function despierto() { try { if (navigator.wakeLock && !bloqueo) navigator.wakeLock.request('screen').then(function (b) { bloqueo = b; b.addEventListener('release', function () { bloqueo = null; }); }).catch(function () {}); } catch (e) {} }
+document.addEventListener('visibilitychange', function () { if (!document.hidden && V && V.juego === 'renos' && movOK) despierto(); });
+function corriendo() { return V && V.juego === 'renos' && V.f === 'juego' && V.pub && V.pub.fase === 'corre'; }
+function unaSacudida() {
+  if (!corriendo()) return;
+  if (sacCarrera !== V.pub.carrera) { sacCarrera = V.pub.carrera; misSac = 0; }
+  misSac++;
+  var n = document.getElementById('miSac'); if (n) n.textContent = misSac;
+  var b = document.getElementById('miBarra'); if (b) b.style.width = Math.min(100, misSac / V.pub.meta * 100) + '%';
+}
+// una sacudida = un golpe fuerte; hay que bajar antes de contar la siguiente
+window.addEventListener('devicemotion', function (e) {
+  if (!movOK) return;
+  var a = e.acceleration, m;
+  if (a && a.x !== null && a.x !== undefined) m = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+  else { a = e.accelerationIncludingGravity || {}; m = Math.abs(Math.sqrt((a.x || 0) * (a.x || 0) + (a.y || 0) * (a.y || 0) + (a.z || 0) * (a.z || 0)) - 9.8); }
+  if (m > 0.5) vioMov = true;
+  if (m < 6) armado = true;
+  else if (m > 14 && armado && Date.now() - tSac > 70) { armado = false; tSac = Date.now(); unaSacudida(); }
+});
+setInterval(function () {
+  if (!corriendo() || sacCarrera !== V.pub.carrera) return;
+  var k = sacCarrera + '|' + misSac; if (k === sacEnviado) return;
+  sacEnviado = k; enviar({ t: 'sac', n: misSac, c: sacCarrera });
+}, 200);
+function pintarRenos(yo) {
+  var P = V.pub, yoJ = P.jug.filter(function (j) { return j.id === miId; })[0] || { pts: 0, sac: 0 };
+  if (P.fase === 'corre') {
+    if (sacCarrera !== P.carrera) { sacCarrera = P.carrera; misSac = 0; }
+    var pos = P.jug.slice().sort(function (a, b) { return b.sac - a.sac; }).map(function (j) { return j.id; }).indexOf(miId) + 1;
+    if (document.getElementById('agita') && document.getElementById('agita').getAttribute('data-c') === String(P.carrera)) {
+      var p = document.getElementById('miPos'); if (p) p.textContent = pos + 'º';
+      return;
+    }
+    despierto();
+    return mostrar('<div id="agita" data-c="' + P.carrera + '"><div class="grito" style="color:#ffd36b">¡AGITA!</div><div class="grande">🦌</div>' +
+      '<p class="texto"><b id="miSac">' + misSac + '</b> sacudidas · vas <b id="miPos">' + pos + 'º</b></p>' +
+      '<div style="height:16px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;width:min(100%,360px);margin:0 auto"><i id="miBarra" style="display:block;height:100%;width:' + Math.min(100, misSac / P.meta * 100) + '%;background:' + yo.color + ';transition:width .2s"></i></div>' +
+      (movOK && vioMov ? '<p class="peq">🤝 ¡No lo sueltes!</p>' : '<button class="boton" style="margin-top:18px;min-height:30vh;width:100%" ontouchstart="event.preventDefault();unaSacudida()" onmousedown="unaSacudida()">👆 TOCA AQUÍ RÁPIDO</button><p class="peq">Sin movimiento: cada toque es un paso</p>') + '</div>');
+  }
+  var cab = '<div class="cabeza">' + av(yo, 40) + '<div class="info"><b>' + yo.nombre + '</b> · carrera ' + P.carrera + ' de ' + P.carreras + '<br>Llevas <b>' + yoJ.pts + '</b> puntos</div></div>';
+  if (P.fase === 'llegada' && P.res) {
+    var i = P.res.filas.map(function (f) { return f.id; }).indexOf(miId), f = P.res.filas[i];
+    if (i === 0) confeti([yo.color], 120);
+    return mostrar(cab + '<div class="grande">' + (['🥇', '🥈', '🥉'][i] || '🦌') + '</div><h1>' + (i === 0 ? '¡Has ganado la carrera!' : 'Has llegado ' + (i + 1) + 'º') + '</h1>' +
+      (f && f.pts ? '<p class="texto"><b style="color:#7dffb3">+' + f.pts + ' puntos</b></p>' : '') +
+      '<button class="boton" onclick="enviar({t:\'seguir\'})">' + (P.carrera >= P.carreras ? 'VER GANADOR' : 'SIGUIENTE CARRERA') + '</button><p class="peq">La clasificación, en la tele 📺</p>', 'arriba');
+  }
+  mostrar(cab + (P.fase === 'cuenta' ? '<div class="grito" style="color:#ffd36b;font-size:120px">' + P.cuenta + '</div>' : '<div class="grande">🦌</div><h1>¡A la salida!</h1>') + htmlMov(), 'arriba');
 }
 
 /* ---------- ¿Cuánto cuesta? ---------- */
