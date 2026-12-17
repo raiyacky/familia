@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Parchís de la Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612170241">
+<link rel="stylesheet" href="mesa.css?v=202612170247">
 <style>
   .tab{position:relative;width:var(--S);height:var(--S);flex:none;border-radius:12px;background:#1b1426;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .tab>div{position:absolute;box-sizing:border-box}
@@ -49,13 +49,14 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612170241"></script>
-<script src="voces/indice.js?v=202612170241"></script>
-<script src="conexion.js?v=202612170241"></script>
-<script src="mesa-frases.js?v=202612170241"></script>
-<script src="mesa.js?v=202612170241"></script>
-<script src="parchis-frases.js?v=202612170241"></script>
-<script src="dado-red.js?v=202612170241"></script>
+<script src="familia.js?v=202612170247"></script>
+<script src="voces/indice.js?v=202612170247"></script>
+<script src="conexion.js?v=202612170247"></script>
+<script src="mesa-frases.js?v=202612170247"></script>
+<script src="mesa.js?v=202612170247"></script>
+<script src="piques.js?v=202612170247"></script>
+<script src="parchis-frases.js?v=202612170247"></script>
+<script src="dado-red.js?v=202612170247"></script>
 <script>
 /* PARCHÍS: 68 casillas, 4 fichas por jugador. Con 5 se sale, con 6 se repite (3 seises: la última ficha a casa),
    comer cuenta 20, llegar a la meta cuenta 10, dos fichas del mismo color hacen barrera.
@@ -163,7 +164,7 @@ function tras(n) {
     if (G.seises === 3) {
       var u = G.ultima;
       if (u && u.j === a && a.f[u.i] >= 0 && a.f[u.i] <= ENTRADA) { a.f[u.i] = -1; }
-      decir(mf('tresSeis')); Mesa.aviso('🎲 ¡Tres seises! La última ficha vuelve a casa', 3000);
+      decir(mf('tresSeis')); Mesa.aviso('🎲 ¡Tres seises! La última ficha vuelve a casa', 3000); Piques.reaccion('malo', a.id, .8);
       pintar(); setTimeout(siguiente, 2200); return;
     }
   }
@@ -205,7 +206,7 @@ function aplicar(mv) {
 /* Lo que pasa al llegar: comer, meta, y los comentarios */
 function llegar(a, mv) {
   var yo = porId(a.id), espera = 450;
-  if (mv.sale) { decir(mf('sale')); espera = 900; }
+  if (mv.sale) { decir(mf('sale')); espera = 900; if (!mv.come) Piques.reaccion('bueno', a.id, .25); }
   if (mv.come) {
     var v = mv.come.j, vic = porId(v.id), vi = mv.come.i;
     G.bonos.push(20);

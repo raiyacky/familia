@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Chinchón de la Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612170241">
+<link rel="stylesheet" href="mesa.css?v=202612170247">
 <style>
   .rivales{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .rival{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);min-width:70px}
@@ -39,11 +39,12 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612170241"></script>
-<script src="voces/indice.js?v=202612170241"></script>
-<script src="conexion.js?v=202612170241"></script>
-<script src="mesa-frases.js?v=202612170241"></script>
-<script src="mesa.js?v=202612170241"></script>
+<script src="familia.js?v=202612170247"></script>
+<script src="voces/indice.js?v=202612170247"></script>
+<script src="conexion.js?v=202612170247"></script>
+<script src="mesa-frases.js?v=202612170247"></script>
+<script src="mesa.js?v=202612170247"></script>
+<script src="piques.js?v=202612170247"></script>
 <script>
 /* CHINCHÓN con baraja española de 40 cartas.
    Robas (del mazo o del descarte) y descartas. Se juntan tríos/cuartetos del mismo número o escaleras del mismo palo.
@@ -151,7 +152,7 @@ function cierra(a) {
   var an = analizar(a.mano);
   decir(MF_PERSONAJE.cierro[a.id], a.id);
   if (an.chinchon) { decir(mf('chinchon', porId(a.id).nombre), null, true); finRonda(a, true); return; }
-  decir(mf('cierra', porId(a.id).nombre), null, true);
+  decir(mf('cierra', porId(a.id).nombre), null, true); Piques.reaccion('bueno', a.id, .6);
   if (an.dead === 0) decir(mf('menosDiez'), null, true);
   finRonda(a, false);
 }
@@ -190,7 +191,7 @@ function finRonda(cerrador, chinchon) {
   if (chinchon) { G.fin = cerrador; }
   var elim = [];
   vivos().forEach(function (j) { if (j.pts > LIMITE) { j.fuera = true; elim.push(j); } });
-  elim.forEach(function (j) { decir(mf('eliminado', porId(j.id).nombre), null, true); });
+  elim.forEach(function (j) { decir(mf('eliminado', porId(j.id).nombre), null, true); Piques.reaccion('malo', j.id, .8); });
   var quedan = vivos();
   if (!chinchon && quedan.length === 1) G.fin = quedan[0];
   if (!chinchon && quedan.length === 0) { G.fin = G.jug.slice().sort(function (x, y) { return x.pts - y.pts; })[0]; }

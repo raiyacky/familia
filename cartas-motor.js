@@ -115,7 +115,7 @@ MOTOR.mentiroso = {
     var a = MOTOR.mentiroso.actual(), u = G.ultima, mentira = u.cartas.some(function (c) { return c.n !== u.num; });
     var pierde = mentira ? u.j : a, gana = mentira ? a : u.j;
     H.decir(MF_PERSONAJE.mentiroso[a.id], a.id);
-    H.decir(mf(mentira ? 'pillado' : 'verdad', nombreDe(pierde)), null, true);
+    H.decir(mf(mentira ? 'pillado' : 'verdad', nombreDe(pierde)), null, true); if (typeof Piques !== 'undefined') Piques.reaccion('malo', pierde.id, .7);
     G.rev = { acusa: a.id, de: u.j.id, cartas: u.cartas, num: u.num, mentira: mentira, pierde: pierde.id, n: G.pila.length };
     pierde.mano = pierde.mano.concat(G.pila);
     G.pila = []; G.num = null; G.ultima = null; G.jugada = '';
@@ -223,7 +223,7 @@ MOTOR.chinchon = {
     var an = analizar(a.mano);
     H.decir(MF_PERSONAJE.cierro[a.id], a.id);
     if (an.chinchon) { H.decir(mf('chinchon', nombreDe(a)), null, true); return MOTOR.chinchon.finRonda(a, true); }
-    H.decir(mf('cierra', nombreDe(a)), null, true);
+    H.decir(mf('cierra', nombreDe(a)), null, true); if (typeof Piques !== 'undefined') Piques.reaccion('bueno', a.id, .6);
     if (an.dead === 0) H.decir(mf('menosDiez'), null, true);
     MOTOR.chinchon.finRonda(a, false);
   },
@@ -251,7 +251,7 @@ MOTOR.chinchon = {
       j.pts += suma; j.ultima = suma; j.an = an;
     });
     G.ganador = chinchon ? cerrador.id : null;
-    C.vivos().forEach(function (j) { if (j.pts > G.limite) { j.fuera = true; j.recien = true; H.decir(mf('eliminado', nombreDe(j)), null, true); } });
+    C.vivos().forEach(function (j) { if (j.pts > G.limite) { j.fuera = true; j.recien = true; H.decir(mf('eliminado', nombreDe(j)), null, true); if (typeof Piques !== 'undefined') Piques.reaccion('malo', j.id, .8); } });
     var quedan = C.vivos();
     if (!chinchon && quedan.length === 1) G.ganador = quedan[0].id;
     if (!chinchon && quedan.length === 0) G.ganador = G.jug.slice().sort(function (x, y) { return x.pts - y.pts; })[0].id;

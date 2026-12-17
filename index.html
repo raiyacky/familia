@@ -62,6 +62,7 @@
 <style id="fondo-ios">html{background:#07020a;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#07020a;z-index:-1;pointer-events:none}</style>
 </head>
 <body>
+  <button id="btnPiq" onclick="silencio()" style="position:fixed;z-index:70;top:calc(10px + env(safe-area-inset-top));right:12px;appearance:none;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;border-radius:20px;padding:6px 12px;font:700 13px -apple-system,sans-serif">🔊</button>
   <div class="estrellas"></div><div class="suelo"></div><div class="scan"></div>
 
   <header class="cab">
@@ -79,12 +80,22 @@
 
   <div class="equipo" id="equipo"></div>
 
-<script src="familia.js?v=202612170241"></script>
+<script src="familia.js?v=202612170247"></script>
+<script src="voces/indice.js?v=202612170247"></script>
+<script src="conexion.js?v=202612170247"></script>
+<script src="piques.js?v=202612170247"></script>
 <script>
   // orden visual: hijos a los lados, padres en el centro
   const orden = ["dictadora","jefe","reina","player404"];
   document.getElementById('equipo').innerHTML =
     orden.map(id => FAMILIA.find(p => p.id === id)).map(p => `<img src="${p.img}" alt="${p.nombre}">`).join('');
+  // los personajes se pican en el menú (después de tocar la pantalla, que si no el móvil no deja sonar)
+  let tocado = false, callados = localStorage.getItem('menu-callados') === '1';
+  document.addEventListener('pointerdown', () => { tocado = true; }, true);
+  function silencio() { callados = !callados; localStorage.setItem('menu-callados', callados ? '1' : '0'); pintaBtn(); if (callados) { try { Narrador.audio && Narrador.audio.pause(); speechSynthesis.cancel(); } catch (e) {} } }
+  function pintaBtn() { document.getElementById('btnPiq').textContent = callados ? '🔇' : '🔊'; }
+  pintaBtn();
+  Piques.ambiente(() => 'menu', null, () => tocado && !callados);
 </script>
 </body>
 </html>

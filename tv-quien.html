@@ -126,10 +126,11 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612170241"></script>
-<script src="frases.js?v=202612170241"></script>
-<script src="voces/indice.js?v=202612170241"></script>
-<script src="conexion.js?v=202612170241"></script>
+<script src="familia.js?v=202612170247"></script>
+<script src="frases.js?v=202612170247"></script>
+<script src="voces/indice.js?v=202612170247"></script>
+<script src="conexion.js?v=202612170247"></script>
+<script src="piques.js?v=202612170247"></script>
 <script>
 var app = document.getElementById('app');
 var cliente = null, temas = null, codigo = null;
@@ -146,6 +147,7 @@ function barajar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { va
 var arrancado = false;
 function arrancar() {
   if (arrancado) return; arrancado = true;
+  Piques.ambiente(function () { return S.f === 'sala' ? 'sala' : S.f === 'votando' ? 'juego' : null; }, null, function () { return vozTele; });
   document.getElementById('arranque').style.display = 'none';
   Narrador.decir(saludoTele('¡Buenas noches! Bienvenidos a los Juegos de la Familia.', '¡Vamos con «¿Quién es más probable?»! Escanead el código… y preparad el dedo acusador.'));
 }

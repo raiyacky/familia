@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo navideño · Tele</title>
-<link rel="stylesheet" href="bingo.css?v=202612170241">
+<link rel="stylesheet" href="bingo.css?v=202612170247">
 <style>
   :root{--u:1vw}
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
@@ -80,12 +80,13 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612170241"></script>
-<script src="voces/indice.js?v=202612170241"></script>
-<script src="conexion.js?v=202612170241"></script>
-<script src="mesa-frases.js?v=202612170241"></script>
-<script src="bingo-comun.js?v=202612170241"></script>
-<script src="bingo-frases.js?v=202612170241"></script>
+<script src="familia.js?v=202612170247"></script>
+<script src="voces/indice.js?v=202612170247"></script>
+<script src="conexion.js?v=202612170247"></script>
+<script src="mesa-frases.js?v=202612170247"></script>
+<script src="bingo-comun.js?v=202612170247"></script>
+<script src="bingo-frases.js?v=202612170247"></script>
+<script src="piques.js?v=202612170247"></script>
 <script>
 /* BINGO EN LA TELE: la tele es el bombo y no enseña los cartones de nadie.
    Cada móvil se une con el código, elige personaje y coge los cartones que quiera.
@@ -103,7 +104,7 @@ function barajar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { va
 function nCartones(id) { return (S.cartones[id] || []).length; }
 
 var arrancado = false;
-function arrancar() { if (arrancado) return; arrancado = true; document.getElementById('arranque').style.display = 'none'; if (vozTele) Narrador.decir(saludoTele(BF.bienvenida[0], BF.bienvenidaOtra[0])); }
+function arrancar() { if (arrancado) return; arrancado = true; Piques.ambiente(function () { return S.f === 'sala' ? 'sala' : null; }, null, function () { return vozTele; }); document.getElementById('arranque').style.display = 'none'; if (vozTele) Narrador.decir(saludoTele(BF.bienvenida[0], BF.bienvenidaOtra[0])); }
 function alternarVoz() { vozTele = !vozTele; document.getElementById('btnVoz').textContent = vozTele ? '🔊 Voz' : '🔇 Sin voz'; if (!vozTele) { try { speechSynthesis.cancel(); } catch (e) {} try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {} } }
 function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
 function narrar(txt, quien, encolar) { S.narra = { n: S.narra.n + 1, txt: txt }; if (vozTele) Narrador.decir(txt, quien, encolar); }

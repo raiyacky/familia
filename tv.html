@@ -44,7 +44,17 @@
     <a href="mesa.html#tele" id="j3"><i>🎲</i><b>Juegos de mesa</b><span>Oca, parchís y cartas con el mando</span></a>
   </div>
   <p class="pie">Consejo: guardad esta página en favoritos de la tele para no tener que escribirla otra vez</p>
+<script src="familia.js?v=202612170247"></script>
+<script src="voces/indice.js?v=202612170247"></script>
+<script src="conexion.js?v=202612170247"></script>
+<script src="piques.js?v=202612170247"></script>
 <script>
+  // los personajes se pican mientras se elige juego (en cuanto la tele deje sonar)
+  var puedeSonar = false;
+  document.addEventListener('keydown', function () { puedeSonar = true; }, true);
+  document.addEventListener('pointerdown', function () { puedeSonar = true; }, true);
+  Narrador.probarAutoplay(function () { puedeSonar = true; });
+  Piques.ambiente(function () { return 'menu'; }, null, function () { return puedeSonar; });
   var js = [document.getElementById('j1'), document.getElementById('j2'), document.getElementById('j4'), document.getElementById('j3')], sel = 0;
   function marcar(i) { sel = i; for (var k = 0; k < js.length; k++) js[k].className = k === i ? 'sel' : ''; try { js[i].focus(); } catch (e) {} }
   document.addEventListener('keydown', function (e) {

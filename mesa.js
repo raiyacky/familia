@@ -16,6 +16,10 @@ function alternarVoz() {
   if (voz) Narrador.decir('¡Voz activada!'); else { try { speechSynthesis.cancel(); } catch (e) {} try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {} }
 }
 
+/* ¿Ha tocado alguien la pantalla o el mando? (sin eso, el navegador no deja sonar nada) */
+document.addEventListener('pointerdown', function () { Mesa.tocado = true; }, true);
+document.addEventListener('keydown', function () { Mesa.tocado = true; }, true);
+
 var Mesa = {
   juego: '', roles: {}, jugadores: [],   // jugadores: [{id, maquina}]
   ROL: { humano: '👤 Persona', maquina: '🤖 Máquina', fuera: '✖ No juega' },
@@ -23,6 +27,10 @@ var Mesa = {
   /* Pantalla de inicio de cada juego. o = { juego, etq, titulo, emoji, texto, min, alEmpezar(jugadores), extra }  */
   inicio: function (o) {
     Mesa.o = o; Mesa.juego = o.juego;
+    if (typeof Piques !== 'undefined') Piques.ambiente(
+      function () { return Mesa.fase === 'inicio' ? 'sala' : Mesa.fase === 'juego' ? 'juego' : null; },
+      function () { return Mesa.fase === 'inicio' ? J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return p.id; }) : Mesa.jugadores.map(function (j) { return j.id; }); },
+      function () { return voz && Mesa.tocado; });
     var guard = null; try { guard = JSON.parse(localStorage.getItem('mesa-jugadores-' + o.juego)); } catch (e) {}
     if (!guard) { guard = {}; J.forEach(function (p) { guard[p.id] = 'humano'; }); }   // de serie, juegan los 4 de verdad
     Mesa.roles = guard;

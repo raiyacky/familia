@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>La Oca de la Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612170241">
+<link rel="stylesheet" href="mesa.css?v=202612170247">
 <style>
   .tablero{position:relative;display:grid;gap:3px;width:var(--tw);margin:0 auto}
   .cas{position:relative;aspect-ratio:1;border-radius:7px;background:#f3e7c9;color:#5a3a12;display:flex;align-items:center;justify-content:center;
@@ -18,9 +18,6 @@
   .cas.mala{background:#ffb1a8}
   .cas.meta{background:linear-gradient(135deg,#ffe08a,#ff8fb1)}
   .tablero{isolation:isolate}
-  .flechas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
-  .flechas path{fill:none;stroke-width:.07;stroke-dasharray:.18 .12;stroke-linecap:round;animation:hilo 1.2s linear infinite;filter:drop-shadow(0 0 .05px #000)}
-  @keyframes hilo{to{stroke-dashoffset:-.72}}
   .cas .va{position:absolute;right:2px;bottom:1px;font-size:calc(var(--tw) / var(--cols) * .16);font-weight:900;opacity:.8}
   .fichas{z-index:2;position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1px;pointer-events:none}
   .fichas .avatar{border-width:2px;transition:transform .2s}
@@ -48,12 +45,13 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612170241"></script>
-<script src="voces/indice.js?v=202612170241"></script>
-<script src="conexion.js?v=202612170241"></script>
-<script src="mesa-frases.js?v=202612170241"></script>
-<script src="mesa.js?v=202612170241"></script>
-<script src="dado-red.js?v=202612170241"></script>
+<script src="familia.js?v=202612170247"></script>
+<script src="voces/indice.js?v=202612170247"></script>
+<script src="conexion.js?v=202612170247"></script>
+<script src="mesa-frases.js?v=202612170247"></script>
+<script src="mesa.js?v=202612170247"></script>
+<script src="piques.js?v=202612170247"></script>
+<script src="dado-red.js?v=202612170247"></script>
 <script>
 /* LA OCA DE LA FAMILIA: 63 casillas, un dado, gana quien llega justo a la 63. */
 var OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
@@ -77,22 +75,6 @@ function nuevo(jug) {
 }
 function actual() { return G.jug[G.t]; }
 
-/* Hilos animados entre las casillas que te mandan a otra (verde = adelante, rojo = atrás) */
-function flechas(celdas, cols, filas) {
-  var pos = {}; celdas.forEach(function (c) { pos[c.n] = [c.c - .5, c.r - .5]; });
-  var vistos = {}, h = '<svg class="flechas" viewBox="0 0 ' + cols + ' ' + filas + '" preserveAspectRatio="none"><defs>' +
-    ['#2fd36b', '#ff4d4d', '#ffb02e'].map(function (col, i) { return '<marker id="pf' + i + '" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0L10,5L0,10z" fill="' + col + '" style="animation:none;stroke:none"/></marker>'; }).join('') + '</defs>';
-  for (var n in CASILLAS) {
-    var e = CASILLAS[n]; if (!e[2]) continue; n = +n;
-    var k = Math.min(n, e[2]) + '-' + Math.max(n, e[2]); if (vistos[k]) continue; vistos[k] = 1;
-    var ida = e[1] === 'puente' || e[1] === 'dados', i = ida ? 2 : e[2] > n ? 0 : 1, col = ['#2fd36b', '#ff4d4d', '#ffb02e'][i];
-    var a = pos[n], b = pos[e[2]], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], d = Math.sqrt(dx * dx + dy * dy) || 1;
-    if (d > 3.2) continue;
-    var curva = .3 + d * .15, cx = mx - dy / d * curva, cy = my + dx / d * curva;
-    h += '<path d="M' + a[0] + ',' + a[1] + ' Q' + cx + ',' + cy + ' ' + b[0] + ',' + b[1] + '" stroke="' + col + '" marker-end="url(#pf' + i + ')"' + (ida ? ' marker-start="url(#pf2)"' : '') + ' opacity=".85"/>';
-  }
-  return h + '</svg>';
-}
 function pintar(mueve) {
   var land = innerWidth > innerHeight, cols = land ? 9 : 7, filas = 63 / cols;
   var tw = land ? Math.min(innerWidth * .62, (innerHeight - 90) * cols / filas) : Math.min(innerWidth - 20, (innerHeight - 280) * cols / filas);
@@ -108,7 +90,7 @@ function pintar(mueve) {
     return '<div class="cas ' + cl + '" style="grid-row:' + c.r + ';grid-column:' + c.c + '"><span class="num">' + c.n + '</span>' + (e ? '<span class="ico">' + e[0] + '</span>' : '') +
       (e && e[2] ? '<span class="va">' + (e[2] > c.n ? '→' : '←') + e[2] + '</span>' : '') +
       '<div class="fichas">' + aqui.map(function (j) { return '<div class="avatar ' + (j.id === mueve ? 'mueve' : '') + '" style="' + estiloAvatar(porId(j.id)) + ';--t:' + (aqui.length > 2 ? tam * .75 : tam) + 'px"></div>'; }).join('') + '</div></div>';
-  }).join('') + flechas(celdas, cols, filas) + '</div>';
+  }).join('') + '</div>';
   var enSalida = G.jug.filter(function (j) { return j.pos === 0; });
   var a = actual(), p = porId(a.id);
   h += '<div class="lado"><div class="salida">' + (enSalida.length ? '<span class="peq">SALIDA:</span>' + enSalida.map(function (j) { return av(porId(j.id), 30); }).join('') : '') + '</div>' +
@@ -149,6 +131,9 @@ function andar(a, hasta, cb) {
 }
 function mover(n) {
   var a = actual(), destino = a.pos + n, rebote = 0;
+  // si adelanta a alguien, ese alguien se queja (a veces)
+  var adelantados = G.jug.filter(function (j) { return j !== a && j.pos > a.pos && j.pos < Math.min(destino, 63); });
+  if (adelantados.length) setTimeout(function () { Piques.reaccion('adelanta', azar(adelantados).id, .3); }, 1500);
   if (destino > 63) { rebote = destino - 63; destino = 63; }
   andar(a, destino, function () {
     if (rebote) { decir(mf('rebote')); Mesa.aviso('↩️ ' + mf('rebote'), 1800); setTimeout(function () { andar(a, 63 - rebote, efecto); }, 350); }
@@ -170,6 +155,9 @@ function mover(n) {
       G.jug.forEach(function (j) { if (j !== a) j.pos = Math.max(0, j.pos - 2); }); txt = mf('karaoke');
     } else if (tipo && tipo !== 'meta') { va = e[2]; txt = mf(tipo); }
     if (txt) { decir(txt); Mesa.aviso(e[0] + ' ' + txt, 3400); }
+    if (tipo && tipo !== 'meta' && tipo !== 'cambio' && tipo !== 'karaoke') Piques.reaccion(MALAS.test(tipo) ? 'malo' : 'bueno', a.id, .55);
+    if (tipo === 'cambio' && primero && txt.indexOf('ordena') >= 0) Piques.reaccion('adelanta', primero.id, .9);
+    if (tipo === 'karaoke') Piques.reaccion('malo', a.id, .5);
     pintar(a.id);
     var seguir = function () {
       pintar(a.id);
