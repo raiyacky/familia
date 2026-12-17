@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Mis cartas</title>
+<link rel="stylesheet" href="mesa.css?v=202612170221">
+<style>
+  .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
+  .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
+  .punto.ok{background:#39ff88;box-shadow:0 0 8px #39ff88}
+  input{font:900 34px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.3em;text-align:center;text-transform:uppercase;width:220px;padding:12px;border-radius:14px;
+    border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#ffd36b;outline:none}
+  .rejilla{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,360px)}
+  .rejilla button{appearance:none;border:2px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;border-radius:18px;
+    padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;font:800 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  .rejilla button:disabled{opacity:.3}
+  .rejilla button small{font-size:11px;opacity:.7;font-weight:600}
+  .grande{font-size:60px;line-height:1}
+  .otros{display:flex;flex-direction:column;gap:8px;width:min(100%,380px)}
+  .otro{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.06);text-align:left}
+  .otro b{flex:1;font-size:14px}
+  .otro button{appearance:none;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:7px 10px;font:800 12px -apple-system,sans-serif}
+  .otro button.on{border-color:#ffd36b;background:rgba(255,211,107,.22)}
+  .cabeza{display:flex;align-items:center;gap:10px;width:min(100%,560px);padding:8px 12px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);text-align:left}
+  .cabeza .info{flex:1;font-size:14px;line-height:1.3}
+  .cabeza .info b{color:#ffe08a}
+  .tuturno{color:#7dffb3;font-weight:900;font-size:20px;animation:late 1.2s ease-in-out infinite}
+  .numeros{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;width:min(100%,380px)}
+  .numeros button{appearance:none;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:10px;padding:9px 2px;font:800 12px -apple-system,sans-serif;cursor:pointer}
+  .numeros button.on{border-color:#ffe08a;background:rgba(255,211,107,.25)}
+  .dice{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 14px;font-size:16px;max-width:380px}
+  .dice b{color:#ffe08a}
+  .pilas{display:flex;gap:16px;justify-content:center}
+  .pilas button{appearance:none;background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:6px;font:800 12px -apple-system,sans-serif;cursor:pointer}
+  .pilas button:disabled{opacity:.45}
+  .vacia{width:58px;height:87px;border-radius:7px;border:2px dashed rgba(255,255,255,.3)}
+  .resumen{display:flex;flex-direction:column;gap:8px;width:min(100%,460px)}
+  .linea{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left}
+  .linea .mano{padding-top:0;justify-content:flex-start;gap:3px}
+  .linea em{margin-left:auto;font-style:normal;font-weight:900;white-space:nowrap;text-align:right;font-size:13px}
+  .grito{font-size:30px;font-weight:900}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <span class="conx" id="conx"><i class="punto"></i>Sin conectar</span>
+  <!-- Con la tele, el sonido sale solo por la tele -->
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
+<script src="familia.js?v=202612170221"></script>
+<script src="conexion.js?v=202612170221"></script>
+<script src="mesa-frases.js?v=202612170221"></script>
+<script src="mesa.js?v=202612170221"></script>
+<script src="cartas-motor.js?v=202612170221"></script>
+<script>
+/* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
+   La tele lleva la partida; el móvil solo manda lo que juegas. */
+voz = false;   // con la tele, el sonido sale solo por la tele
+var cid = sessionStorage.getItem('cm_cid') || ('c' + Math.random().toString(36).slice(2, 10));
+sessionStorage.setItem('cm_cid', cid);
+var sala = (new URLSearchParams(location.search).get('sala') || sessionStorage.getItem('cm_sala') || '').toUpperCase();
+var miId = null, cliente = null, temas = null, V = null, PR = null, ultimaClave = '', reenvio = null;
+var sel = [], elegido = null, selTurno = '';   // lo que vas eligiendo en tu turno
+
+function enviar(m) { if (cliente && temas) { m.cid = cid; cliente.publish(temas.sube, JSON.stringify(m), { qos: 1 }); } }
+function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
+
+function pedirCodigo(error) {
+  mostrar('<div class="etq">CARTAS CON LA TELE</div><div class="grande">🃏</div><h1>Mis cartas</h1><p class="texto">Escribe el código que sale en la tele</p>' +
+    '<input id="cod" maxlength="4" autocomplete="off" autocapitalize="characters" value="' + (sala || '') + '">' +
+    (error ? '<p class="texto" style="color:#ff8a8a">' + error + '</p>' : '') +
+    '<button class="boton" onclick="entrar(document.getElementById(\'cod\').value)">ENTRAR</button>');
+}
+function entrar(c) {
+  c = (c || '').trim().toUpperCase();
+  if (c.length !== 4) return pedirCodigo('El código tiene 4 letras o números');
+  sala = c; sessionStorage.setItem('cm_sala', sala);
+  miId = sessionStorage.getItem('cm_id_' + sala);
+  mostrar('<div class="etq">SALA ' + sala + '</div><h1>Conectando…</h1><div class="grande">📡</div>');
+  temas = temasDe('C' + sala);
+  var intentos = 0;
+  (function probar() { conectarBroker(brokerDe(sala), function (c2) {
+    if (!c2 && ++intentos < 3) return probar();   // el primer intento a veces tarda: se reintenta solo
+    if (!c2) { estadoConexion(false, 'Sin conexión'); return pedirCodigo('No se ha podido conectar. ¿Hay internet?'); }
+    cliente = c2;
+    cliente.subscribe(temas.baja, { qos: 1 });
+    if (miId) cliente.subscribe(temas.baja + '/' + miId, { qos: 1 });
+    cliente.on('message', function (t, m) { try { var d = JSON.parse(m.toString()); if (t === temas.baja) recibir(d); else if (t === temas.baja + '/' + miId) { PR = d.priv; ultimaClave = ''; pintar(); } } catch (e) {} });
+    cliente.on('connect', function () { estadoConexion(true, 'Sala ' + sala); });
+    cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
+    estadoConexion(true, 'Sala ' + sala);
+    setTimeout(function () { if (!V) mostrar('<div class="etq">SALA ' + sala + '</div><h1>Buscando la tele…</h1><div class="grande">📺</div><p class="texto">Comprueba que el juego está abierto en la tele y que el código es correcto.</p><button class="boton sec" onclick="cambiarSala()">Cambiar código</button>'); }, 4000);
+  }); })();
+}
+function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('cm_sala'); pedirCodigo(); }
+function elegir(id) {
+  if (miId && miId !== id && cliente) cliente.unsubscribe(temas.baja + '/' + miId);
+  miId = id; PR = null; sessionStorage.setItem('cm_id_' + sala, id);
+  cliente.subscribe(temas.baja + '/' + id, { qos: 1 });
+  enviar({ t: 'unir', id: id }); ultimaClave = ''; pintar();
+}
+function cambiarPersonaje() { enviar({ t: 'salir' }); if (cliente && miId) cliente.unsubscribe(temas.baja + '/' + miId); miId = null; PR = null; sessionStorage.removeItem('cm_id_' + sala); ultimaClave = ''; pintar(); }
+
+function recibir(v) {
+  if (v.juego !== 'chinchon' && v.juego !== 'mentiroso') return;
+  V = v;
+  // si la tele aún no me tiene (por ejemplo, se ha recargado), me vuelvo a unir solo
+  clearInterval(reenvio);
+  if (miId && V.jug[cid] !== miId) { enviar({ t: 'unir', id: miId }); reenvio = setInterval(function () { if (V && V.jug[cid] !== miId) enviar({ t: 'unir', id: miId }); else clearInterval(reenvio); }, 2000); }
+  pintar();
+}
+
+/* ---------- Acciones ---------- */
+function marcar(k) { var i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else if (V.juego === 'chinchon') sel = [k]; else if (sel.length < 3) sel.push(k); else Mesa.aviso('Como mucho 3 cartas'); ultimaClave = ''; pintar(); }
+function elegirNum(n) { elegido = n; ultimaClave = ''; pintar(); }
+function echar() { var P = V.pub, num = P.num || elegido; if (!sel.length || !num) return; enviar({ t: 'echar', cartas: sel.slice(), num: num }); sel = []; elegido = null; }
+function tirar(cerrar) { if (!sel.length) return; enviar({ t: 'tirar', k: sel[0], cerrar: cerrar }); sel = []; }
+function mano() { return (PR && PR.mano) || []; }
+function cartaK(k) { var m = mano(); for (var i = 0; i < m.length; i++) if (m[i].k === k) return m[i]; return null; }
+
+/* ---------- Dibujo ---------- */
+function pintar() {
+  if (!V) return;
+  var dentro = miId && V.jug[cid] === miId;
+  var clave = JSON.stringify([V.v, PR, dentro, miId, sel, elegido, innerWidth]);
+  if (clave === ultimaClave) return;
+  ultimaClave = clave;
+  var cogidos = {}; for (var c in V.jug) if (c !== cid) cogidos[V.jug[c]] = true;
+  var titulo = V.juego === 'chinchon' ? '🃏 Chinchón' : '🤥 El Mentiroso';
+
+  if (!dentro) {
+    var enPartida = V.f !== 'sala' && V.pub && V.pub.jug.some(function (j) { return j.id === miId && !j.maquina; });
+    if (V.f !== 'sala' && !enPartida) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>La partida ya ha empezado</h1><div class="grande">🃏</div><p class="texto">Espera a la siguiente partida.</p>');
+    if (miId && enPartida) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>Volviendo a la mesa…</h1><div class="grande">📡</div>');
+    return mostrar('<div class="etq">SALA ' + V.sala + ' · ' + titulo + '</div><h1>¿Quién eres?</h1><div class="rejilla">' + J.map(function (p) {
+      return '<button ' + (cogidos[p.id] ? 'disabled' : '') + ' onclick="elegir(\'' + p.id + '\')">' + av(p, 84) + p.nombre + (cogidos[p.id] ? '<small>Ya está cogido</small>' : V.maq[p.id] ? '<small>Ahora juega la máquina</small>' : '') + '</button>';
+    }).join('') + '</div>');
+  }
+  var yo = porId(miId);
+  if (V.f === 'sala') {
+    var n = 0, vistos = {}; for (c in V.jug) if (!vistos[V.jug[c]]) { vistos[V.jug[c]] = 1; n++; }
+    for (var k in V.maq) if (V.maq[k] && !vistos[k]) n++;
+    return mostrar('<div class="etq">SALA ' + V.sala + ' · ' + titulo + '</div>' + av(yo, 70) + '<h1>¡Ya estás en la mesa, ' + yo.nombre + '!</h1>' +
+      '<p class="texto">Tus cartas saldrán aquí, en tu móvil. La mesa se ve en la tele 📺</p>' +
+      '<div class="otros">' + J.filter(function (p) { return p.id !== miId; }).map(function (p) {
+        var hum = cogidos[p.id];
+        return '<div class="otro">' + av(p, 36) + '<b>' + p.nombre + '</b>' + (hum ? '<span class="peq">📱 Con su móvil</span>' :
+          '<button class="' + (V.maq[p.id] ? 'on' : '') + '" onclick="enviar({t:\'maq\',id:\'' + p.id + '\'})">' + (V.maq[p.id] ? '🤖 Juega la máquina' : '➕ Que juegue la máquina') + '</button>') + '</div>';
+      }).join('') + '</div>' +
+      (V.juego === 'chinchon' ? '<div class="botones">' + [50, 100].map(function (l) { return '<button class="boton sec" style="' + (V.opc.limite === l ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="enviar({t:\'limite\',l:' + l + '})">' + (l === 50 ? '⚡ Rápida (50)' : '🃏 Normal (100)') + '</button>'; }).join('') + '</div>' : '') +
+      '<button class="boton" ' + (n >= 2 ? '' : 'disabled') + ' onclick="enviar({t:\'empezar\'})">' + (n >= 2 ? '¡A JUGAR! (' + n + ')' : 'HACEN FALTA 2 JUGADORES') + '</button>' +
+      '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>', 'arriba');
+  }
+  if (V.f === 'fin') {
+    var g = porId(V.ganador), gano = V.ganador === miId;
+    if (gano) confeti([yo.color], 200);
+    return mostrar('<div class="etq">FIN DE LA PARTIDA</div>' + av(g, 110) + '<h1>' + (gano ? '¡Has ganado!' : '¡Gana ' + g.nombre + '!') + '</h1>' +
+      (V.detalle ? '<p class="texto">' + V.detalle + '</p>' : '') +
+      '<button class="boton" onclick="enviar({t:\'otra\'})">🔁 VOLVER A JUGAR</button><button class="boton sec" onclick="enviar({t:\'sala\'})">🏠 VOLVER A LA SALA</button>');
+  }
+  if (!V.pub || !PR) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>Repartiendo…</h1><div class="grande">🃏</div>');
+  // en cada turno nuevo, se borra lo que tenías elegido
+  var turnoAhora = V.pub.t + '|' + V.pub.fase + '|' + (V.pub.jugada || '');
+  if (turnoAhora !== selTurno) { selTurno = turnoAhora; sel = sel.filter(function (k) { return cartaK(k); }); if (V.pub.t !== miId) { sel = []; elegido = null; } }
+  return V.juego === 'mentiroso' ? pintarMentiroso(yo) : pintarChinchon(yo);
+}
+function anchoCarta(n) { return Math.floor(Math.min(62, (Math.min(innerWidth, 640) - 24) / n)); }
+
+function pintarMentiroso(yo) {
+  var P = V.pub, mio = P.t === miId, a = porId(P.t), w = anchoCarta(8.4), h = '';
+  h += '<div class="cabeza">' + av(a, 40) + '<div class="info">' + (mio ? '<span class="tuturno">¡TE TOCA!</span>' : 'Le toca a <b>' + a.nombre + '</b>') +
+    '<br>Montón: ' + P.pila + ' · ' + (P.num ? 'Ronda de <b>' + NOMBRE_NUM[P.num] + '</b>' : 'Ronda nueva') + '</div></div>';
+  if (P.fase === 'revelar' && P.rev) {
+    h += '<div class="grito">' + (P.rev.mentira ? '😈 ¡Era mentira!' : '😇 ¡Era verdad!') + '</div><p class="texto"><b>' + porId(P.rev.pierde).nombre + '</b> se lleva el montón. Mira la tele 📺</p>';
+  } else if (mio && P.fase === 'decidir' && P.ultima) {
+    var u = P.ultima;
+    h += '<div class="dice"><b>' + porId(u.id).nombre + '</b> ha echado <b>' + u.n + (u.n === 1 ? ' carta' : ' cartas') + '</b> y dice que ' + (u.n === 1 ? 'es un <b>' + nombreUno(u.num) + '</b>' : 'son <b>' + NOMBRE_NUM[u.num].toLowerCase() + '</b>') + '.' +
+      (P.pendiente ? '<br>⚠️ ¡Si te lo crees, gana la partida!' : '') + '</div>' +
+      '<div class="botones"><button class="boton rojo" onclick="enviar({t:\'acusar\'})">¡MENTIROSO!</button><button class="boton" onclick="enviar({t:\'creo\'})">ME LO CREO</button></div>';
+  } else if (mio && P.fase === 'jugar') {
+    var num = P.num || elegido;
+    if (!P.num) h += '<p class="texto">Abres tú la ronda: elige qué número vas a decir</p><div class="numeros">' + NUMEROS.map(function (n) { return '<button class="' + (elegido === n ? 'on' : '') + '" onclick="elegirNum(' + n + ')">' + NOMBRE_NUM[n] + '</button>'; }).join('') + '</div>';
+    else h += '<p class="texto">Echa de 1 a 3 cartas diciendo que son <b>' + NOMBRE_NUM[P.num] + '</b>… sean lo que sean 😏</p>';
+    h += '<button class="boton" ' + (sel.length && num ? '' : 'disabled') + ' onclick="echar()">' + (sel.length && num ? 'ECHAR ' + sel.length + ': «' + dichoCartas(sel.length, num).toUpperCase() + '»' : 'ELIGE CARTAS') + '</button>';
+  } else {
+    h += '<p class="texto">' + (P.jugada || 'Mira la tele 📺') + '</p>';
+  }
+  h += '<div class="mano">' + mano().map(function (c) {
+    return htmlCarta(c, { w: w, clase: sel.indexOf(c.k) >= 0 ? 'sel' : '', attr: mio && P.fase === 'jugar' ? ' data-sel tabindex="0" onclick="marcar(\'' + c.k + '\')"' : '' });
+  }).join('') + '</div><p class="peq">Tienes ' + mano().length + ' cartas</p>';
+  mostrar(h, 'arriba fijo');
+}
+
+function pintarChinchon(yo) {
+  var P = V.pub, mio = P.t === miId, a = porId(P.t), w = anchoCarta(9.4), h = '', m = mano();
+  if (P.fase === 'ronda' && P.res) {
+    var r = P.res;
+    h = '<div class="etq">' + (r.chinchon ? '¡CHINCHÓN!' : 'FIN DE LA RONDA') + '</div><h1>' + porId(r.cierra).nombre + ' cierra</h1><div class="resumen">' + r.filas.map(function (f) {
+      return '<div class="linea">' + av(porId(f.id), 32) + '<div style="flex:1"><b>' + porId(f.id).nombre + '</b></div><em>' + (f.ultima > 0 ? '+' : '') + f.ultima + '<br><span class="peq">total ' + f.pts + (f.fuera ? ' ❌' : '') + '</span></em></div>';
+    }).join('') + '</div><button class="boton" onclick="enviar({t:\'seguir\'})">SIGUIENTE</button><p class="peq">Las cartas de todos se ven en la tele 📺</p>';
+    return mostrar(h, 'arriba');
+  }
+  var yoJ = P.jug.filter(function (j) { return j.id === miId; })[0];
+  if (yoJ && yoJ.fuera) return mostrar('<div class="grande">❌</div><h1>Te has pasado de ' + P.limite + '</h1><p class="texto">Estás eliminado. Mira cómo acaba en la tele 📺</p>');
+  h += '<div class="cabeza">' + av(a, 40) + '<div class="info">' + (mio ? '<span class="tuturno">¡TE TOCA!</span>' : 'Le toca a <b>' + a.nombre + '</b>') +
+    '<br>Tienes <b>' + (yoJ ? yoJ.pts : 0) + '</b> puntos · se juega a ' + P.limite + '</div></div>';
+  var robar = mio && P.fase === 'robar';
+  h += '<div class="pilas"><button ' + (robar ? '' : 'disabled') + ' onclick="enviar({t:\'robar\',desc:false})">' + htmlCarta(null, { dorso: true, w: w }) + 'MAZO</button>' +
+    '<button ' + (robar && P.top ? '' : 'disabled') + ' onclick="enviar({t:\'robar\',desc:true})">' + (P.top ? htmlCarta(P.top, { w: w }) : '<div class="vacia"></div>') + 'DESCARTE</button></div>';
+  // mano ordenada por jugadas
+  var an = analizar(m), orden = [];
+  an.grupos.forEach(function (g, i) { if (i) orden.push(null); orden = orden.concat(g); });
+  if (an.sueltas.length) { if (orden.length) orden.push(null); orden = orden.concat(an.sueltas); }
+  var info;
+  if (robar) info = '<b>Roba</b>: toca el mazo o la carta del descarte';
+  else if (mio && P.fase === 'descartar') {
+    if (!sel.length) info = 'Toca la carta que quieres tirar';
+    else { var q = analizar(sin(m, cartaK(sel[0]))); info = q.chinchon ? '¡Tienes CHINCHÓN! Ciérralo' : 'Te quedarían ' + q.dead + ' puntos sueltos' + (q.dead <= 5 ? ' · ¡puedes cerrar!' : ''); }
+  } else info = (P.jugada || 'Mira la tele 📺') + '<br><span class="peq">Ahora mismo tienes ' + an.dead + ' puntos sueltos</span>';
+  var tirar = mio && P.fase === 'descartar';
+  h += '<p class="texto">' + info + '</p><div class="mano">' + orden.map(function (c) {
+    if (!c) return '<span class="hueco"></span>';
+    var prohibida = tirar && PR.deDescarte && PR.robada === c.k;
+    return htmlCarta(c, { w: w, clase: (sel.indexOf(c.k) >= 0 ? 'sel ' : '') + (PR.robada === c.k ? 'nueva' : ''), attr: tirar && !prohibida ? ' data-sel tabindex="0" onclick="marcar(\'' + c.k + '\')"' : '' });
+  }).join('') + '</div>';
+  if (tirar) {
+    var cerrable = sel.length && analizar(sin(m, cartaK(sel[0]))).dead <= 5;
+    h += '<div class="botones"><button class="boton" ' + (sel.length ? '' : 'disabled') + ' onclick="tirar(false)">TIRAR CARTA</button>' +
+      (cerrable ? '<button class="boton rojo" onclick="tirar(true)">TIRAR Y CERRAR</button>' : '') + '</div>' +
+      (PR.deDescarte ? '<p class="peq">La carta que has cogido del descarte no se puede tirar en este turno</p>' : '');
+  }
+  h += '<p class="peq">Junta 3 o 4 del mismo número, o 3+ seguidas del mismo palo. Cierras con 5 puntos sueltos o menos. Figuras = 10.</p>';
+  mostrar(h, 'arriba fijo');
+}
+window.addEventListener('resize', function () { ultimaClave = ''; pintar(); });
+
+if (sala) entrar(sala); else pedirCodigo();
+</script>
+</body>
+</html>

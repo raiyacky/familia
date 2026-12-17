@@ -41,6 +41,7 @@ var Mesa = {
       }).join('') + '</div>' +
       '<p class="peq">👤 juega una persona · 🤖 juega la máquina · ✖ no juega. ' + (o.min > 1 ? 'Hacen falta ' + o.min + ' jugadores como mínimo.' : 'Se puede jugar solo.') + '</p>' +
       (o.extra ? o.extra() : '') +
+      (o.tele ? '<a class="boton sec" href="' + o.tele + '">📺 ¿Jugáis con la tele? Únete con el código</a>' : '') +
       '<button class="boton" autofocus ' + (n < o.min || (!h && !o.sinPersonas) ? 'disabled' : '') + ' onclick="Mesa.empezar()">' +
         (n < o.min ? 'FALTAN JUGADORES' : !h && !o.sinPersonas ? 'PON AL MENOS UNA PERSONA' : '¡A JUGAR! (' + n + ')') + '</button>', 'arriba');
   },

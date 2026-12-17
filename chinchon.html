@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Chinchón de la Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612170209">
+<link rel="stylesheet" href="mesa.css?v=202612170221">
 <style>
   .rivales{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .rival{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);min-width:70px}
@@ -39,11 +39,11 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612170209"></script>
-<script src="voces/indice.js?v=202612170209"></script>
-<script src="conexion.js?v=202612170209"></script>
-<script src="mesa-frases.js?v=202612170209"></script>
-<script src="mesa.js?v=202612170209"></script>
+<script src="familia.js?v=202612170221"></script>
+<script src="voces/indice.js?v=202612170221"></script>
+<script src="conexion.js?v=202612170221"></script>
+<script src="mesa-frases.js?v=202612170221"></script>
+<script src="mesa.js?v=202612170221"></script>
 <script>
 /* CHINCHÓN con baraja española de 40 cartas.
    Robas (del mazo o del descarte) y descartas. Se juntan tríos/cuartetos del mismo número o escaleras del mismo palo.
@@ -253,7 +253,7 @@ window.addEventListener('resize', function () { if (G && G.fase && document.quer
 Mesa.inicio({ juego: 'chinchon', etq: 'JUEGO DE CARTAS', emoji: '🃏', titulo: 'Chinchón', min: 2,
   texto: 'Con la baraja española. Si sois varias personas, os pasáis el móvil en cada turno para que nadie vea vuestras cartas.',
   extra: function () { return '<div class="botones">' + [50, 100].map(function (l) { return '<button class="boton sec" style="' + (LIMITE === l ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="LIMITE=' + l + ';Mesa.pintarInicio()">' + (l === 50 ? '⚡ Rápida (50)' : '🃏 Normal (100)') + '</button>'; }).join('') + '</div>'; },
-  alEmpezar: nuevo });
+  tele: 'cartas-mando.html', alEmpezar: nuevo });
 </script>
 </body>
 </html>

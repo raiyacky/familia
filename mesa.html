@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Juegos de mesa · Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612170209">
+<link rel="stylesheet" href="mesa.css?v=202612170221">
 <style>
   .lista{display:grid;grid-template-columns:1fr;gap:10px;width:min(100%,420px)}
   .lista a{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;padding:14px 16px;border-radius:16px;text-align:left;
@@ -30,8 +30,8 @@
 </div>
 <div id="app"></div>
 
-<script src="familia.js?v=202612170209"></script>
-<script src="mesa.js?v=202612170209"></script>
+<script src="familia.js?v=202612170221"></script>
+<script src="mesa.js?v=202612170221"></script>
 <script>
   // Desde la tele se vuelve a la pantalla de la tele
   var tele = /tele/.test(location.hash); try { tele = tele || sessionStorage.getItem('mesa-tele') === '1'; } catch (e) {}
@@ -48,7 +48,10 @@
     '<nav class="lista">' + JUEGOS.map(function (g, i) {
       return '<a href="' + g[0] + '"' + (i === 0 ? ' autofocus' : '') + '><i>' + g[1] + '</i><div><b>' + g[2] + '</b><span>' + g[3] + '</span></div></a>';
     }).join('') + '</nav>', 'arriba');
-  if (tele) { var bl = app.querySelector('a[href="bingo.html"]'); if (bl) bl.href = 'bingo-tv.html'; }
+  // En la tele, los juegos de cartas y el bingo van con los móviles (cada uno ve lo suyo)
+  if (tele) [['bingo.html', 'bingo-tv.html'], ['chinchon.html', 'cartas-tv.html?juego=chinchon'], ['mentiroso.html', 'cartas-tv.html?juego=mentiroso']].forEach(function (x) {
+    var a = app.querySelector('a[href="' + x[0] + '"]'); if (a) a.href = x[1];
+  });
   if (tele) { Mesa.teclado = true; Mesa.enfocar(); }
 </script>
 </body>
