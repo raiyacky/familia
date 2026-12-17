@@ -32,6 +32,12 @@
 <style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <script>/* Unidad de la tele: 1% del ancho, pero sin salirse por alto en pantallas menos panorámicas */function ajustarU(){document.documentElement.style.setProperty('--u',Math.min(innerWidth,innerHeight*16/9)/100+'px')}ajustarU();addEventListener('resize',ajustarU);</script>
+<style>
+#precarga{position:fixed;right:calc(var(--u,10px)*2);bottom:calc(var(--u,10px)*1.6);padding:calc(var(--u,10px)*.7) calc(var(--u,10px)*1.2);border-radius:calc(var(--u,10px)*.8);background:rgba(0,0,0,.55);color:#fff;font:600 calc(var(--u,10px)*1.1)/1.3 -apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity 1s;min-width:calc(var(--u,10px)*22)}
+#precarga .pc-barra{margin-top:calc(var(--u,10px)*.5);height:calc(var(--u,10px)*.5);border-radius:99px;background:rgba(255,255,255,.2);overflow:hidden}
+#pc-lleno{height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#3fff8b);transition:width .4s}
+#precarga.listo{background:rgba(10,80,40,.75)}
+</style>
 </head>
 <body>
   <div class="moneda">INSERT COIN · NAVIDAD 2026</div>
@@ -44,10 +50,10 @@
     <a href="mesa.html#tele" id="j3"><i>🎲</i><b>Juegos de mesa</b><span>Oca, parchís y cartas con el mando</span></a>
   </div>
   <p class="pie">Consejo: guardad esta página en favoritos de la tele para no tener que escribirla otra vez</p>
-<script src="familia.js?v=202612171600"></script>
-<script src="voces/indice.js?v=202612171600"></script>
-<script src="conexion.js?v=202612171600"></script>
-<script src="piques.js?v=202612171600"></script>
+<script src="familia.js?v=202612171644"></script>
+<script src="voces/indice.js?v=202612171644"></script>
+<script src="conexion.js?v=202612171644"></script>
+<script src="piques.js?v=202612171644"></script>
 <script>
   // los personajes se pican mientras se elige juego (en cuanto la tele deje sonar)
   var puedeSonar = false;
@@ -65,6 +71,20 @@
   });
   for (var k = 0; k < js.length; k++) (function (i) { js[i].onmouseover = function () { marcar(i); }; js[i].onfocus = function () { if (sel !== i) marcar(i); }; })(k);
   marcar(0);
+  // descargar todas las voces en segundo plano, con su barrita
+  try { localStorage.setItem('soy-la-tele', '1'); } catch (e) {}
+  (function () {
+    var caja = document.createElement('div'); caja.id = 'precarga';
+    caja.innerHTML = '<span id="pc-txt">🔊 Preparando voces…</span><div class="pc-barra"><div id="pc-lleno"></div></div>';
+    document.body.appendChild(caja);
+    Precarga.empezar(function (h, t) {
+      if (h < 0) { caja.style.display = 'none'; return; }
+      var p = t ? Math.floor(h * 100 / t) : 100;
+      document.getElementById('pc-lleno').style.width = p + '%';
+      if (h >= t) { document.getElementById('pc-txt').textContent = '✅ Voces listas: ya está todo guardado en la tele'; caja.className = 'listo'; setTimeout(function () { caja.style.opacity = '0'; }, 15000); }
+      else document.getElementById('pc-txt').textContent = '🔊 Preparando voces… ' + p + '%';
+    });
+  })();
 </script>
 </body>
 </html>

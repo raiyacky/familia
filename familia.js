@@ -103,3 +103,56 @@ function sinRepetir(l) {
   Usadas.marcar(claveFrase(x));
   return x;
 }
+
+
+/* GUARDAR EN EL APARATO: la web y las voces se quedan guardadas (sw.js), así abre aunque falle internet
+   y las voces suenan sin esperar. */
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+}
+/* Descarga de todas las voces, poco a poco y sin molestar. Solo en la tele: la marca tv.html
+   (así los móviles no se bajan 60 MB). alAvance(hechas, total) */
+/* Las páginas y archivos de la web (lo rellena herramientas/version.py) */
+var ARCHIVOS_APP = ["bingo-comun.js", "bingo-frases.js", "bingo-mando.html", "bingo-tv.html", "bingo.css", "bingo.html", "blackjack.html", "cartas-mando.html", "cartas-motor.js", "cartas-tv.html", "cartas.html", "chinchon.html", "conexion.js", "dado-mando.html", "dado-red.js", "escoba.html", "familia.js", "frases.js", "iconos/icono-180.png", "iconos/icono-192.png", "iconos/icono-512.png", "img/dictadora.png", "img/jefe-calero.png", "img/player404.png", "img/reina.png", "impostor-datos.js", "index.html", "mando.html", "manifest.json", "mentiroso.html", "mesa-frases.js", "mesa.css", "mesa.html", "mesa.js", "oca.html", "parchis-frases.js", "parchis.html", "piques.js", "precio-datos.js", "precio.html", "premios-datos.js", "premios-mando.html", "premios-tv.html", "premios.html", "quien.html", "renos-datos.js", "sw.js", "tv-quien.html", "tv.html", "voces/indice.js"];
+var Precarga = { CACHE: 'familia-voces-1', activa: false,
+  /* primero la web entera, para que abra cualquier juego aunque falle internet */
+  guardarApp: function (base) {
+    if (!ARCHIVOS_APP.length) return Promise.resolve();
+    return caches.open('familia-app-1').then(function (c) {
+      var lista = ARCHIVOS_APP.map(function (f) { return [base + f, base + f + '?g=' + Date.now(), {}]; })
+        .concat(['https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js', 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js'].map(function (u) { return [u, u, { mode: 'no-cors' }]; }));
+      function uno() {
+        var x = lista.shift(); if (!x) return Promise.resolve();
+        return fetch(x[1], x[2]).then(function (r) { if (r.ok || r.type === 'opaque') return c.put(x[0], r); }).catch(function () {}).then(uno);
+      }
+      return Promise.all([uno(), uno(), uno()]);
+    });
+  },
+  empezar: function (alAvance) {
+    if (Precarga.activa || typeof VOCES === 'undefined' || !window.caches || !window.fetch) { if (alAvance) alAvance(-1, 0); return; }
+    Precarga.activa = true;
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+    var base = location.href.split('#')[0].split('?')[0].replace(/[^\/]*$/, ''), todas = Object.keys(VOCES), total = todas.length;
+    Precarga.guardarApp(base).then(function () { return caches.open(Precarga.CACHE); }).then(function (c) {
+      return c.keys().then(function (ks) {
+        var ya = {}; ks.forEach(function (r) { ya[r.url.split('?')[0]] = 1; });
+        var faltan = todas.filter(function (k) { return !ya[base + 'voces/' + k + '.mp3']; }), hechas = total - faltan.length, fallos = 0;
+        if (alAvance) alAvance(hechas, total);
+        if (!faltan.length) return;
+        function siguiente() {
+          var k = faltan.shift(); if (!k) return Promise.resolve();
+          var url = base + 'voces/' + k + '.mp3';
+          return fetch(url).then(function (r) { if (!r.ok) throw 0; return c.put(url, r); })
+            .then(function () { hechas++; if (alAvance) alAvance(hechas, total); }, function () { fallos++; if (fallos < 200) faltan.push(k); })
+            .then(function () { return new Promise(function (ok) { setTimeout(ok, 30); }); })
+            .then(siguiente);
+        }
+        return Promise.all([siguiente(), siguiente(), siguiente(), siguiente()]);
+      });
+    }).catch(function () { if (alAvance) alAvance(-1, 0); });
+  }
+};
+// las demás páginas de la tele siguen descargando en silencio lo que falte
+if (/^https?:$/.test(location.protocol) && !/\/tv(\.html)?$/.test(location.pathname)) {
+  setTimeout(function () { try { if (localStorage.getItem('soy-la-tele') === '1') Precarga.empezar(); } catch (e) {} }, 6000);
+}
