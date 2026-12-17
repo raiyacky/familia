@@ -23,8 +23,8 @@ var Mesa = {
   /* Pantalla de inicio de cada juego. o = { juego, etq, titulo, emoji, texto, min, alEmpezar(jugadores), extra }  */
   inicio: function (o) {
     Mesa.o = o; Mesa.juego = o.juego;
-    var guard = null; try { guard = JSON.parse(localStorage.getItem('mesa-roles-' + o.juego)); } catch (e) {}
-    if (!guard) { guard = {}; J.forEach(function (p, i) { guard[p.id] = i === 0 ? 'humano' : 'maquina'; }); }
+    var guard = null; try { guard = JSON.parse(localStorage.getItem('mesa-jugadores-' + o.juego)); } catch (e) {}
+    if (!guard) { guard = {}; J.forEach(function (p) { guard[p.id] = 'humano'; }); }   // de serie, juegan los 4 de verdad
     Mesa.roles = guard;
     Mesa.pintarInicio();
   },
@@ -34,24 +34,25 @@ var Mesa = {
       '<p class="texto">' + o.texto + '</p>' +
       '<div class="roles">' + J.map(function (p) {
         var r = Mesa.roles[p.id];
-        return '<div class="rol ' + (r === 'fuera' ? 'fuera' : '') + '">' + av(p, 42) + '<b>' + p.nombre + '</b>' +
-          '<button onclick="Mesa.cambiarRol(\'' + p.id + '\')">' + Mesa.ROL[r] + '</button></div>';
+        return '<div class="rol ' + (r === 'fuera' ? 'fuera' : '') + '">' + av(p, 42) + '<div class="nom"><b>' + p.nombre + '</b><small>' + Mesa.ROL[r].replace(/^\S+ /, '') + '</small></div><div class="tres">' +
+          ['humano', 'maquina', 'fuera'].map(function (op) {
+            return '<button class="' + (r === op ? 'si' : '') + '" title="' + Mesa.ROL[op] + '" onclick="Mesa.cambiarRol(\'' + p.id + '\',\'' + op + '\')">' + Mesa.ROL[op].split(' ')[0] + '</button>';
+          }).join('') + '</div></div>';
       }).join('') + '</div>' +
-      '<p class="peq">Toca cada uno para cambiar: persona, máquina o no juega. ' + (o.min > 1 ? 'Hacen falta ' + o.min + ' jugadores como mínimo.' : 'Se puede jugar solo.') + '</p>' +
+      '<p class="peq">👤 juega una persona · 🤖 juega la máquina · ✖ no juega. ' + (o.min > 1 ? 'Hacen falta ' + o.min + ' jugadores como mínimo.' : 'Se puede jugar solo.') + '</p>' +
       (o.extra ? o.extra() : '') +
       '<button class="boton" autofocus ' + (n < o.min || (!h && !o.sinPersonas) ? 'disabled' : '') + ' onclick="Mesa.empezar()">' +
         (n < o.min ? 'FALTAN JUGADORES' : !h && !o.sinPersonas ? 'PON AL MENOS UNA PERSONA' : '¡A JUGAR! (' + n + ')') + '</button>', 'arriba');
   },
-  cambiarRol: function (id) {
-    var orden = ['humano', 'maquina', 'fuera'], r = Mesa.roles[id];
-    Mesa.roles[id] = orden[(orden.indexOf(r) + 1) % 3];
+  cambiarRol: function (id, op) {
+    Mesa.roles[id] = op;
     var foco = document.activeElement && document.activeElement.getAttribute('onclick');
     Mesa.pintarInicio();
     if (foco) { var b = app.querySelector('[onclick="' + foco + '"]'); if (b) b.focus(); }
   },
   cuantos: function (tipo) { var n = 0; for (var k in Mesa.roles) if (tipo ? Mesa.roles[k] === tipo : Mesa.roles[k] !== 'fuera') n++; return n; },
   empezar: function () {
-    try { localStorage.setItem('mesa-roles-' + Mesa.juego, JSON.stringify(Mesa.roles)); } catch (e) {}
+    try { localStorage.setItem('mesa-jugadores-' + Mesa.juego, JSON.stringify(Mesa.roles)); } catch (e) {}
     Mesa.jugadores = J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return { id: p.id, maquina: Mesa.roles[p.id] === 'maquina' }; });
     Mesa.ultimoHumano = null;
     Mesa.o.alEmpezar(Mesa.jugadores);

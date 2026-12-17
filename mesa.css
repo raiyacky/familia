@@ -34,6 +34,11 @@ h1{font-size:clamp(24px,7.5vw,36px);font-weight:900;line-height:1.05;
 .rol b{flex:1;text-align:left;font-size:15px}
 .rol button{appearance:none;border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;border-radius:12px;padding:8px 10px;
   font:800 13px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;cursor:pointer;min-width:96px}
+.rol .tres{display:flex;gap:4px}
+.rol .tres button{min-width:42px;padding:7px 0;font-size:17px;opacity:.55}
+.rol .tres button.si{opacity:1;border-color:#ffd36b;background:rgba(255,211,107,.22);box-shadow:0 0 0 2px rgba(255,211,107,.25)}
+.rol .nom{flex:1;display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.rol .nom small{font-size:12px;opacity:.65}
 .rol.fuera{opacity:.45}
 .rol.fuera .avatar{filter:grayscale(1)}
 
