@@ -3,39 +3,39 @@
    Los precios son aproximados (España, Navidad de 2026): se pueden cambiar aquí mismo.
    Carga después de cartas-motor.js (usa MOTOR, G, H, enRato…). */
 var PRODUCTOS = [
-  { e: '🍬', n: 'Tableta de turrón de Jijona de marca (300 g)', v: 'una tableta de turrón de Jijona de marca', p: 7.5 },
+  { e: '🍬', n: 'Tableta de turrón de Jijona de marca (300 g)', v: 'una tableta de turrón de Jijona de marca', p: 9.5 },
   { e: '🎫', n: 'Décimo de la Lotería de Navidad', v: 'un décimo de la Lotería de Navidad', p: 20 },
-  { e: '🦐', n: 'Kilo de langostinos cocidos', v: 'un kilo de langostinos cocidos', p: 14 },
-  { e: '🎄', n: 'Árbol de Navidad artificial de 1,80 m', v: 'un árbol de Navidad artificial de un metro ochenta', p: 45 },
+  { e: '🦐', n: 'Kilo de langostinos cocidos', v: 'un kilo de langostinos cocidos', p: 12 },
+  { e: '🎄', n: 'Árbol de Navidad artificial de 1,80 m', v: 'un árbol de Navidad artificial de un metro ochenta', p: 35 },
   { e: '👑', n: 'Roscón de Reyes de nata de pastelería (mediano)', v: 'un roscón de Reyes de nata, de pastelería', p: 24 },
-  { e: '🍾', n: 'Botella de cava brut del súper', v: 'una botella de cava del supermercado', p: 6 },
-  { e: '🥂', n: 'Botella de champán francés de marca', v: 'una botella de champán francés de marca', p: 45 },
+  { e: '🍾', n: 'Botella de cava brut del súper', v: 'una botella de cava del supermercado', p: 7 },
+  { e: '🥂', n: 'Botella de champán francés de marca', v: 'una botella de champán francés de marca', p: 42 },
   { e: '🍫', n: 'Caja de bombones de 400 g', v: 'una caja de bombones de cuatrocientos gramos', p: 12 },
-  { e: '🍖', n: 'Jamón ibérico de cebo entero (8 kg)', v: 'un jamón ibérico de cebo entero', p: 190 },
-  { e: '🍇', n: 'Kilo de uvas blancas', v: 'un kilo de uvas blancas', p: 3.5 },
+  { e: '🍖', n: 'Jamón ibérico de cebo entero (8 kg)', v: 'un jamón ibérico de cebo entero', p: 195 },
+  { e: '🍇', n: 'Kilo de uvas blancas', v: 'un kilo de uvas blancas', p: 4 },
   { e: '🍪', n: 'Caja de polvorones y mantecados (1 kg)', v: 'una caja de un kilo de polvorones y mantecados', p: 7 },
   { e: '🐑', n: 'Kilo de cordero lechal', v: 'un kilo de cordero lechal', p: 24 },
   { e: '🎅', n: 'Gorro de Papá Noel de bazar', v: 'un gorro de Papá Noel de bazar', p: 2 },
   { e: '💡', n: 'Tira de luces LED de 10 metros', v: 'una tira de luces de diez metros', p: 10 },
-  { e: '🎮', n: 'Consola PlayStation 5 nueva', v: 'una PlayStation 5 nueva', p: 450 },
-  { e: '📱', n: 'iPhone Pro nuevo (el más barato)', v: 'un iPhone Pro nuevo, el más barato', p: 1219 },
+  { e: '🎮', n: 'PlayStation 5 nueva (con lector de discos)', v: 'una PlayStation 5 nueva, con lector de discos', p: 650 },
+  { e: '📱', n: 'iPhone Pro nuevo (el más barato)', v: 'un iPhone Pro nuevo, el más barato', p: 1469 },
   { e: '🧦', n: 'Pack de 3 pares de calcetines navideños', v: 'un pack de tres pares de calcetines navideños', p: 9 },
-  { e: '🦃', n: 'Pavo entero de 5 kg', v: 'un pavo entero de cinco kilos', p: 40 },
-  { e: '🐟', n: 'Kilo de besugo en Navidad', v: 'un kilo de besugo en Navidad', p: 22 },
+  { e: '🦃', n: 'Pavo entero de 5 kg', v: 'un pavo entero de cinco kilos', p: 35 },
+  { e: '🐟', n: 'Kilo de besugo en Navidad', v: 'un kilo de besugo en Navidad', p: 43 },
   { e: '🥚', n: 'Docena de huevos', v: 'una docena de huevos', p: 3 },
-  { e: '⛽', n: 'Litro de gasolina', v: 'un litro de gasolina', p: 1.55 },
-  { e: '☕', n: 'Café con leche en un bar', v: 'un café con leche en un bar', p: 1.7 },
-  { e: '🥖', n: 'Barra de pan', v: 'una barra de pan', p: 1.2 },
-  { e: '🎟️', n: 'Entrada de cine', v: 'una entrada de cine', p: 9.5 },
+  { e: '⛽', n: 'Litro de gasolina', v: 'un litro de gasolina', p: 1.44 },
+  { e: '☕', n: 'Café con leche en un bar', v: 'un café con leche en un bar', p: 1.8 },
+  { e: '🥖', n: 'Barra de pan del súper', v: 'una barra de pan del supermercado', p: 0.6 },
+  { e: '🎟️', n: 'Entrada de cine', v: 'una entrada de cine', p: 8 },
   { e: '🧥', n: 'Jersey navideño hortera', v: 'un jersey navideño hortera', p: 25 },
-  { e: '🍷', n: 'Botella de Rioja crianza', v: 'una botella de Rioja crianza', p: 9 },
-  { e: '🧀', n: 'Queso manchego curado (1 kg)', v: 'un kilo de queso manchego curado', p: 22 },
+  { e: '🍷', n: 'Botella de Rioja crianza', v: 'una botella de Rioja crianza', p: 7.5 },
+  { e: '🧀', n: 'Queso manchego curado (1 kg)', v: 'un kilo de queso manchego curado', p: 21 },
   { e: '🌰', n: 'Cucurucho de castañas asadas (docena)', v: 'un cucurucho de castañas asadas', p: 4 },
   { e: '🦞', n: 'Bogavante vivo (unos 600 g)', v: 'un bogavante vivo', p: 25 },
   { e: '🍭', n: 'Bolsa de 1 kg de chuches', v: 'una bolsa de un kilo de chuches', p: 8 },
-  { e: '📺', n: 'Tele de 55 pulgadas 4K', v: 'una tele de cincuenta y cinco pulgadas', p: 450 },
-  { e: '🍩', n: 'Chocolate con churros para dos', v: 'un chocolate con churros para dos', p: 9 },
-  { e: '🐚', n: 'Lata de berberechos gallegos de los buenos', v: 'una lata de berberechos gallegos de los buenos', p: 12 },
+  { e: '📺', n: 'Tele de 55 pulgadas 4K', v: 'una tele de cincuenta y cinco pulgadas', p: 380 },
+  { e: '🍩', n: 'Chocolate con churros para dos', v: 'un chocolate con churros para dos', p: 10 },
+  { e: '🐚', n: 'Lata de berberechos gallegos de lujo (30-40 piezas)', v: 'una lata de berberechos gallegos de lujo', p: 30 },
   { e: '🌺', n: 'Flor de Pascua mediana', v: 'una flor de Pascua mediana', p: 7 },
   { e: '🎉', n: 'Bolsa de cotillón de Nochevieja', v: 'una bolsa de cotillón de Nochevieja', p: 5 },
   { e: '🕯️', n: 'Vela aromática con olor a Navidad', v: 'una vela aromática con olor a Navidad', p: 12 },
@@ -46,7 +46,7 @@ var PRODUCTOS = [
 ];
 
 /* El precio en palabras para el presentador: 6,5 → «6 euros con 50» */
-function eurosTexto(p) { var e = Math.floor(p), c = Math.round((p - e) * 100); return (e === 1 ? 'un euro' : e + ' euros') + (c ? ' con ' + c : ''); }
+function eurosTexto(p) { var e = Math.floor(p), c = Math.round((p - e) * 100); if (!e) return c + ' céntimos'; return (e === 1 ? 'un euro' : e + ' euros') + (c ? ' con ' + c : ''); }
 function eurosCifra(p) { return (Math.round(p * 100) / 100).toFixed(p % 1 ? 2 : 0).replace('.', ',') + ' €'; }
 function precioPregunta(it) { return '¿Cuánto cuesta ' + it.v + '?'; }
 function precioRespuesta(it) { return '¡Cuesta ' + eurosTexto(it.p) + '!'; }
