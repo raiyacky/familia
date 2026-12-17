@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612171433">
+<link rel="stylesheet" href="mesa.css?v=202612171503">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -77,13 +77,14 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612171433"></script>
-<script src="conexion.js?v=202612171433"></script>
-<script src="mesa-frases.js?v=202612171433"></script>
-<script src="mesa.js?v=202612171433"></script>
-<script src="cartas-motor.js?v=202612171433"></script>
-<script src="precio-datos.js?v=202612171433"></script>
-<script src="renos-datos.js?v=202612171433"></script>
+<script src="familia.js?v=202612171503"></script>
+<script src="conexion.js?v=202612171503"></script>
+<script src="mesa-frases.js?v=202612171503"></script>
+<script src="mesa.js?v=202612171503"></script>
+<script src="cartas-motor.js?v=202612171503"></script>
+<script src="precio-datos.js?v=202612171503"></script>
+<script src="impostor-datos.js?v=202612171503"></script>
+<script src="renos-datos.js?v=202612171503"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -93,7 +94,7 @@ sessionStorage.setItem('cm_cid', cid);
 var sala = (new URLSearchParams(location.search).get('sala') || sessionStorage.getItem('cm_sala') || '').toUpperCase();
 var miId = null, cliente = null, temas = null, V = null, PR = null, ultimaClave = '', reenvio = null;
 var sel = [], elegido = null, selTurno = '';
-var TITULOS = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso', escoba: '🧹 La Escoba', blackjack: '🎰 Blackjack', precio: '🛒 ¿Cuánto cuesta?', renos: '🦌 Carrera de renos' };   // lo que vas eligiendo en tu turno
+var TITULOS = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso', escoba: '🧹 La Escoba', blackjack: '🎰 Blackjack', precio: '🛒 ¿Cuánto cuesta?', renos: '🦌 Carrera de renos', impostor: '🤫 El impostor del belén' };   // lo que vas eligiendo en tu turno
 
 function enviar(m) { if (cliente && temas) { m.cid = cid; cliente.publish(temas.sube, JSON.stringify(m), { qos: 1 }); } }
 function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
@@ -175,7 +176,7 @@ function pintar() {
     for (var k in V.maq) if (V.maq[k] && !vistos[k]) n++;
     var mn = MINJ[V.juego] || 2, mx = MAXJ[V.juego] || 8;
     return mostrar('<div class="etq">SALA ' + V.sala + ' · ' + titulo + '</div>' + av(yo, 70) + '<h1>¡Ya estás en la mesa, ' + yo.nombre + '!</h1>' +
-      (V.juego === 'renos' ? htmlMov() : '<p class="texto">Tus cartas saldrán aquí, en tu móvil. La mesa se ve en la tele 📺</p>') +
+      (V.juego === 'renos' ? htmlMov() : V.juego === 'impostor' ? '<p class="texto">Tu palabra secreta saldrá aquí, en tu móvil. ¡Que nadie la vea! 🤫</p>' : '<p class="texto">Tus cartas saldrán aquí, en tu móvil. La mesa se ve en la tele 📺</p>') +
       '<div class="otros">' + J.filter(function (p) { return p.id !== miId; }).map(function (p) {
         var hum = cogidos[p.id];
         return '<div class="otro">' + av(p, 36) + '<b>' + p.nombre + '</b>' + (hum ? '<span class="peq">📱 Con su móvil</span>' :
@@ -196,7 +197,7 @@ function pintar() {
   // en cada turno nuevo, se borra lo que tenías elegido
   var turnoAhora = V.pub.t + '|' + V.pub.fase + '|' + (V.pub.jugada || '');
   if (turnoAhora !== selTurno) { selTurno = turnoAhora; sel = sel.filter(function (k) { return cartaK(k); }); if (V.pub.t !== miId) { sel = []; elegido = null; } }
-  return { mentiroso: pintarMentiroso, chinchon: pintarChinchon, escoba: pintarEscoba, blackjack: pintarBlackjack, precio: pintarPrecio, renos: pintarRenos }[V.juego](yo);
+  return { mentiroso: pintarMentiroso, chinchon: pintarChinchon, escoba: pintarEscoba, blackjack: pintarBlackjack, precio: pintarPrecio, renos: pintarRenos, impostor: pintarImpostor }[V.juego](yo);
 }
 function anchoCarta(n) { return Math.floor(Math.min(62, (Math.min(innerWidth, 640) - 24) / n)); }
 
@@ -298,6 +299,64 @@ function pintarEscoba(yo) {
     return htmlCarta(x, { w: wm, clase: sel[0] === x.k ? 'sel' : '', attr: mio ? ' data-sel tabindex="0" onclick="elegirEsc(\'' + x.k + '\')"' : '' });
   }).join('') + '</div>';
   mostrar(h, 'arriba fijo');
+}
+
+/* ---------- El impostor ---------- */
+var verPalabra = false, escribeImp = '';
+function enviarTexto(t) {
+  var i = document.getElementById('txtImp'), v = limpiaPista(i && i.value);
+  if (!v) return Mesa.aviso('Escribe algo');
+  if (t === 'pista' && PR && PR.palabra && normImp(v).indexOf(normImp(PR.palabra)) >= 0) return Mesa.aviso('¡No vale decir la palabra! 🙊');
+  enviar({ t: t, v: v }); escribeImp = ''; ultimaClave = '';
+}
+function pintarImpostor(yo) {
+  var P = V.pub, yoJ = P.jug.filter(function (j) { return j.id === miId; })[0] || { pistas: [] }, r = P.res;
+  var secreto = PR.imp ? '<div class="grito" style="color:#ff8a8a">🤫 ERES EL IMPOSTOR</div><p class="texto">No sabes la palabra. Escucha las pistas… ¡y disimula!</p>' :
+    '<p class="peq">Tu palabra secreta</p><div class="grito" style="color:#ffd36b">' + PR.palabra + '</div>';
+  var caja = '<div class="producto-m" onclick="verPalabra=!verPalabra;ultimaClave=\'\';pintar()" style="cursor:pointer">' + (verPalabra ? secreto + '<p class="peq">Toca para taparla 🙈</p>' : '<div class="grande">🙈</div><b>Toca para ver tu palabra</b><p class="peq">Categoría: ' + P.cat + '</p>') + '</div>';
+  var cab = '<div class="cabeza">' + av(yo, 40) + '<div class="info"><b>' + yo.nombre + '</b> · ronda ' + P.ronda + ' de ' + P.rondas + '<br>Llevas <b>' + (yoJ.pts || 0) + '</b> puntos · ' + P.cat + '</div></div>';
+  var campo = function (t, k, ph, boton) {
+    if (escribeImp === k && document.getElementById('txtImp')) return null;   // no le borramos lo que lleva escrito
+    escribeImp = k;
+    return '<input id="txtImp" maxlength="24" autocomplete="off" autocapitalize="sentences" placeholder="' + ph + '" style="font-size:22px;text-align:center" onkeydown="if(event.keyCode===13){event.stopPropagation();event.preventDefault();enviarTexto(\'' + t + '\');}">' +
+      '<button class="boton" onclick="enviarTexto(\'' + t + '\')">' + boton + '</button>';
+  };
+  if (P.fase === 'revelar' && r) {
+    escribeImp = ''; verPalabra = false;
+    var f = r.filas.filter(function (x) { return x.id === miId; })[0];
+    return mostrar(cab + '<div class="etq">' + (r.pillado && !r.acierta ? '🕵️ ¡IMPOSTOR PILLADO!' : '😈 ¡EL IMPOSTOR GANA!') + '</div>' + av(porId(r.imp), 70) + '<h1>Era ' + porId(r.imp).nombre + '</h1><p class="texto">La palabra era <b>' + r.palabra + '</b>' + (f && f.pts ? '<br><b style="color:#7dffb3">+' + f.pts + ' puntos</b>' : '') + '</p>' +
+      '<button class="boton" onclick="enviar({t:\'seguir\'})">' + (P.ronda >= P.rondas ? 'VER GANADOR' : 'SIGUIENTE RONDA') + '</button>', 'arriba');
+  }
+  if (P.fase === 'palabra') {
+    if (!yoJ.visto) return mostrar(cab + caja + '<button class="boton" onclick="enviar({t:\'visto\'});verPalabra=false">✅ YA LA HE VISTO</button><p class="peq">Mírala sin que nadie vea tu pantalla</p>', 'arriba');
+    return mostrar(cab + caja + '<p class="texto">Esperando a que todos miren su palabra… 📺</p>', 'arriba');
+  }
+  if (P.fase === 'pistas' && P.t === miId) {
+    var c = campo('pista', 'p' + P.ronda + '|' + yoJ.pistas.length, 'Tu pista (una o dos palabras)', '💬 DAR MI PISTA');
+    if (c === null) { var el = document.querySelector('.producto-m'); if (el) el.outerHTML = caja; return; }   // solo se tapa/destapa la palabra
+    return mostrar(cab + '<span class="tuturno">¡TE TOCA!</span>' + caja + c + '<p class="peq">' + (PR.imp ? 'Disimula: di algo que encaje con lo que dicen los demás' : 'Que se note que la sabes… sin ponérselo fácil al impostor') + '</p>', 'arriba');
+  }
+  if (P.fase === 'votar') {
+    escribeImp = '';
+    if (PR.voto) return mostrar(cab + caja + '<p class="texto">🗳️ Has votado a <b>' + porId(PR.voto).nombre + '</b>. Esperando a los demás… 📺</p>', 'arriba');
+    return mostrar(cab + '<h1>¿Quién es el impostor?</h1><div class="rejilla">' + P.jug.filter(function (j) { return j.id !== miId; }).map(function (j) {
+      var p = porId(j.id);
+      return '<button onclick="enviar({t:\'voto\',id:\'' + j.id + '\'})">' + av(p, 64) + p.nombre + '<small>' + j.pistas.join(' · ') + '</small></button>';
+    }).join('') + '</div>' + caja, 'arriba');
+  }
+  if (P.fase === 'adivina') {
+    if (P.imp === miId) {
+      var c2 = campo('adivina', 'a' + P.ronda, '¿Cuál era la palabra?', '🎯 ¡ES ESTA!');
+      if (c2 === null) return;
+      return mostrar(cab + '<div class="grito" style="color:#ff8a8a">¡TE HAN PILLADO!</div><p class="texto">Última oportunidad: si adivinas la palabra, te salvas</p>' + c2, 'arriba');
+    }
+    return mostrar(cab + '<p class="texto">🕵️ ¡Pillado! ' + porId(P.imp).nombre + ' intenta adivinar la palabra… 📺</p>' + caja, 'arriba');
+  }
+  escribeImp = '';
+  return mostrar(cab + caja + '<p class="texto">' + (P.t ? '✍️ Le toca a <b>' + porId(P.t).nombre + '</b>' : '') + '</p><div class="resumen">' + P.orden.map(function (id) {
+    var j = P.jug.filter(function (x) { return x.id === id; })[0];
+    return '<div class="linea">' + av(porId(id), 28) + '<div style="flex:1"><b>' + porId(id).nombre + '</b></div><em>' + (j.pistas.join(' · ') || '—') + '</em></div>';
+  }).join('') + '</div>', 'arriba');
 }
 
 /* ---------- Carrera de renos: agitar el móvil ---------- */

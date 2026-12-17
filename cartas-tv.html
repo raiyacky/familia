@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612171433">
+<link rel="stylesheet" href="mesa.css?v=202612171503">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -79,6 +79,14 @@
   .valor.bj{background:#ffd36b;color:#0b0418}
   .res{font-size:calc(1.3*var(--u));font-weight:900}
   .res.gana,.res.bj{color:#7dffb3}.res.pierde{color:#ff8a8a}.res.empate{color:#ffe08a}
+  .pistas-tv{display:flex;flex-direction:column;gap:calc(.6*var(--u));width:min(94vw,calc(130*var(--u)))}
+  .fila-imp{display:flex;align-items:center;gap:calc(1*var(--u));padding:calc(.5*var(--u)) calc(1*var(--u));border-radius:calc(1.4*var(--u));background:rgba(255,255,255,.05);border:calc(.15*var(--u)) solid transparent}
+  .fila-imp.turno{border-color:var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+  .fila-imp>b{width:calc(17*var(--u));font-size:calc(1.4*var(--u));line-height:1.1}
+  .fila-imp>b small{display:block;font-weight:600;opacity:.7;font-size:calc(1.05*var(--u))}
+  .pista-tv{flex:1;min-height:calc(4.4*var(--u));display:flex;align-items:center;justify-content:center;border-radius:calc(1*var(--u));border:calc(.15*var(--u)) dashed rgba(255,255,255,.2);font:800 calc(2*var(--u)) -apple-system,sans-serif;opacity:.6}
+  .pista-tv.llena{border-style:solid;border-color:rgba(255,211,107,.6);background:rgba(255,211,107,.12);opacity:1}
+  .palabra-tv{font:900 calc(4.5*var(--u)) -apple-system,sans-serif;color:#ffd36b;text-shadow:0 0 calc(2*var(--u)) rgba(255,211,107,.5)}
   .pista{display:flex;flex-direction:column;gap:calc(1*var(--u));width:min(94vw,calc(150*var(--u)))}
   .calle{display:flex;align-items:center;gap:calc(1*var(--u));padding:calc(.4*var(--u)) calc(1*var(--u));border-radius:calc(1.4*var(--u));background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,transparent),rgba(255,255,255,.04));border:calc(.15*var(--u)) solid color-mix(in srgb,var(--c) 60%,transparent)}
   .calle>b{width:calc(16*var(--u));font-size:calc(1.4*var(--u));line-height:1.1}
@@ -126,21 +134,22 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612171433"></script>
-<script src="voces/indice.js?v=202612171433"></script>
-<script src="conexion.js?v=202612171433"></script>
-<script src="mesa-frases.js?v=202612171433"></script>
-<script src="mesa.js?v=202612171433"></script>
-<script src="cartas-motor.js?v=202612171433"></script>
-<script src="precio-datos.js?v=202612171433"></script>
-<script src="renos-datos.js?v=202612171433"></script>
-<script src="piques.js?v=202612171433"></script>
+<script src="familia.js?v=202612171503"></script>
+<script src="voces/indice.js?v=202612171503"></script>
+<script src="conexion.js?v=202612171503"></script>
+<script src="mesa-frases.js?v=202612171503"></script>
+<script src="mesa.js?v=202612171503"></script>
+<script src="cartas-motor.js?v=202612171503"></script>
+<script src="precio-datos.js?v=202612171503"></script>
+<script src="impostor-datos.js?v=202612171503"></script>
+<script src="renos-datos.js?v=202612171503"></script>
+<script src="piques.js?v=202612171503"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
    La tele publica lo que ve todo el mundo (retenido en temas.baja) y a cada jugador sus cartas en temas.baja + '/' + su id. */
-var JUEGO = (location.search.match(/juego=(chinchon|mentiroso|escoba|blackjack|precio|renos)/) || [0, 'mentiroso'])[1];
-var TITULO = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso', escoba: '🧹 La Escoba', blackjack: '🎰 Blackjack', precio: '🛒 ¿Cuánto cuesta?', renos: '🦌 Carrera de renos' }[JUEGO];
+var JUEGO = (location.search.match(/juego=(chinchon|mentiroso|escoba|blackjack|precio|renos|impostor)/) || [0, 'mentiroso'])[1];
+var TITULO = { chinchon: '🃏 Chinchón', mentiroso: '🤥 El Mentiroso', escoba: '🧹 La Escoba', blackjack: '🎰 Blackjack', precio: '🛒 ¿Cuánto cuesta?', renos: '🦌 Carrera de renos', impostor: '🤫 El impostor del belén' }[JUEGO];
 document.title = TITULO.replace(/^\S+ /, '') + ' · Tele';
 document.getElementById('tituloArranque').textContent = TITULO.replace(/^\S+ /, '').toUpperCase();
 Mesa.teclado = true;
@@ -267,7 +276,7 @@ function pintar() {
       '<div class="sala"><div class="qr">' + qr.createSvgTag({ cellSize: 4, margin: 2, scalable: true }) + '</div>' +
       '<div><p class="texto">Escanead el QR con la cámara del iPhone<br>o escribid el código:</p><div class="codigo">' + (codigo || '····') + '</div>' +
       '<p class="url">' + url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '</p>' +
-      '<p class="texto" style="margin-top:calc(1*var(--u))">' + (JUEGO === 'precio' ? 'Cada uno escribe <b>su precio en su móvil</b>' : JUEGO === 'renos' ? 'Cada uno <b>agita su móvil</b> y su reno corre' : 'Cada uno verá <b>sus cartas en su móvil</b>') + '.<br>Los huecos libres los puede jugar la máquina.</p></div></div>' +
+      '<p class="texto" style="margin-top:calc(1*var(--u))">' + (JUEGO === 'precio' ? 'Cada uno escribe <b>su precio en su móvil</b>' : JUEGO === 'renos' ? 'Cada uno <b>agita su móvil</b> y su reno corre' : JUEGO === 'impostor' ? 'Cada uno ve <b>su palabra secreta en su móvil</b>' : 'Cada uno verá <b>sus cartas en su móvil</b>') + '.<br>Los huecos libres los puede jugar la máquina.</p></div></div>' +
       '<div class="sitios">' + J.map(function (p) {
         var dentro = hum.indexOf(p.id) >= 0, maq = !!S.maq[p.id];
         return '<div class="sitio ' + (dentro || maq ? 'dentro' : 'fuera') + '" style="--c:' + p.color + '">' + av(p, Math.round(5 * U)) + '<b>' + p.nombre + '</b>' +
@@ -277,7 +286,7 @@ function pintar() {
       '<button class="boton" autofocus ' + (puedeEmpezar() ? '' : 'disabled') + ' onclick="empezar()">' + (puedeEmpezar() ? '¡A JUGAR! (' + n + ')' : n > (MAXJ[JUEGO] || 8) ? 'COMO MUCHO ' + MAXJ[JUEGO] + ' JUGADORES' : 'ESPERANDO JUGADORES…') + '</button>' +
       '<p class="peq">Con el mando: flechas y OK · O pulsad EMPEZAR en un móvil</p></section>';
   } else if (S.f === 'juego' && G) {
-    h = { mentiroso: mesaMentiroso, chinchon: mesaChinchon, escoba: mesaEscoba, blackjack: mesaBlackjack, precio: mesaPrecio, renos: mesaRenos }[JUEGO](U);
+    h = { mentiroso: mesaMentiroso, chinchon: mesaChinchon, escoba: mesaEscoba, blackjack: mesaBlackjack, precio: mesaPrecio, renos: mesaRenos, impostor: mesaImpostor }[JUEGO](U);
     if (h === null) return;   // la pista se ha movido sin repintar
   } else if (S.f === 'fin') {
     var g = porId(S.ganador);
@@ -377,6 +386,31 @@ function mesaPrecio(U) {
     h += '<div class="estado">📱 ¿Cuánto cuesta? ¡Escribidlo en el móvil!</div>' + filaJugadores(P, function (j) { return j.pts + ' pts · ' + (j.ya ? '🔒 ¡Ya está!' : '🤔 pensando…'); });
   }
   return h + '<p class="peq">Gana quien más se acerque sin pasarse (3 puntos). Si lo clava: 5 puntos.</p></section>';
+}
+function mesaImpostor(U) {
+  var P = MOTOR.impostor.publico(), r = P.res;
+  var h = '<section style="gap:calc(1.1*var(--u))"><div class="etq">🤫 RONDA ' + P.ronda + ' DE ' + P.rondas + ' · CATEGORÍA: ' + P.cat.toUpperCase() + '</div>';
+  if (P.fase === 'revelar' && r) {
+    var ip = porId(r.imp);
+    h += '<div class="capa"><div class="etq">' + (r.pillado ? (r.acierta ? '😱 ¡PILLADO… PERO SE SALVA!' : '🕵️ ¡IMPOSTOR PILLADO!') : r.empate ? '🤝 EMPATE: ¡SE ESCAPA!' : '😈 ¡EL IMPOSTOR SE ESCAPA!') + '</div>' +
+      av(ip, Math.round(8 * U)) + '<h1>El impostor era ' + ip.nombre + '</h1><div class="palabra-tv">' + r.palabra + '</div>' +
+      (r.dijo ? '<p class="texto">' + ip.nombre + ' dijo: «' + r.dijo + '» ' + (r.acierta ? '✅' : '❌') + '</p>' : '') +
+      '<div class="podio">' + r.filas.map(function (f) {
+        var p = porId(f.id);
+        return '<div class="linea">' + av(p, Math.round(3.4 * U)) + '<div style="flex:1"><b style="font-size:calc(1.4*var(--u))">' + p.nombre + (f.id === r.imp ? ' 🤫' : '') + '</b><br><span class="peq">votó a ' + (f.voto ? porId(f.voto).nombre : '—') + ' · ' + f.votos + (f.votos === 1 ? ' voto' : ' votos') + '</span></div><em>' + (f.pts ? '+' + f.pts : '') + '<br><span class="peq">total ' + f.total + '</span></em></div>';
+      }).join('') + '</div><button class="boton" autofocus onclick="MOTOR.impostor.tras()">' + (P.ronda >= P.rondas ? 'VER GANADOR' : 'SIGUIENTE RONDA') + '</button></div>';
+  }
+  var estado = P.fase === 'palabra' ? '🤫 Mirad vuestra palabra en el móvil… ¡sin que nadie la vea!' :
+    P.fase === 'pistas' ? '✍️ ' + porId(P.t).nombre + ' escribe su pista en el móvil…' :
+    P.fase === 'votar' ? '🗳️ ¿Quién es el impostor? ¡Votad en el móvil!' :
+    P.fase === 'adivina' ? '🕵️ ¡Pillado! ' + porId(P.imp).nombre + ' era el impostor… ¿adivinará la palabra?' : '';
+  h += '<div class="estado">' + estado + '</div><div class="pistas-tv">' + P.orden.map(function (id) {
+    var j = P.jug.filter(function (x) { return x.id === id; })[0], p = porId(id), cajas = '';
+    for (var v = 0; v < P.vueltas; v++) cajas += '<span class="pista-tv' + (j.pistas[v] ? ' llena' : '') + '">' + (j.pistas[v] || (P.fase === 'pistas' && P.t === id && j.pistas.length === v ? '✍️…' : '')) + '</span>';
+    var marca = P.fase === 'palabra' ? (j.visto ? '✅ vista' : '👀 mirando…') : P.fase === 'votar' ? (j.votado ? '✅ ha votado' : '🤔 pensando…') : j.pts + ' pts';
+    return '<div class="fila-imp' + (P.t === id ? ' turno' : '') + '" style="--c:' + p.color + '">' + av(p, Math.round(4 * U)) + '<b>' + p.nombre + (j.maquina ? ' 🤖' : '') + '<small>' + marca + '</small></b>' + cajas + '</div>';
+  }).join('') + '</div>';
+  return h + '<p class="peq">+2 a quien vote al impostor · Si se escapa, +3 para él · Si le pillan, aún gana 2 adivinando la palabra</p></section>';
 }
 function mesaRenos(U) {
   var P = MOTOR.renos.publico(), pista = document.getElementById('pista');
