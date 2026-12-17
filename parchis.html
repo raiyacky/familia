@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Parchís de la Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612171358">
+<link rel="stylesheet" href="mesa.css?v=202612171433">
 <style>
   .tab{position:relative;width:var(--S);height:var(--S);flex:none;border-radius:12px;background:#1b1426;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .tab>div{position:absolute;box-sizing:border-box}
@@ -49,14 +49,14 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612171358"></script>
-<script src="voces/indice.js?v=202612171358"></script>
-<script src="conexion.js?v=202612171358"></script>
-<script src="mesa-frases.js?v=202612171358"></script>
-<script src="mesa.js?v=202612171358"></script>
-<script src="piques.js?v=202612171358"></script>
-<script src="parchis-frases.js?v=202612171358"></script>
-<script src="dado-red.js?v=202612171358"></script>
+<script src="familia.js?v=202612171433"></script>
+<script src="voces/indice.js?v=202612171433"></script>
+<script src="conexion.js?v=202612171433"></script>
+<script src="mesa-frases.js?v=202612171433"></script>
+<script src="mesa.js?v=202612171433"></script>
+<script src="piques.js?v=202612171433"></script>
+<script src="parchis-frases.js?v=202612171433"></script>
+<script src="dado-red.js?v=202612171433"></script>
 <script>
 /* PARCHÍS: 68 casillas, 4 fichas por jugador. Con 5 se sale, con 6 se repite (3 seises: la última ficha a casa),
    comer cuenta 20, llegar a la meta cuenta 10, dos fichas del mismo color hacen barrera.
@@ -130,7 +130,8 @@ function movimientos(j, v, bono) {
   }
   j.f.forEach(function (rel, i) {
     if (rel < 0 || rel >= META) return;
-    var a = rel + v; if (a > META) return;
+    var a = rel + v, rebota = false;
+    if (a > META) { if (bono) return; a = 2 * META - a; rebota = true; }   // si te pasas de la meta, rebotas lo que sobra
     for (var s = rel + 1; s <= Math.min(a, ENTRADA); s++) if (esBarrera(ocupantes(absDe(j.k, s), { j: j, i: i }))) return;
     var come = null;
     if (a <= ENTRADA) {
@@ -138,17 +139,19 @@ function movimientos(j, v, bono) {
       if (occ.length >= 2) return;
       if (occ.length === 1 && occ[0].j !== j && !SEGUROS[absDe(j.k, a)]) come = occ[0];
     }
-    m.push({ i: i, de: rel, a: a, come: come });
+    m.push({ i: i, de: rel, a: a, come: come, rebota: rebota });
   });
   return m;
 }
 
 /* ---------- Turno ---------- */
+/* Espera ms y sigue, pero solo si sigue siendo la misma partida (al empezar otra, los relojes de la anterior se paran) */
+function luego(f, ms) { var g = G; setTimeout(function () { if (G === g && Mesa.fase === 'juego') f(); }, ms); }
 function turno() {
   G.fase = 'tirar'; G.moves = []; G.bonos = [];
   pintar();
   var a = actual();
-  if (a.maquina) setTimeout(tirar, 900);
+  if (a.maquina) luego(tirar, 900);
   else if (Mesa.humanos() > 1) decir(mf('turno', porId(a.id).nombre), null, true);
 }
 function siguiente() { G.seises = 0; G.turnos = (G.turnos || 0) + 1; G.t = (G.t + 1) % G.jug.length; turno(); }
@@ -158,7 +161,7 @@ function tirar() {
   G.fase = 'rodando'; pintar();
   Mesa.tirar(function (n) {
     G.dado = n;
-    setTimeout(function () { tras(n); }, 300);
+    luego(function () { tras(n); }, 300);
   });
 }
 function tras(n) {
@@ -169,7 +172,7 @@ function tras(n) {
       var u = G.ultima;
       if (u && u.j === a && a.f[u.i] >= 0 && a.f[u.i] <= ENTRADA) { a.f[u.i] = -1; }
       decir(mf('tresSeis')); Mesa.aviso('🎲 ¡Tres seises! La última ficha vuelve a casa', 3000); Piques.reaccion('malo', a.id, .8);
-      pintar(); setTimeout(siguiente, 2200); return;
+      pintar(); luego(siguiente, 2200); return;
     }
   }
   var m = movimientos(a, n);
@@ -178,7 +181,7 @@ function tras(n) {
   if (!m.length) {
     Mesa.aviso('No se puede mover con un ' + n);
     pintar();
-    setTimeout(function () { if (n === 6) { decir(mf('seis')); turno(); } else siguiente(); }, 1400);
+    luego(function () { if (n === 6) { decir(mf('seis')); turno(); } else siguiente(); }, 1400);
     return;
   }
   elegirMov(m, n);
@@ -188,8 +191,8 @@ function elegirMov(m, v) {
   G.moves = m; G.v = v; G.fase = 'elegir';
   var a = actual();
   pintar();
-  if (a.maquina) { setTimeout(function () { aplicar(mejor(a, m)); }, 700); return; }
-  if (m.length === 1 || m.every(function (x) { return x.sale; })) { setTimeout(function () { aplicar(m[0]); }, 500); return; }
+  if (a.maquina) { luego(function () { aplicar(mejor(a, m)); }, 700); return; }
+  if (m.length === 1 || m.every(function (x) { return x.sale; })) { luego(function () { aplicar(m[0]); }, 500); return; }
 }
 function elegir(i) {
   if (G.fase !== 'elegir' || actual().maquina) return;
@@ -197,14 +200,15 @@ function elegir(i) {
   if (mv) aplicar(mv);
 }
 function aplicar(mv) {
+  if (G.fase !== 'elegir') return;   // ya se está moviendo (p. ej. se movía sola y además la han tocado)
   var a = actual(); G.fase = 'moviendo'; G.moves = [];
   G.ultima = { j: a, i: mv.i }; G.mueve = { j: a, i: mv.i };
   // la ficha avanza casilla a casilla (más rápido si cuenta 20)
-  var pasos = []; if (mv.sale) pasos = [0]; else for (var s = mv.de + 1; s <= mv.a; s++) pasos.push(s);
+  var pasos = []; if (mv.sale) pasos = [0]; else if (mv.rebota) { for (var s = mv.de + 1; s <= META; s++) pasos.push(s); for (s = META - 1; s >= mv.a; s--) pasos.push(s); } else for (s = mv.de + 1; s <= mv.a; s++) pasos.push(s);
   var ms = Math.max(65, Math.min(210, 1500 / pasos.length));
   (function paso() {
     a.f[mv.i] = pasos.shift(); Mesa.ruido('paso'); pintar();
-    if (pasos.length) setTimeout(paso, ms); else setTimeout(function () { llegar(a, mv); }, 160);
+    if (pasos.length) luego(paso, ms); else luego(function () { llegar(a, mv); }, 160);
   })();
 }
 /* Lo que pasa al llegar: comer, meta, y los comentarios */
@@ -220,9 +224,9 @@ function llegar(a, mv) {
     if (Math.random() < .6) decir(pfAzar(PP.comido[v.id], 'q' + v.id), v.id, true);
     Mesa.aviso('🍽️ ¡' + yo.nombre + ' se come a ' + vic.nombre + '! Cuenta 20', 2800);
     G.ultCom = G.turnos;
-    setTimeout(function () {   // …y sale rebotando hasta su casa
+    luego(function () {   // …y sale rebotando hasta su casa
       G.aplasta = null; v.f[vi] = -1; G.boing = { j: v, i: vi }; Mesa.ruido('boing'); pintar();
-      setTimeout(function () { G.boing = null; despues(); }, 1100);
+      luego(function () { G.boing = null; despues(); }, 1100);
     }, 700);
     return;
   }
@@ -235,13 +239,14 @@ function llegar(a, mv) {
     G.ultCom = G.turnos; espera = 1400;
   } else if (!mv.sale) {
     var rel = mv.a, abs = rel <= ENTRADA ? absDe(a.k, rel) : -1;
-    if (mv.de <= ENTRADA && rel > ENTRADA) comentar(pf('pasillo', yo.nombre), Math.random() < .6);
+    if (mv.rebota) Mesa.aviso('↩️ ¡Te pasas de la meta y rebotas!', 2200);
+    else if (mv.de <= ENTRADA && rel > ENTRADA) comentar(pf('pasillo', yo.nombre), Math.random() < .6);
     else if (abs >= 0 && a.f.filter(function (r) { return r === rel; }).length === 2 && !SEGUROS[abs]) comentar(pf('barrera', yo.nombre), Math.random() < .7);
     else if (abs >= 0 && peligro(a, abs) > 0) comentar(SEGUROS[abs] ? pf('salvado', yo.nombre) : pf(Math.random() < .6 ? 'peligro' : 'persecucion', yo.nombre), Math.random() < .45);
     else if (Math.random() < .12) comentar(pf('comentario'));
   }
   pintar();
-  setTimeout(despues, espera);
+  luego(despues, espera);
 }
 /* El presentador comenta, pero sin agobiar: como mucho cada 2 turnos (salvo que sea importante) */
 function comentar(t, importante) {
@@ -259,7 +264,7 @@ function despues() {
     var b = G.bonos.shift(), m = movimientos(a, b, true);
     if (m.length) { Mesa.aviso('Cuenta ' + b + ': elige ficha', 2000); elegirMov(m, b); return; }
   }
-  if (G.dado === 6 && G.seises > 0) { decir(mf('seis')); Mesa.aviso('🎲 ¡Seis! Vuelve a tirar'); setTimeout(function () { G.fase = 'tirar'; pintar(); if (a.maquina) setTimeout(tirar, 800); }, 600); return; }
+  if (G.dado === 6 && G.seises > 0) { decir(mf('seis')); Mesa.aviso('🎲 ¡Seis! Vuelve a tirar'); luego(function () { G.fase = 'tirar'; pintar(); if (a.maquina) luego(tirar, 800); }, 600); return; }
   siguiente();
 }
 
@@ -351,7 +356,7 @@ Mesa.inicio({ juego: 'parchis', etq: 'JUEGO DE MESA', emoji: '🎲', titulo: 'Pa
 
 /* Dado (y elegir ficha) desde los móviles */
 function textoMov(m) {
-  var d = m.sale ? 'sale de casa' : m.a === META ? 'entra en la meta 🏁' : m.a > ENTRADA ? 'avanza por su pasillo' : 'avanza ' + (m.a - m.de) + (SEGUROS[absDe(actual().k, m.a)] ? ' hasta un seguro' : '');
+  var d = m.sale ? 'sale de casa' : m.rebota ? 'llega a la meta y rebota ↩️' : m.a === META ? 'entra en la meta 🏁' : m.a > ENTRADA ? 'avanza por su pasillo' : 'avanza ' + (m.a - m.de) + (SEGUROS[absDe(actual().k, m.a)] ? ' hasta un seguro' : '');
   return 'Ficha ' + (m.i + 1) + ': ' + d + (m.come ? ' ¡y se come a ' + porId(m.come.j.id).nombre + '! 🍽️' : '');
 }
 Piques.vigilar(function () { if (Mesa.fase !== 'juego' || !G) return null; var a = actual(); return a.maquina ? null : (G.fase === 'tirar' || G.fase === 'elegir' ? a.id : null); });
