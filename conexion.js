@@ -52,6 +52,12 @@ function conectarBroker(b, cb) {
    Uso: Narrador.decir(texto)                      → presentador (corta lo anterior)
         Narrador.decir(texto, 'jefe')              → con la voz de El Jefe Calero
         Narrador.decir(texto, 'reina', true)       → lo dice cuando acabe lo anterior */
+/* El «¡Buenas noches!» solo la primera vez que se abre un juego en la tele; después, cada juego entra con lo suyo */
+function saludoTele(primeraVez, otrasVeces) {
+  var ya = false;
+  try { ya = !!sessionStorage.getItem('tele_saludo'); sessionStorage.setItem('tele_saludo', '1'); } catch (e) {}
+  return ya ? otrasVeces : primeraVez;
+}
 var Narrador = {
   M: [], F: [], X: [],
   turno: 0, cola: [], hablando: false,

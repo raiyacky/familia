@@ -147,7 +147,7 @@ var arrancado = false;
 function arrancar() {
   if (arrancado) return; arrancado = true;
   document.getElementById('arranque').style.display = 'none';
-  Narrador.decir('¡Buenas noches, buenas noches! Bienvenidos a los Juegos de la Familia.');
+  Narrador.decir(saludoTele('¡Buenas noches, buenas noches! Bienvenidos a los Juegos de la Familia.', '¡Vamos con «¿Quién es más probable?»! Escanead el código… y preparad el dedo acusador.'));
 }
 function alternarVoz() {
   vozTele = !vozTele;

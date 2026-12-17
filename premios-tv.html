@@ -130,7 +130,7 @@ function listos() { return Object.keys(S.votos); }
 function nombres(ids) { var n = ids.map(function (id) { return porId(id).nombre; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : n[0]; }
 
 var arrancado = false;
-function arrancar() { if (arrancado) return; arrancado = true; document.getElementById('arranque').style.display = 'none'; Narrador.decir(GALA.bienvenida); }
+function arrancar() { if (arrancado) return; arrancado = true; document.getElementById('arranque').style.display = 'none'; Narrador.decir(saludoTele(GALA.bienvenida, GALA.bienvenidaOtra)); }
 function alternarVoz() { vozTele = !vozTele; document.getElementById('btnVoz').textContent = vozTele ? '🔊 Voz' : '🔇 Sin voz'; if (!vozTele && window.speechSynthesis) speechSynthesis.cancel(); }
 function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
 function narrar(txt) { S.narra = { n: S.narra.n + 1, txt: txt }; if (vozTele) Narrador.decir(txt); }
