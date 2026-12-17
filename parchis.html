@@ -141,7 +141,9 @@ function movimientos(j, v, bono) {
     }
     m.push({ i: i, de: rel, a: a, come: come, rebota: rebota });
   });
-  return m;
+  // rebotar en la meta solo vale si no hay otra ficha que se pueda mover
+  var sinRebote = m.filter(function (x) { return !x.rebota; });
+  return sinRebote.length ? sinRebote : m;
 }
 
 /* ---------- Turno ---------- */
