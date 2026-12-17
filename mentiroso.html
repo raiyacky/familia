@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>El Mentiroso</title>
-<link rel="stylesheet" href="mesa.css?v=202612170247">
+<link rel="stylesheet" href="mesa.css?v=202612170250">
 <style>
   .rivales{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
   .rival{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);min-width:70px}
@@ -20,6 +20,8 @@
   .numeros button.on{border-color:#ffe08a;background:rgba(255,211,107,.25)}
   .info{font-size:13px;opacity:.85}
   .grito{font-size:34px;font-weight:900}
+  .mesa-m{display:flex;align-items:center;justify-content:center;gap:22px}
+  .mesa-m>div{display:flex;flex-direction:column;align-items:center}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
@@ -36,14 +38,14 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612170247"></script>
-<script src="voces/indice.js?v=202612170247"></script>
-<script src="conexion.js?v=202612170247"></script>
-<script src="mesa-frases.js?v=202612170247"></script>
-<script src="mesa.js?v=202612170247"></script>
-<script src="piques.js?v=202612170247"></script>
+<script src="familia.js?v=202612170250"></script>
+<script src="voces/indice.js?v=202612170250"></script>
+<script src="conexion.js?v=202612170250"></script>
+<script src="mesa-frases.js?v=202612170250"></script>
+<script src="mesa.js?v=202612170250"></script>
+<script src="piques.js?v=202612170250"></script>
 <script>
-/* EL MENTIROSO: se reparte toda la baraja. Por turnos se echan de 1 a 3 cartas boca abajo diciendo qué número son
+/* EL MENTIROSO: se reparte toda la baraja. Por turnos se echan de 1 a 4 cartas boca abajo diciendo qué número son
    (el que abre la ronda elige el número; los demás tienen que seguir con ese). El siguiente puede gritar «¡Mentiroso!»:
    si mentía, el mentiroso se lleva el montón; si no, se lo lleva el que desconfió. Gana quien se quede sin cartas. */
 var G = null;
@@ -94,10 +96,20 @@ function trasAcusar() {
 }
 function marcar(k) {
   var a = actual(), c = a.mano.filter(function (x) { return x.k === k; })[0], i = G.sel.indexOf(c);
-  if (i >= 0) G.sel.splice(i, 1); else if (G.sel.length < 3) G.sel.push(c); else Mesa.aviso('Como mucho 3 cartas');
+  if (i >= 0) G.sel.splice(i, 1); else if (G.sel.length < 4) G.sel.push(c); else Mesa.aviso('Como mucho 4 cartas');
   pintar();
 }
 function elegirNum(n) { G.elegido = n; pintar(); }
+/* Si tienes los cuatro de un número, te los quitas de la mano */
+function quitar(j, num) {
+  var fuera = j.mano.filter(function (c) { return c.n === num; }); if (fuera.length !== 4) return;
+  j.mano = j.mano.filter(function (c) { return c.n !== num; });
+  G.sel = G.sel.filter(function (c) { return c.n !== num; });
+  decir(mf('cuatro', nombre(j)), null, true); Piques.reaccion('bueno', j.id, .5);
+  Mesa.aviso('🗑️ ' + nombre(j) + ' se quita los cuatro ' + NOMBRE_NUM[num].toLowerCase(), 2600);
+  if (!j.mano.length) { decir(mf('sinCartas', nombre(j)), null, true); Mesa.ganador(j.id, '<p class="texto">Se ha quitado sus últimas cartas: los cuatro ' + NOMBRE_NUM[num].toLowerCase() + '.</p>', function () { nuevo(Mesa.jugadores); }); return true; }
+  if (!j.maquina) pintar();
+}
 function echar(j, cartas, num) {
   j.mano = j.mano.filter(function (c) { return cartas.indexOf(c) < 0; });
   G.pila = G.pila.concat(cartas); G.num = num;
@@ -113,6 +125,7 @@ function echarYo() {
 /* ---------- Máquina ---------- */
 function maquina() {
   var a = actual();
+  var cuatro = cuatroIguales(a.mano); for (var q = 0; q < cuatro.length; q++) if (quitar(a, cuatro[q])) return;
   if (G.ultima) {
     var u = G.ultima, tengo = a.mano.filter(function (c) { return c.n === u.num; }).length;
     var p = tengo + u.cartas.length > 4 ? 1 : G.pendiente ? .85 : .1 + .13 * tengo + .08 * (u.cartas.length - 1);
@@ -149,7 +162,9 @@ function pintar() {
     return '<div class="rival ' + (j === a ? 'turno' : '') + '">' + av(porId(j.id), 34) + '<span>' + nombre(j).replace(/^(El|La) /, '') + (j.maquina ? ' 🤖' : '') + '</span><span>🂠 ' + j.mano.length + '</span></div>';
   }).join('') + '</div>';
   h += '<div class="montón">' + G.pila.slice(-4).map(function (c, i) { return htmlCarta(c, { dorso: true, w: 50 }).replace('class="carta dorso"', 'class="carta dorso" style="--w:50px;transform:rotate(' + (i * 9 - 12) + 'deg)"'); }).join('') + '</div>' +
-    '<p class="info">Montón: ' + G.pila.length + ' cartas' + (G.num ? ' · Ronda de <b>' + NOMBRE_NUM[G.num] + '</b>' : ' · Ronda nueva') + '</p>';
+    '<p class="info">Montón: ' + G.pila.length + ' cartas</p>';
+  h = h.replace('<div class="montón">', '<div class="mesa-m"><div><div class="montón">');
+  h = h.replace('<p class="info">Montón: ', '</div><div><p class="info" style="margin-bottom:6px">SE JUEGA A</p>' + htmlCartaRonda(G.num || (G.fase === 'jugar' && G.elegido), 74) + '</div></div><p class="info">Montón: ');
   if (G.fase === 'maquina') { h += '<p class="info">🤖 ' + nombre(a) + ' está pensando…</p>'; return mostrar(h, 'arriba fijo'); }
   if (G.fase === 'decidir') {
     var u = G.ultima;
@@ -159,9 +174,10 @@ function pintar() {
   } else {
     var num = G.num || G.elegido;
     if (!G.num) h += '<p class="info">Empiezas tú: elige qué número vas a decir</p><div class="numeros">' + NUMEROS.map(function (n) { return '<button class="' + (G.elegido === n ? 'on' : '') + '" onclick="elegirNum(' + n + ')">' + NOMBRE_NUM[n] + '</button>'; }).join('') + '</div>';
-    else h += '<p class="info">Echa de 1 a 3 cartas diciendo que son <b>' + NOMBRE_NUM[G.num] + '</b>… sean lo que sean 😏</p>';
+    else h += '<p class="info">Echa de 1 a 4 cartas diciendo que son <b>' + NOMBRE_NUM[G.num] + '</b>… sean lo que sean 😏</p>';
     h += '<button class="boton" ' + (G.sel.length && num ? 'autofocus' : 'disabled') + ' onclick="echarYo()">' + (G.sel.length && num ? 'ECHAR ' + G.sel.length + ': «' + (G.sel.length === 1 ? 'UN ' + nombreUno(num).toUpperCase() : G.sel.length + ' ' + NOMBRE_NUM[num].toUpperCase()) + '»' : 'ELIGE CARTAS') + '</button>';
   }
+  if (G.fase === 'jugar') { var cq = cuatroIguales(a.mano); if (cq.length) h += '<div class="botones">' + cq.map(function (n) { return '<button class="quitar" onclick="quitar(actual(),' + n + ')">🗑️ Quitarme los cuatro ' + NOMBRE_NUM[n].toLowerCase() + '</button>'; }).join('') + '</div>'; }
   h += '<div class="mano">' + ordenar(a.mano).map(function (c) {
     return htmlCarta(c, { w: w, clase: G.sel.indexOf(c) >= 0 ? 'sel' : '', attr: G.fase === 'jugar' ? ' data-sel tabindex="0" onclick="marcar(\'' + c.k + '\')"' : '' });
   }).join('') + '</div>';

@@ -219,4 +219,12 @@ function htmlCarta(c, o) {
   return '<div class="carta ' + (o.clase || '') + '" style="--pc:' + p.c + ';' + (o.w ? '--w:' + o.w + 'px' : '') + '"' + (o.attr || '') + '>' +
     '<span class="n">' + et + '</span><span class="p">' + p.e + '</span>' + (f ? '<span class="f">' + f[1] + '</span>' : '') + '<span class="n2">' + et + '</span></div>';
 }
+/* Carta grande del número que se está jugando en el Mentiroso */
+function htmlCartaRonda(num, w) {
+  if (!num) return '<div class="carta ronda nueva" style="--w:' + w + 'px"><span class="p">?</span><span class="f">NÚMERO NUEVO</span></div>';
+  var f = FIGURA[num], et = f ? f[0] : num;
+  return '<div class="carta ronda" style="--w:' + w + 'px"><span class="n">' + et + '</span><span class="p">' + et + '</span><span class="f">' + NOMBRE_NUM[num].toUpperCase() + '</span><span class="n2">' + et + '</span></div>';
+}
+/* Números de los que se tienen las cuatro cartas (se pueden quitar de la mano) */
+function cuatroIguales(mano) { var c = {}, r = []; mano.forEach(function (x) { c[x.n] = (c[x.n] || 0) + 1; }); for (var n in c) if (c[n] === 4) r.push(+n); return r; }
 function nombreCarta(c) { var f = FIGURA[c.n]; return (f ? f[1] : c.n) + ' de ' + paloDe(c).nombre; }

@@ -91,9 +91,10 @@ MOTOR.mentiroso = {
     if (a.id !== id || a.maquina) return;
     if (G.fase === 'decidir' && m.t === 'acusar') return M.acusar();
     if (G.fase === 'decidir' && m.t === 'creo') return M.meLoCreo();
+    if (G.fase === 'jugar' && m.t === 'quitar') return M.quitar(a, +m.num);
     if (G.fase === 'jugar' && m.t === 'echar') {
       var num = G.num || +m.num;
-      if (NUMEROS.indexOf(num) < 0 || !m.cartas || m.cartas.length < 1 || m.cartas.length > 3) return;
+      if (NUMEROS.indexOf(num) < 0 || !m.cartas || m.cartas.length < 1 || m.cartas.length > 4) return;
       var cartas = m.cartas.map(function (k) { return cartaDe(a, k); });
       if (cartas.some(function (c) { return !c; })) return;
       M.echar(a, cartas, num);
@@ -106,6 +107,15 @@ MOTOR.mentiroso = {
     G.pendiente = j.mano.length === 0 ? j : null;
     G.jugada = nombreDe(j) + ' echa ' + cartas.length + (cartas.length === 1 ? ' carta' : ' cartas') + ' y dice: «' + dichoCartas(cartas.length, num) + '»';
     MOTOR.mentiroso.siguiente();
+  },
+  /* Los cuatro iguales fuera de la mano. Devuelve true si con eso gana */
+  quitar: function (j, num) {
+    if (j.mano.filter(function (c) { return c.n === num; }).length !== 4) return;
+    j.mano = j.mano.filter(function (c) { return c.n !== num; });
+    H.decir(mf('cuatro', nombreDe(j)), null, true); if (typeof Piques !== 'undefined') Piques.reaccion('bueno', j.id, .5);
+    G.jugada = '🗑️ ' + nombreDe(j) + ' se quita los cuatro ' + NOMBRE_NUM[num].toLowerCase();
+    if (!j.mano.length) { H.decir(mf('sinCartas', nombreDe(j)), null, true); MOTOR.mentiroso.fin(j.id, 'Se ha quitado sus últimas cartas: los cuatro ' + NOMBRE_NUM[num].toLowerCase() + '.'); return true; }
+    H.cambio();
   },
   meLoCreo: function () {
     if (G.pendiente) { var g = G.pendiente; H.decir(mf('sinCartas', nombreDe(g))); return MOTOR.mentiroso.fin(g.id, 'Se ha quedado sin cartas y nadie le ha pillado.'); }
@@ -131,6 +141,7 @@ MOTOR.mentiroso = {
   fin: function (id, detalle) { G.fase = 'fin'; H.fin(id, detalle); },
   maquina: function () {
     var M = MOTOR.mentiroso, a = M.actual();
+    var cuatro = cuatroIguales(a.mano); for (var q = 0; q < cuatro.length; q++) if (M.quitar(a, cuatro[q])) return;
     if (G.ultima) {
       var u = G.ultima, tengo = a.mano.filter(function (c) { return c.n === u.num; }).length;
       var p = tengo + u.cartas.length > 4 ? 1 : G.pendiente ? .85 : .1 + .13 * tengo + .08 * (u.cartas.length - 1);

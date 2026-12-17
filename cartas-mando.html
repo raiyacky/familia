@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612170247">
+<link rel="stylesheet" href="mesa.css?v=202612170250">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -60,11 +60,11 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612170247"></script>
-<script src="conexion.js?v=202612170247"></script>
-<script src="mesa-frases.js?v=202612170247"></script>
-<script src="mesa.js?v=202612170247"></script>
-<script src="cartas-motor.js?v=202612170247"></script>
+<script src="familia.js?v=202612170250"></script>
+<script src="conexion.js?v=202612170250"></script>
+<script src="mesa-frases.js?v=202612170250"></script>
+<script src="mesa.js?v=202612170250"></script>
+<script src="cartas-motor.js?v=202612170250"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -124,7 +124,7 @@ function recibir(v) {
 }
 
 /* ---------- Acciones ---------- */
-function marcar(k) { var i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else if (V.juego === 'chinchon') sel = [k]; else if (sel.length < 3) sel.push(k); else Mesa.aviso('Como mucho 3 cartas'); ultimaClave = ''; pintar(); }
+function marcar(k) { var i = sel.indexOf(k); if (i >= 0) sel.splice(i, 1); else if (V.juego === 'chinchon') sel = [k]; else if (sel.length < 4) sel.push(k); else Mesa.aviso('Como mucho 4 cartas'); ultimaClave = ''; pintar(); }
 function elegirNum(n) { elegido = n; ultimaClave = ''; pintar(); }
 function echar() { var P = V.pub, num = P.num || elegido; if (!sel.length || !num) return; enviar({ t: 'echar', cartas: sel.slice(), num: num }); sel = []; elegido = null; }
 function tirar(cerrar) { if (!sel.length) return; enviar({ t: 'tirar', k: sel[0], cerrar: cerrar }); sel = []; }
@@ -182,7 +182,7 @@ function anchoCarta(n) { return Math.floor(Math.min(62, (Math.min(innerWidth, 64
 function pintarMentiroso(yo) {
   var P = V.pub, mio = P.t === miId, a = porId(P.t), w = anchoCarta(8.4), h = '';
   h += '<div class="cabeza">' + av(a, 40) + '<div class="info">' + (mio ? '<span class="tuturno">¡TE TOCA!</span>' : 'Le toca a <b>' + a.nombre + '</b>') +
-    '<br>Montón: ' + P.pila + ' · ' + (P.num ? 'Ronda de <b>' + NOMBRE_NUM[P.num] + '</b>' : 'Ronda nueva') + '</div></div>';
+    '<br>Montón: ' + P.pila + ' · ' + (P.num ? 'se juega a <b>' + NOMBRE_NUM[P.num].toLowerCase() + '</b>' : 'ronda nueva') + '</div>' + htmlCartaRonda(P.num || (mio && P.fase === 'jugar' && elegido), 44) + '</div>';
   if (P.fase === 'revelar' && P.rev) {
     h += '<div class="grito">' + (P.rev.mentira ? '😈 ¡Era mentira!' : '😇 ¡Era verdad!') + '</div><p class="texto"><b>' + porId(P.rev.pierde).nombre + '</b> se lleva el montón. Mira la tele 📺</p>';
   } else if (mio && P.fase === 'decidir' && P.ultima) {
@@ -193,7 +193,9 @@ function pintarMentiroso(yo) {
   } else if (mio && P.fase === 'jugar') {
     var num = P.num || elegido;
     if (!P.num) h += '<p class="texto">Abres tú la ronda: elige qué número vas a decir</p><div class="numeros">' + NUMEROS.map(function (n) { return '<button class="' + (elegido === n ? 'on' : '') + '" onclick="elegirNum(' + n + ')">' + NOMBRE_NUM[n] + '</button>'; }).join('') + '</div>';
-    else h += '<p class="texto">Echa de 1 a 3 cartas diciendo que son <b>' + NOMBRE_NUM[P.num] + '</b>… sean lo que sean 😏</p>';
+    else h += '<p class="texto">Echa de 1 a 4 cartas diciendo que son <b>' + NOMBRE_NUM[P.num] + '</b>… sean lo que sean 😏</p>';
+    var cq = cuatroIguales(mano());
+    if (cq.length) h += '<div class="botones">' + cq.map(function (n) { return '<button class="quitar" onclick="enviar({t:\'quitar\',num:' + n + '})">🗑️ Quitarme los cuatro ' + NOMBRE_NUM[n].toLowerCase() + '</button>'; }).join('') + '</div>';
     h += '<button class="boton" ' + (sel.length && num ? '' : 'disabled') + ' onclick="echar()">' + (sel.length && num ? 'ECHAR ' + sel.length + ': «' + dichoCartas(sel.length, num).toUpperCase() + '»' : 'ELIGE CARTAS') + '</button>';
   } else {
     h += '<p class="texto">' + (P.jugada || 'Mira la tele 📺') + '</p>';

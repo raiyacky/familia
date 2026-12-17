@@ -49,6 +49,7 @@ var MF = {
 
   /* El Mentiroso */
   pillado: ['¡Pillado! {n} mentía como un bellaco. Se lleva el montón.'],
+  cuatro: ['¡{n} tenía los cuatro iguales y se los quita de encima!'],
   verdad: ['¡Pues era verdad! {n} se lleva el montón por desconfiado.'],
   sinCartas: ['¡{n} se ha quedado sin cartas!'],
 

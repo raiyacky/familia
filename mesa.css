@@ -105,3 +105,12 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[data-sel]:focus:no
 .dado-red .cod{font:900 22px ui-monospace,Menlo,Consolas,monospace;letter-spacing:.15em;color:#ffd36b}
 .dado-red.grande .qr{width:110px;height:110px}
 .dado-red.grande .cod{font-size:30px}
+
+/* Carta grande de la ronda (Mentiroso) */
+.carta.ronda{--pc:#8a0f24;background:linear-gradient(160deg,#fffaf0,#f6e3a6);border-color:#ffd36b;box-shadow:0 0 0 3px #ffd36b,0 0 calc(var(--w)*.5) rgba(255,211,107,.55);cursor:default}
+.carta.ronda .p{font:900 calc(var(--w)*.62)/1 Georgia,serif;color:#8a0f24;padding-bottom:12%}
+.carta.ronda .f{font-size:calc(var(--w)*.13);opacity:.9;bottom:9%}
+.carta.ronda.nueva{background:rgba(255,255,255,.08);border:2px dashed rgba(255,255,255,.4);box-shadow:none;color:#fff}
+.carta.ronda.nueva .p{color:#fff;opacity:.7}
+.quitar{appearance:none;border:2px solid #ff9a3d;background:rgba(255,154,61,.18);color:#fff;border-radius:14px;padding:10px 14px;font:800 14px -apple-system,sans-serif;cursor:pointer}
+.carta.ronda .n2{display:none}
