@@ -51,6 +51,36 @@ var PIQ = {
     [['dictadora', 'Os aviso: hoy no hay piedad.'], ['reina', 'Nunca la hay contigo, hija.']],
     [['player404', 'Si pierdo, es porque la tele tiene lag.'], ['jefe', 'Ya tiene la excusa preparada.']]
   ],
+  /* Cuando alguien tarda en jugar: PIQ.lento[quien mete prisa][a quien] */
+  lento: {
+    jefe: {
+      reina: ['Reina, que es para hoy.', 'Reina, deja el horno un momento y juega, mujer.'],
+      dictadora: ['Dictadora, ¿estás rellenando un atestado o qué? ¡Juega!', 'Dictadora, que esto no es una oposición. Tira ya.'],
+      player404: ['Player, suelta el móvil y juega, que te estamos esperando.', 'Player, que esto no tiene botón de pausa.']
+    },
+    reina: {
+      jefe: ['Jefe, despierta, que te toca.', 'Jefe, cariño, que te has vuelto a quedar dormido.'],
+      dictadora: ['Dictadora, hija, que te toca. No le des tantas vueltas.', 'Dictadora, venga, que se enfría la cena.'],
+      player404: ['Player, cielo, que te toca. Deja el WhatsApp.', 'Player, ¿juegas o te traigo la merienda?']
+    },
+    dictadora: {
+      jefe: ['Jefe, te doy diez segundos o te multo por obstrucción.', 'Jefe, ¿le hacemos una prueba de reflejos? Porque no reaccionas.'],
+      reina: ['Mamá, céntrate, que te toca.', 'Reina, que estás bloqueando la circulación.'],
+      player404: ['Player, como no juegues ya, te detengo por lento.', 'Player, ¡que te toca! ¿Hola?']
+    },
+    player404: {
+      jefe: ['Jefe, tienes más lag que el wifi del pueblo.', 'Jefe, ¿te pongo un tutorial de cómo jugar tu turno?'],
+      reina: ['Reina, que te toca. Esto no es uno de tus audios de cinco minutos.', 'Mamá, ¡que te toca! Te estamos esperando todos.'],
+      dictadora: ['Dictadora, AFK detectado. ¡Juega!', 'Dictadora, ¿te has quedado sin batería o qué?']
+    }
+  },
+  /* Y lo que contesta el que tarda */
+  excusa: {
+    jefe: ['¡Ya voy, ya voy! Que no encontraba las gafas.', 'Un momento, que estoy pensando la estrategia.'],
+    reina: ['¡Ya voy! Que estaba mirando el horno.', 'Tranquilidad, que las prisas no son buenas.'],
+    dictadora: ['Estoy analizando la jugada. Silencio.', 'A mí nadie me mete prisa. Nadie.'],
+    player404: ['¡Ya voy! Estaba cargando.', 'Perdón, perdón, tenía lag.']
+  },
   /* Reacciones de un personaje a lo que le pasa a otro */
   reaccion: {
     malo: {
@@ -120,6 +150,25 @@ var Piques = {
     var o = Piques.azar(otros);
     Piques.hablar([[o, Piques.azar(PIQ.reaccion[ev][o])]]);
   },
+  /* Si alguien tarda más de 15 s en jugar su turno, los demás le meten prisa (y repiten cada 20 s, hasta 3 veces).
+     quien() → id del que tiene que jugar ahora (una persona), o null */
+  vigilar: function (quien) {
+    Piques.quien = quien; if (Piques._v) return;
+    var id = null, desde = 0, veces = 0;
+    Piques._v = setInterval(function () {
+      var q = null; try { q = Piques.quien(); } catch (e) {}
+      if (q !== id) { id = q; desde = Date.now(); veces = 0; return; }
+      if (!q || veces >= 3 || Narrador.hablando || !Piques.ok()) return;
+      if (Date.now() - desde >= 15000 + veces * 20000) { veces++; Piques.prisa(q); }
+    }, 1000);
+  },
+  prisa: function (id) {
+    var otros = Piques.presentes().filter(function (x) { return x !== id && PIQ.lento[x] && PIQ.lento[x][id]; });
+    if (!otros.length) return;
+    var o = Piques.azar(otros), l = [[o, Piques.azar(PIQ.lento[o][id])]];
+    if (Math.random() < .5) l.push([id, Piques.azar(PIQ.excusa[id])]);
+    Piques.hablar(l);
+  },
   /* Cada poco, si nadie está hablando, salta un pique */
   ambiente: function (contexto, presentes, ok) {
     if (presentes) Piques.presentes = presentes;
@@ -159,5 +208,7 @@ function todasFrasesPiques() {
   var L = [];
   ['dialogos', 'menu', 'sala'].forEach(function (k) { PIQ[k].forEach(function (d) { d.forEach(function (l) { L.push([l[0], l[1]]); }); }); });
   for (var ev in PIQ.reaccion) for (var id in PIQ.reaccion[ev]) PIQ.reaccion[ev][id].forEach(function (t) { L.push([id, t]); });
+  for (var de in PIQ.lento) for (var a in PIQ.lento[de]) PIQ.lento[de][a].forEach(function (t) { L.push([de, t]); });
+  for (var ex in PIQ.excusa) PIQ.excusa[ex].forEach(function (t) { L.push([ex, t]); });
   return L;
 }

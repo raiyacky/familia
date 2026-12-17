@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612170255">
+<link rel="stylesheet" href="mesa.css?v=202612170258">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -81,13 +81,13 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612170255"></script>
-<script src="voces/indice.js?v=202612170255"></script>
-<script src="conexion.js?v=202612170255"></script>
-<script src="mesa-frases.js?v=202612170255"></script>
-<script src="mesa.js?v=202612170255"></script>
-<script src="cartas-motor.js?v=202612170255"></script>
-<script src="piques.js?v=202612170255"></script>
+<script src="familia.js?v=202612170258"></script>
+<script src="voces/indice.js?v=202612170258"></script>
+<script src="conexion.js?v=202612170258"></script>
+<script src="mesa-frases.js?v=202612170258"></script>
+<script src="mesa.js?v=202612170258"></script>
+<script src="cartas-motor.js?v=202612170258"></script>
+<script src="piques.js?v=202612170258"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
@@ -112,7 +112,13 @@ var arrancado = false;
 function arrancar() { if (arrancado) return; arrancado = true;
   Piques.ambiente(function () { return S.f === 'sala' ? 'sala' : S.f === 'juego' ? 'juego' : null; },
     function () { return S.f === 'juego' && G ? G.jug.map(function (j) { return j.id; }) : J.map(function (p) { return p.id; }); },
-    function () { return vozTele; }); document.getElementById('arranque').style.display = 'none'; decir(saludoTele(CF[JUEGO][0], CF[JUEGO][1])); pintar(); }
+    function () { return vozTele; });
+  // si alguien tarda en jugar desde su móvil, le meten prisa
+  Piques.vigilar(function () {
+    if (S.f !== 'juego' || !G) return null;
+    var a = MOTOR[JUEGO].actual(); if (a.maquina) return null;
+    return ['jugar', 'decidir', 'robar', 'descartar'].indexOf(G.fase) >= 0 ? a.id : null;
+  }); document.getElementById('arranque').style.display = 'none'; decir(saludoTele(CF[JUEGO][0], CF[JUEGO][1])); pintar(); }
 function estadoConexion(ok, txt) { document.getElementById('conx').innerHTML = '<i class="punto' + (ok ? ' ok' : '') + '"></i>' + txt; }
 
 /* Ganchos de la partida */
