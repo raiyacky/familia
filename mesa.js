@@ -88,7 +88,7 @@ var Mesa = {
     var p = porId(id);
     mostrar('<div class="pasa"><div class="etq">TURNO SECRETO</div><h1 style="margin:10px 0 14px">Pasa el móvil a</h1>' + av(p, 130) +
       '<h1 style="margin-top:12px;font-size:28px">' + p.nombre + '</h1></div><p class="peq">🙈 Que nadie más mire la pantalla</p>' +
-      '<button class="boton" autofocus onclick="Mesa._cb()">SOY YO, VER MIS CARTAS</button>');
+      '<button class="boton" autofocus onclick="Mesa._cb()">' + ((Mesa.o && Mesa.o.pasaTexto) || 'SOY YO, VER MIS CARTAS') + '</button>');
   },
 
   /* Dado en 3D: un cubo de verdad que salta, da vueltas y cae en el número. cb(n) al terminar */

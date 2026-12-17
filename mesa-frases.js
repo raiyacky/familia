@@ -84,7 +84,13 @@ var MF = {
   bjBancaPasa: ['¡La banca se pasa! Hoy paga la casa.', '¡La banca revienta! Turrones para todos.'],
   bjBancaBJ: ['¡Blackjack de la banca! La casa siempre gana.'],
   bjBancaGana: ['La banca gana esta ronda. Lo siento, familia.', 'Ronda para la banca. Los turrones se quedan en casa.'],
-  bjQuiebra: ['¡{n} se ha quedado sin turrones! Fuera de la mesa.']
+  bjQuiebra: ['¡{n} se ha quedado sin turrones! Fuera de la mesa.'],
+
+  /* ¿Cuánto cuesta? */
+  precioEmpieza: ['¡Empieza ¿Cuánto cuesta? Vamos a ver quién hace la compra en esta casa… y quién vive en otro planeta.'],
+  precioGana: ['¡Esta ronda es para {n}! Ese sí que va al supermercado.', '¡{n} es quien más se acerca sin pasarse!', '¡Punto para {n}! Eso es tener los precios en la cabeza.'],
+  precioClavado: ['¡CLAVADO! ¡{n} lo ha clavado al céntimo! ¿Trabajas en el súper o qué?'],
+  precioTodosPasan: ['¡Os habéis pasado todos! Qué ricos sois en esta casa. Punto de consolación para el que menos.']
 };
 
 /* Lo que gritan los personajes con su propia voz */

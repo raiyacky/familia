@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>¿Cuánto cuesta?</title>
+<link rel="stylesheet" href="mesa.css?v=202612171348">
+<style>
+  .producto{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(255,211,107,.18),rgba(255,255,255,.04));border:2px solid rgba(255,211,107,.45);width:min(100%,460px)}
+  .producto .emoji{font-size:74px;line-height:1;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}
+  .producto b{font-size:19px;line-height:1.25}
+  .euros{display:flex;align-items:center;gap:8px}
+  .euros input{font:900 34px -apple-system,sans-serif;width:170px;text-align:right;padding:10px 12px;border-radius:14px;border:2px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#ffd36b;outline:none}
+  .euros input:focus{border-color:#7dffb3}
+  .euros span{font:900 34px -apple-system,sans-serif;color:#ffd36b}
+  .rivales{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .rival{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:800;padding:5px 8px;border-radius:12px;background:rgba(255,255,255,.06);min-width:64px}
+  .rival.ya{box-shadow:0 0 0 2px #7dffb3}
+  .precio{font:900 46px -apple-system,sans-serif;color:#7dffb3;text-shadow:0 0 20px rgba(125,255,179,.5);animation:salta .7s cubic-bezier(.2,1.6,.4,1) both}
+  .filas{display:flex;flex-direction:column;gap:6px;width:min(100%,460px)}
+  .fila{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.06);text-align:left;font-size:14px}
+  .fila.gana{background:rgba(125,255,179,.16);box-shadow:0 0 0 2px #7dffb3}
+  .fila.pasa{opacity:.6}
+  .fila b{flex:1}
+  .fila em{font-style:normal;font-weight:900;white-space:nowrap;text-align:right}
+  .fila small{display:block;font-size:11px;opacity:.75;font-weight:700}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-180.png">
+<meta name="apple-mobile-web-app-title" content="Familia">
+<meta name="theme-color" content="#0b0418">
+<style id="fondo-ios">html{background:#0b0418;min-height:100%}html::before{content:"";position:fixed;left:0;right:0;top:-60vh;bottom:-60vh;background:#0b0418;z-index:-1;pointer-events:none}</style>
+</head>
+<body>
+<div class="barra-sup">
+  <a href="mesa.html">← JUEGOS</a>
+  <button id="btnVoz" class="on" onclick="alternarVoz()">🔊 Voz</button>
+</div>
+<div id="app"></div>
+<canvas id="confeti"></canvas>
+
+<script src="familia.js?v=202612171348"></script>
+<script src="voces/indice.js?v=202612171348"></script>
+<script src="conexion.js?v=202612171348"></script>
+<script src="mesa-frases.js?v=202612171348"></script>
+<script src="mesa.js?v=202612171348"></script>
+<script src="cartas-motor.js?v=202612171348"></script>
+<script src="precio-datos.js?v=202612171348"></script>
+<script src="piques.js?v=202612171348"></script>
+<script>
+/* ¿CUÁNTO CUESTA? en un solo móvil: cada persona escribe su precio en secreto (se pasan el móvil) y luego se destapa. */
+var PRODUCTOS_N = 8, pidiendo = '';
+H.decir = decir;
+H.aviso = function (t) { Mesa.aviso(t, 2200); };
+H.cambio = function () { pintar(); };
+H.fin = function (id, detalle) { Mesa.ganador(id, '<p class="texto">' + detalle + '</p>', function () { nuevo(Mesa.jugadores); }); };
+function nuevo(jug) { pidiendo = ''; MOTOR.precio.nuevo(jug, { productos: PRODUCTOS_N }); }
+
+function htmlProducto(P) { return '<div class="producto"><div class="etq">PRODUCTO ' + P.ronda + ' DE ' + P.rondas + '</div><div class="emoji">' + P.item.e + '</div><b>' + P.item.n + '</b></div>'; }
+function rivales(P) {
+  return '<div class="rivales">' + P.jug.map(function (j) {
+    return '<div class="rival ' + (j.ya ? 'ya' : '') + '">' + av(porId(j.id), 30) + '<span>' + porId(j.id).nombre.replace(/^(El|La) /, '') + (j.maquina ? ' 🤖' : '') + '</span><span>' + j.pts + ' pts' + (j.ya ? ' · 🔒' : '') + '</span></div>';
+  }).join('') + '</div>';
+}
+function htmlResultado(P) {
+  var r = P.res;
+  return '<div class="filas">' + r.filas.map(function (f) {
+    var gana = r.gana.indexOf(f.id) >= 0;
+    return '<div class="fila ' + (gana ? 'gana' : '') + (f.pasa ? ' pasa' : '') + '">' + av(porId(f.id), 30) + '<b>' + porId(f.id).nombre + '<small>' + (f.pasa ? '💥 Se pasa por ' + eurosCifra(f.dif) : Math.abs(f.dif) < .005 ? '🎯 ¡CLAVADO!' : 'Se queda corto por ' + eurosCifra(-f.dif)) + '</small></b>' +
+      '<em>' + eurosCifra(f.dice) + (f.pts ? '<small style="color:#7dffb3">+' + f.pts + ' pts</small>' : '') + '</em></div>';
+  }).join('') + '</div>';
+}
+function pintar() {
+  if (!G || G.juego !== 'precio' || Mesa.fase !== 'juego') return;
+  var P = MOTOR.precio.publico();
+  if (P.fase === 'revelar') {
+    return mostrar(htmlProducto(P) + '<div class="precio">' + eurosCifra(P.res.p) + '</div>' + htmlResultado(P) +
+      '<button class="boton" autofocus onclick="MOTOR.precio.tras()">' + (P.ronda >= P.rondas ? 'VER GANADOR' : 'SIGUIENTE PRODUCTO') + '</button>', 'arriba');
+  }
+  var falta = MOTOR.precio.espera();
+  if (falta && pidiendo === P.ronda + '|' + falta) return;   // está escribiendo: no se le borra lo que lleva
+  pidiendo = falta ? P.ronda + '|' + falta : '';
+  if (!falta) return mostrar(rivales(P) + htmlProducto(P) + '<p class="texto">🤖 Las máquinas están pensando su precio…</p>', 'arriba');
+  Mesa.pasa(falta, function () {
+    var p = porId(falta);
+    mostrar(rivales(P) + htmlProducto(P) + '<p class="texto"><b>' + p.nombre + '</b>, ¿cuánto cuesta?</p>' +
+      '<div class="euros"><input id="precio" inputmode="decimal" autocomplete="off" placeholder="0" onkeydown="if(event.keyCode===13){event.stopPropagation();event.preventDefault();enviarPrecio();}"><span>€</span></div>' +
+      '<button class="boton" onclick="enviarPrecio()">🔒 ESTE ES MI PRECIO</button><p class="peq">Gana quien más se acerque sin pasarse. Si lo clavas, 5 puntos.</p>', 'arriba');
+    var i = document.getElementById('precio'); if (i) try { i.focus(); } catch (e) {}
+  }, true);
+}
+function enviarPrecio() {
+  var i = document.getElementById('precio'), v = parseFloat(String(i.value).replace(',', '.'));
+  if (!(v >= 0)) { Mesa.aviso('Escribe un precio'); return; }
+  MOTOR.precio.decir(jugadorDe(MOTOR.precio.espera()), v);
+}
+
+Piques.vigilar(function () { return Mesa.fase === 'juego' && G && G.juego === 'precio' ? MOTOR.precio.espera() : null; });
+Mesa.inicio({ juego: 'precio', etq: 'JUEGO DE FIESTA', emoji: '🛒', titulo: '¿Cuánto cuesta?', min: 1, max: 8, pasaTexto: 'SOY YO, DECIR MI PRECIO',
+  texto: 'Sale un producto navideño y cada uno dice su precio en secreto. Gana quien más se acerque sin pasarse. ¿Quién hace la compra en esta casa?',
+  extra: function () { return '<div class="botones">' + OPCIONES.precio.l.map(function (o) { return '<button class="boton sec" style="' + (PRODUCTOS_N === o[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="PRODUCTOS_N=' + o[0] + ';Mesa.pintarInicio()">' + o[1] + '</button>'; }).join('') + '</div>'; },
+  tele: 'cartas-mando.html', alEmpezar: nuevo });
+</script>
+</body>
+</html>
