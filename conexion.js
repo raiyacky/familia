@@ -151,12 +151,24 @@ var Narrador = {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     var q = Narrador.perfiles[quien] ? quien : 'presentador';
     var partes = Narrador.trocear(txt, Narrador.perfiles[q], q);
+    /* Prioridades: lo que dicen los personajes no se corta nunca y va primero.
+       El presentador nuevo sustituye al presentador viejo, pero espera a que los personajes acaben;
+       si tiene que esperar demasiado, lo que iba a decir ya no viene a cuento y se salta. */
+    var pers = q !== 'presentador', fid = ++Narrador.frases;
+    partes.forEach(function (p) { p.pers = pers; p.fid = fid; if (!pers) p.caduca = Date.now() + 9000; });
+    var hablaPers = Narrador.hablando && Narrador.actual && Narrador.actual.pers;
     if (!encolar) {
-      Narrador.turno++; Narrador.cola = []; Narrador.hablando = false;
-      try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
-      try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {}
+      Narrador.cola = Narrador.cola.filter(function (p) { return p.pers; });
+      if (!hablaPers && !(pers && Narrador.cola.length)) {
+        Narrador.turno++; Narrador.hablando = false;
+        try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
+        try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {}
+      }
     }
-    Narrador.cola = Narrador.cola.concat(partes);
+    if (pers) {   // los personajes, delante de lo que tenga pendiente el presentador
+      var i = 0; while (i < Narrador.cola.length && Narrador.cola[i].pers) i++;
+      Narrador.cola = Narrador.cola.slice(0, i).concat(partes, Narrador.cola.slice(i));
+    } else Narrador.cola = Narrador.cola.concat(partes);
     if (!Narrador.hablando) Narrador.siguiente(Narrador.turno);
   },
   /* Tele: ¿deja el navegador sonar sin pulsar nada? Prueba con un audio casi sin volumen.
@@ -170,10 +182,14 @@ var Narrador = {
       if (pr && pr.then) pr.then(function () { a.pause(); cb(); }, function () {});
     } catch (e) {}
   },
+  frases: 0, actual: null, saltada: 0,
   siguiente: function (yo) {
     if (yo !== Narrador.turno) return;
     var p = Narrador.cola.shift();
-    if (!p) { Narrador.hablando = false; return; }
+    // presentador que ha esperado demasiado: se salta la frase entera
+    while (p && !p.pers && (p.fid === Narrador.saltada || (p.caduca && Date.now() > p.caduca && (!Narrador.actual || Narrador.actual.fid !== p.fid)))) { Narrador.saltada = p.fid; p = Narrador.cola.shift(); }
+    if (!p) { Narrador.hablando = false; Narrador.actual = null; return; }
+    Narrador.actual = p;
     Narrador.hablando = true;
     var hecho = false;
     function fin() { if (hecho) return; hecho = true; setTimeout(function () { Narrador.siguiente(yo); }, p.pausa); }
