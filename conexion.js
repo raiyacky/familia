@@ -151,32 +151,22 @@ var Narrador = {
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     var q = Narrador.perfiles[quien] ? quien : 'presentador';
     var partes = Narrador.trocear(txt, Narrador.perfiles[q], q);
-    /* Prioridades: lo que dicen los personajes no se corta nunca y va primero.
-       El presentador nuevo sustituye al presentador viejo, pero espera a que los personajes acaben;
-       si tiene que esperar demasiado, lo que iba a decir ya no viene a cuento y se salta. */
+    /* Prioridades: nada se corta a medias. Lo que suena, termina.
+       Los personajes van primero. Lo nuevo del presentador sustituye a lo que tenía pendiente (sin cortar lo que ya dice);
+       si tiene que esperar demasiado, ya no viene a cuento y se salta. */
     var pers = q !== 'presentador', fid = ++Narrador.frases;
-    /* Urgente (las bolas del bingo, el veredicto de una línea): va la primera de la cola. Espera solo a que
-       termine la frase que suena si es de un personaje; al presentador lo corta. Una bola nueva quita la anterior sin decir. */
+    /* Urgente (las bolas del bingo, el veredicto de una línea): va la primera de la cola, en cuanto termine
+       la frase que esté sonando. Una bola nueva quita la anterior si aún no se ha dicho. */
     if (urgente) {
       partes.forEach(function (p) { p.pers = true; p.urg = true; p.fid = fid; });
       Narrador.cola = partes.concat(Narrador.cola.filter(function (p) { return !p.urg; }));
-      if (Narrador.hablando && Narrador.actual && !Narrador.actual.pers) {
-        Narrador.turno++; Narrador.hablando = false;
-        try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
-        try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {}
-      }
       if (!Narrador.hablando) Narrador.siguiente(Narrador.turno);
       return;
     }
     partes.forEach(function (p) { p.pers = pers; p.fid = fid; if (!pers) p.caduca = Date.now() + 9000; });
-    var hablaPers = Narrador.hablando && Narrador.actual && Narrador.actual.pers;
-    if (!encolar) {
-      Narrador.cola = Narrador.cola.filter(function (p) { return p.pers; });
-      if (!hablaPers && !(pers && Narrador.cola.length)) {
-        Narrador.turno++; Narrador.hablando = false;
-        try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {}
-        try { if (Narrador.audio) Narrador.audio.pause(); } catch (e) {}
-      }
+    if (!encolar && !pers) {   // lo pendiente del presentador se queda viejo (lo que ya suena, termina)
+      var sonando = Narrador.actual && Narrador.hablando ? Narrador.actual.fid : -1;
+      Narrador.cola = Narrador.cola.filter(function (p) { return p.pers || p.fid === sonando; });
     }
     if (pers) {   // los personajes, delante de lo que tenga pendiente el presentador
       var i = 0; while (i < Narrador.cola.length && Narrador.cola[i].pers) i++;
