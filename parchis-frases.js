@@ -59,7 +59,7 @@ var PP = {
   }
 };
 var pfUltima = {};
-function pfAzar(l, clave) { if (l.length < 2) return l[0]; var t; do t = l[Math.floor(Math.random() * l.length)]; while (t === pfUltima[clave]); pfUltima[clave] = t; return t; }
+function pfAzar(l, clave) { if (!l) return ''; if (l.length < 2) return l[0]; var t; do t = l[Math.floor(Math.random() * l.length)]; while (t === pfUltima[clave]); pfUltima[clave] = t; return t; }
 function pf(clave, nombre) { return pfAzar(PF[clave], clave).replace(/\{n\}/g, nombre || ''); }
 
 /* Todas las frases, para grabar las voces */

@@ -18,8 +18,69 @@ function reaccionDe(id) { const r = REACCIONES[id] || []; return r[Math.floor(Ma
 
 /* Estilo para un avatar redondo centrado en la cara */
 function estiloAvatar(p, zoom = 3.2) {
+  if (p.invitado) return `background-image:url('${p.img}');background-size:100% 100%;background-position:center;--c:${p.color}`;
   const px = ((p.cara.x * zoom - .5) / (zoom - 1)) * 100;
   const alto = zoom * 1.5;                       // las imágenes son 2:3
   const py = ((p.cara.y * alto - .5) / (alto - 1)) * 100;
   return `background-image:url('${p.img}');background-size:${zoom * 100}% auto;background-position:${px}% ${py}%;--c:${p.color}`;
 }
+
+/* INVITADOS: gente de fuera que se sienta a jugar. Avatar redondo de color con su inicial.
+   En los juegos de mesa se guardan en el dispositivo; con la tele, cada invitado se apunta desde su móvil. */
+var INVITADOS = [];
+var COLORES_INV = ['#8b6cff', '#ff8a3d', '#3db8ff', '#c6f432', '#ff5fd2', '#2fe0c0', '#ffd23d', '#b0b0ff'];
+function avatarInvitado(nombre, color) {
+  var l = ((nombre || '?').replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/g, '').charAt(0) || '?').toUpperCase();
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="' + color + '"/>' +
+    '<text x="50" y="52" dy=".35em" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="900" font-size="56" fill="#1a0620">' + l + '</text></svg>';
+  return 'data:image/svg+xml,' + encodeURIComponent(svg).replace(/'/g, '%27');
+}
+function limpiarNombre(n) { return String(n || '').replace(/[<>"'&\\]/g, '').replace(/\s+/g, ' ').trim().slice(0, 18); }
+/* Da de alta (o actualiza) un invitado y lo devuelve */
+function registrarInvitado(id, nombre, color) {
+  nombre = limpiarNombre(nombre) || 'Invitado';
+  for (var i = 0; i < INVITADOS.length; i++) if (INVITADOS[i].id === id) {
+    var p = INVITADOS[i]; if (p.nombre !== nombre || (color && p.color !== color)) { p.nombre = p.corto = nombre; if (color) p.color = color; p.img = avatarInvitado(nombre, p.color); }
+    return p;
+  }
+  color = color || COLORES_INV[INVITADOS.length % COLORES_INV.length];
+  var n = { id: id, nombre: nombre, corto: nombre, color: color, invitado: true, img: avatarInvitado(nombre, color), cara: { x: .5, y: .5 } };
+  INVITADOS.push(n); return n;
+}
+function quitarInvitado(id) { INVITADOS = INVITADOS.filter(function (p) { return p.id !== id; }); }
+function personaDe(id) { for (var i = 0; i < FAMILIA.length; i++) if (FAMILIA[i].id === id) return FAMILIA[i]; for (i = 0; i < INVITADOS.length; i++) if (INVITADOS[i].id === id) return INVITADOS[i]; return null; }
+function todos() { return FAMILIA.concat(INVITADOS); }
+function invitadosPublicos() { return INVITADOS.map(function (p) { return { id: p.id, nombre: p.nombre, color: p.color }; }); }
+function recibirInvitados(l) { (l || []).forEach(function (x) { registrarInvitado(x.id, x.nombre, x.color); }); }
+/* Los invitados guardados en este dispositivo (para los juegos de mesa) */
+var InvGuardados = {
+  leer: function () { try { return JSON.parse(localStorage.getItem('invitados')) || []; } catch (e) { return []; } },
+  escribir: function (l) { try { localStorage.setItem('invitados', JSON.stringify(l)); } catch (e) {} },
+  cargar: function () { InvGuardados.leer().forEach(function (x) { registrarInvitado(x.id, x.nombre, x.color); }); },
+  añadir: function (nombre) {
+    nombre = limpiarNombre(nombre) || 'Invitado ' + (InvGuardados.leer().length + 1);
+    var p = registrarInvitado('inv' + Date.now().toString(36), nombre);
+    var l = InvGuardados.leer(); l.push({ id: p.id, nombre: p.nombre, color: p.color }); InvGuardados.escribir(l);
+    return p;
+  },
+  quitar: function (id) { InvGuardados.escribir(InvGuardados.leer().filter(function (x) { return x.id !== id; })); quitarInvitado(id); }
+};
+
+/* En el móvil (juegos con la tele): «Soy invitado». El id se guarda para volver a entrar como el mismo. */
+function yoInvitado(nombre) {
+  var g = null; try { g = JSON.parse(localStorage.getItem('yo-invitado')); } catch (e) {}
+  nombre = limpiarNombre(nombre) || (g && g.nombre) || 'Invitado';
+  var id = (g && g.id) || 'inv' + Math.random().toString(36).slice(2, 8);
+  var p = registrarInvitado(id, nombre, g && g.color);
+  try { localStorage.setItem('yo-invitado', JSON.stringify({ id: p.id, nombre: p.nombre, color: p.color })); } catch (e) {}
+  return p;
+}
+function htmlSoyInvitado(fn) {
+  var g = null; try { g = JSON.parse(localStorage.getItem('yo-invitado')); } catch (e) {}
+  return '<div class="inv-nuevo" style="margin-top:14px"><input id="invNombre" maxlength="18" placeholder="Tu nombre" value="' + (g ? g.nombre : '') + '">' +
+    '<button class="boton sec" onclick="' + fn + '(yoInvitado(document.getElementById(\'invNombre\').value).id)">🙋 Soy invitado</button></div>';
+}
+/* Lo que el móvil manda a la tele al unirse, si es invitado */
+function unirCon(id, m) { var p = personaDe(id); if (p && p.invitado) m.nombre = p.nombre; return m; }
+/* La tele, al recibir «unir» de un invitado */
+function invitadoDe(m) { return m && typeof m.id === 'string' && /^inv[a-z0-9]{2,14}$/.test(m.id) && m.nombre ? registrarInvitado(m.id, m.nombre) : null; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612170258">
+<link rel="stylesheet" href="mesa.css?v=202612170313">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -81,13 +81,13 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612170258"></script>
-<script src="voces/indice.js?v=202612170258"></script>
-<script src="conexion.js?v=202612170258"></script>
-<script src="mesa-frases.js?v=202612170258"></script>
-<script src="mesa.js?v=202612170258"></script>
-<script src="cartas-motor.js?v=202612170258"></script>
-<script src="piques.js?v=202612170258"></script>
+<script src="familia.js?v=202612170313"></script>
+<script src="voces/indice.js?v=202612170313"></script>
+<script src="conexion.js?v=202612170313"></script>
+<script src="mesa-frases.js?v=202612170313"></script>
+<script src="mesa.js?v=202612170313"></script>
+<script src="cartas-motor.js?v=202612170313"></script>
+<script src="piques.js?v=202612170313"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
@@ -157,7 +157,7 @@ function publicar() {
   if (!cliente) return;
   vez++;
   var enJuego = S.f !== 'sala' && G;
-  cliente.publish(temas.baja, JSON.stringify({ juego: JUEGO, f: S.f, sala: codigo, jug: S.jug, maq: S.maq, opc: S.opc, ganador: S.ganador, detalle: S.detalle,
+  cliente.publish(temas.baja, JSON.stringify({ juego: JUEGO, f: S.f, sala: codigo, inv: invitadosPublicos(), jug: S.jug, maq: S.maq, opc: S.opc, ganador: S.ganador, detalle: S.detalle,
     pub: enJuego ? MOTOR[JUEGO].publico() : null, v: vez }), { qos: 1, retain: true });
   // a cada uno, sus cartas
   idsHumanos().forEach(function (id) {
@@ -169,6 +169,7 @@ function recibir(m) {
   if (!m || !m.cid) return;
   var id = S.jug[m.cid];
   if (m.t === 'unir') {
+    if (S.f === 'sala' && invitadoDe(m)) J = todos();
     var p = porId(m.id); if (!p) return;
     for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) return publicar();
     // en partida solo puede volver quien ya estaba jugando con su móvil
@@ -179,7 +180,7 @@ function recibir(m) {
     if (nuevo && S.f === 'sala') decir('¡' + p.nombre + ' se une a la partida! Un aplauso.');
     publicar(); pintar();
   } else if (m.t === 'salir') {
-    if (S.f === 'sala') { delete S.jug[m.cid]; publicar(); pintar(); }
+    if (S.f === 'sala') { delete S.jug[m.cid]; if (id && personaDe(id) && personaDe(id).invitado) { quitarInvitado(id); delete S.maq[id]; J = todos(); } publicar(); pintar(); }
   } else if (m.t === 'maq') { if (S.f === 'sala') cambiarMaquina(m.id); }
   else if (m.t === 'limite') { if (S.f === 'sala' && (m.l === 50 || m.l === 100)) { S.opc.limite = m.l; publicar(); pintar(); } }
   else if (m.t === 'empezar') { if (S.f === 'sala') empezar(); }

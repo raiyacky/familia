@@ -5,7 +5,7 @@
    - Mando de la tele: flechas para moverse y OK para pulsar. */
 var J = FAMILIA, app = document.getElementById('app'), voz = true;
 
-function porId(id) { for (var i = 0; i < J.length; i++) if (J[i].id === id) return J[i]; return null; }
+function porId(id) { return personaDe(id); }   // familia o invitado
 function av(p, t) { return '<div class="avatar" style="' + estiloAvatar(p) + ';--t:' + t + 'px"></div>'; }
 function mostrar(h, clase) { app.innerHTML = '<section class="pantalla ' + (clase || '') + '">' + h + '</section>'; Mesa.enfocar(); if (Mesa.alPintar) Mesa.alPintar(); }
 function decir(t, quien, encolar, urgente) { if (voz && t) Narrador.decir(t, quien, encolar, urgente); }
@@ -32,7 +32,9 @@ var Mesa = {
       function () { return Mesa.fase === 'inicio' ? J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return p.id; }) : Mesa.jugadores.map(function (j) { return j.id; }); },
       function () { return voz && Mesa.tocado; });
     var guard = null; try { guard = JSON.parse(localStorage.getItem('mesa-jugadores-' + o.juego)); } catch (e) {}
-    if (!guard) { guard = {}; J.forEach(function (p) { guard[p.id] = 'humano'; }); }   // de serie, juegan los 4 de verdad
+    if (!guard) { guard = {}; FAMILIA.forEach(function (p) { guard[p.id] = 'humano'; }); }   // de serie, juegan los 4 de verdad
+    InvGuardados.cargar(); J = todos();
+    J.forEach(function (p) { if (!guard[p.id]) guard[p.id] = 'humano'; });   // los invitados nuevos, juegan
     Mesa.roles = guard;
     Mesa.pintarInicio();
   },
@@ -46,24 +48,34 @@ var Mesa = {
         return '<div class="rol ' + (r === 'fuera' ? 'fuera' : '') + '">' + av(p, 42) + '<div class="nom"><b>' + p.nombre + '</b><small>' + Mesa.ROL[r].replace(/^\S+ /, '') + '</small></div><div class="tres">' +
           ['humano', 'maquina', 'fuera'].map(function (op) {
             return '<button class="' + (r === op ? 'si' : '') + '" title="' + Mesa.ROL[op] + '" onclick="Mesa.cambiarRol(\'' + p.id + '\',\'' + op + '\')">' + Mesa.ROL[op].split(' ')[0] + '</button>';
-          }).join('') + '</div></div>';
+          }).join('') + (p.invitado ? '<button title="Quitar invitado" onclick="Mesa.borrarInvitado(\'' + p.id + '\')">🗑️</button>' : '') + '</div></div>';
       }).join('') + '</div>' +
+      '<div class="inv-nuevo"><input id="invNombre" maxlength="18" placeholder="Nombre del invitado" onkeydown="if(event.keyCode===13){Mesa.nuevoInvitado();event.stopPropagation();}">' +
+        '<button class="boton sec" onclick="Mesa.nuevoInvitado()">➕ Añadir invitado</button></div>' +
+      (o.max && n > o.max ? '<p class="peq" style="color:#ff9a9a">En este juego caben como mucho ' + o.max + ' jugadores: quita a alguien (✖)</p>' : '') +
       '<p class="peq">👤 juega una persona · 🤖 juega la máquina · ✖ no juega. ' + (o.min > 1 ? 'Hacen falta ' + o.min + ' jugadores como mínimo.' : 'Se puede jugar solo.') + '</p>' +
       (o.extra ? o.extra() : '') +
       (o.tele ? '<a class="boton sec" href="' + o.tele + '">📺 ¿Jugáis con la tele? Únete con el código</a>' : '') +
-      '<button class="boton" autofocus ' + (n < o.min || (!h && !o.sinPersonas) ? 'disabled' : '') + ' onclick="Mesa.empezar()">' +
-        (n < o.min ? 'FALTAN JUGADORES' : !h && !o.sinPersonas ? 'PON AL MENOS UNA PERSONA' : '¡A JUGAR! (' + n + ')') + '</button>', 'arriba');
+      '<button class="boton" autofocus ' + (n < o.min || (o.max && n > o.max) || (!h && !o.sinPersonas) ? 'disabled' : '') + ' onclick="Mesa.empezar()">' +
+        (n < o.min ? 'FALTAN JUGADORES' : o.max && n > o.max ? 'COMO MUCHO ' + o.max + ' JUGADORES' : !h && !o.sinPersonas ? 'PON AL MENOS UNA PERSONA' : '¡A JUGAR! (' + n + ')') + '</button>', 'arriba');
   },
+  /* Invitados: se añaden con su nombre y se quedan guardados en este dispositivo para los demás juegos */
+  nuevoInvitado: function () {
+    var c = document.getElementById('invNombre'), p = InvGuardados.añadir(c ? c.value : '');
+    J = todos(); Mesa.roles[p.id] = 'humano'; Mesa.pintarInicio();
+    decir(mf('invitado'));
+  },
+  borrarInvitado: function (id) { InvGuardados.quitar(id); J = todos(); delete Mesa.roles[id]; Mesa.pintarInicio(); },
   cambiarRol: function (id, op) {
     Mesa.roles[id] = op;
     var foco = document.activeElement && document.activeElement.getAttribute('onclick');
     Mesa.pintarInicio();
     if (foco) { var b = app.querySelector('[onclick="' + foco + '"]'); if (b) b.focus(); }
   },
-  cuantos: function (tipo) { var n = 0; for (var k in Mesa.roles) if (tipo ? Mesa.roles[k] === tipo : Mesa.roles[k] !== 'fuera') n++; return n; },
+  cuantos: function (tipo) { var n = 0; for (var k in Mesa.roles) if (personaDe(k) && (tipo ? Mesa.roles[k] === tipo : Mesa.roles[k] !== 'fuera')) n++; return n; },
   empezar: function () {
     try { localStorage.setItem('mesa-jugadores-' + Mesa.juego, JSON.stringify(Mesa.roles)); } catch (e) {}
-    Mesa.jugadores = J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return { id: p.id, maquina: Mesa.roles[p.id] === 'maquina' }; });
+    Mesa.jugadores = todos().filter(function (p) { return Mesa.roles[p.id] && Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return { id: p.id, maquina: Mesa.roles[p.id] === 'maquina' }; });
     Mesa.ultimoHumano = null; Mesa.fase = 'juego';
     Mesa.o.alEmpezar(Mesa.jugadores);
   },
@@ -149,7 +161,7 @@ var Mesa = {
 
   /* Mando de la tele / teclado: flechas para moverse entre botones y OK para pulsar */
   focos: function () {
-    var l = app.querySelectorAll('button:not([disabled]),a[href],[data-sel]'), r = [];
+    var l = app.querySelectorAll('button:not([disabled]),a[href],[data-sel],input'), r = [];
     for (var i = 0; i < l.length; i++) if (l[i].offsetParent !== null || l[i].getClientRects().length) r.push(l[i]);
     return r;
   },

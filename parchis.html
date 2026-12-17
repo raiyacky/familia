@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Parchís de la Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612170258">
+<link rel="stylesheet" href="mesa.css?v=202612170313">
 <style>
   .tab{position:relative;width:var(--S);height:var(--S);flex:none;border-radius:12px;background:#1b1426;box-shadow:0 10px 30px rgba(0,0,0,.5)}
   .tab>div{position:absolute;box-sizing:border-box}
@@ -49,14 +49,14 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612170258"></script>
-<script src="voces/indice.js?v=202612170258"></script>
-<script src="conexion.js?v=202612170258"></script>
-<script src="mesa-frases.js?v=202612170258"></script>
-<script src="mesa.js?v=202612170258"></script>
-<script src="piques.js?v=202612170258"></script>
-<script src="parchis-frases.js?v=202612170258"></script>
-<script src="dado-red.js?v=202612170258"></script>
+<script src="familia.js?v=202612170313"></script>
+<script src="voces/indice.js?v=202612170313"></script>
+<script src="conexion.js?v=202612170313"></script>
+<script src="mesa-frases.js?v=202612170313"></script>
+<script src="mesa.js?v=202612170313"></script>
+<script src="piques.js?v=202612170313"></script>
+<script src="parchis-frases.js?v=202612170313"></script>
+<script src="dado-red.js?v=202612170313"></script>
 <script>
 /* PARCHÍS: 68 casillas, 4 fichas por jugador. Con 5 se sale, con 6 se repite (3 seises: la última ficha a casa),
    comer cuenta 20, llegar a la meta cuenta 10, dos fichas del mismo color hacen barrera.
@@ -97,7 +97,11 @@ function centroDe(k, i) { // fichas en la meta
 var G = null;
 function nuevo(jug) {
   G = { jug: [], t: 0, dado: 5, seises: 0, ultima: null, fase: 'tirar', bonos: [], moves: [] };
-  jug.forEach(function (j) { G.jug.push({ id: j.id, k: J.indexOf(porId(j.id)), maquina: j.maquina, f: [-1, -1, -1, -1] }); });
+  // cada personaje de la familia en su sitio de siempre; los invitados, en los sitios libres
+  var libres = [0, 1, 2, 3], sitio = {};
+  jug.forEach(function (j) { var f = FAMILIA.indexOf(porId(j.id)); if (f >= 0 && f < 4) { sitio[j.id] = f; libres.splice(libres.indexOf(f), 1); } });
+  jug.forEach(function (j) { if (sitio[j.id] === undefined) sitio[j.id] = libres.shift(); });
+  jug.forEach(function (j) { G.jug.push({ id: j.id, k: sitio[j.id], maquina: j.maquina, f: [-1, -1, -1, -1] }); });
   G.jug.sort(function (a, b) { return a.k - b.k; });
   G.t = Math.floor(Math.random() * G.jug.length);
   decir(mf('empieza'));
@@ -289,18 +293,18 @@ function pintar() {
   var h = '', a = actual(), pa = porId(a.id);
   // casas
   for (var k = 0; k < 4; k++) {
-    var dueño = G.jug.filter(function (j) { return j.k === k; })[0], col = J[k].color;
+    var dueño = G.jug.filter(function (j) { return j.k === k; })[0], col = colorSitio(k);
     h += '<div class="casa" style="left:' + px(CASA0[k][1] + .3) + ';top:' + px(CASA0[k][0] + .3) + ';width:' + px(7.4) + ';height:' + px(7.4) + ';background:' + (dueño ? col : '#3a3346') + '"></div>';
   }
   // pista
   PISTA.forEach(function (rc, i) {
     var sal = [0, 1, 2, 3].filter(function (k) { return salidaDe(k) === i; })[0];
-    h += '<div class="cel ' + (SEGUROS[i] ? 'seg' : '') + '" style="left:' + px(rc[1]) + ';top:' + px(rc[0]) + ';width:' + px(1) + ';height:' + px(1) + (sal !== undefined ? ';background:' + J[sal].color : '') + '"></div>';
+    h += '<div class="cel ' + (SEGUROS[i] ? 'seg' : '') + '" style="left:' + px(rc[1]) + ';top:' + px(rc[0]) + ';width:' + px(1) + ';height:' + px(1) + (sal !== undefined ? ';background:' + colorSitio(sal) : '') + '"></div>';
   });
   // pasillos
-  for (k = 0; k < 4; k++) for (var p = 1; p <= 7; p++) { var rc = pasillo(k, p); h += '<div class="cel" style="left:' + px(rc[1]) + ';top:' + px(rc[0]) + ';width:' + px(1) + ';height:' + px(1) + ';background:' + J[k].color + ';opacity:.85"></div>'; }
+  for (k = 0; k < 4; k++) for (var p = 1; p <= 7; p++) { var rc = pasillo(k, p); h += '<div class="cel" style="left:' + px(rc[1]) + ';top:' + px(rc[0]) + ';width:' + px(1) + ';height:' + px(1) + ';background:' + colorSitio(k) + ';opacity:.85"></div>'; }
   // meta
-  h += '<div class="centro" style="left:' + px(8) + ';top:' + px(8) + ';width:' + px(3) + ';height:' + px(3) + ';background:conic-gradient(from -45deg,' + J[2].color + ' 0 90deg,' + J[1].color + ' 90deg 180deg,' + J[0].color + ' 180deg 270deg,' + J[3].color + ' 270deg)"></div>';
+  h += '<div class="centro" style="left:' + px(8) + ';top:' + px(8) + ';width:' + px(3) + ';height:' + px(3) + ';background:conic-gradient(from -45deg,' + colorSitio(2) + ' 0 90deg,' + colorSitio(1) + ' 90deg 180deg,' + colorSitio(0) + ' 180deg 270deg,' + colorSitio(3) + ' 270deg)"></div>';
   // fichas
   var f = Math.max(12, c * .92), puede = {};
   if (G.fase === 'elegir' && !a.maquina) G.moves.forEach(function (m) { puede[m.i] = 1; });
@@ -333,6 +337,8 @@ function pintar() {
   mostrar(out, 'arriba fijo');
   if (G.fase === 'elegir' && !a.maquina && Mesa.teclado) { var fp = app.querySelector('.ficha.puede'); if (fp) fp.focus(); }
 }
+/* Color de cada sitio: el de quien se sienta ahí (o el de la familia si está libre) */
+function colorSitio(k) { var d = G.jug.filter(function (j) { return j.k === k; })[0]; return d ? porId(d.id).color : FAMILIA[k].color; }
 function hay2(j, rel) { // dos fichas en la misma casilla: la primera se aparta un poco
   if (rel > ENTRADA) return j.f.filter(function (r) { return r === rel; }).length > 1;
   return ocupantes(absDe(j.k, rel)).length > 1;
@@ -340,7 +346,7 @@ function hay2(j, rel) { // dos fichas en la misma casilla: la primera se aparta 
 
 window.addEventListener('resize', function () { if (G && document.querySelector('.tab')) pintar(); });
 
-Mesa.inicio({ juego: 'parchis', etq: 'JUEGO DE MESA', emoji: '🎲', titulo: 'Parchís de la Familia', min: 2,
+Mesa.inicio({ juego: 'parchis', etq: 'JUEGO DE MESA', emoji: '🎲', titulo: 'Parchís de la Familia', min: 2, max: 4,
   texto: 'Cada uno con su color. Con 5 sales, si comes cuentas 20 y gana quien meta antes sus 4 fichas.', extra: function () { return DadoRed.html(true); }, alEmpezar: nuevo });
 
 /* Dado (y elegir ficha) desde los móviles */

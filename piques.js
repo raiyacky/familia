@@ -74,6 +74,20 @@ var PIQ = {
       dictadora: ['Dictadora, AFK detectado. ¡Juega!', 'Dictadora, ¿te has quedado sin batería o qué?']
     }
   },
+  /* Cuando el que tarda es un invitado */
+  lentoInv: {
+    jefe: ['Oye, que las visitas también tiran. Venga.', 'En esta casa se juega rápido, que luego hay que fregar.'],
+    reina: ['Cariño, que te toca. Aquí no hace falta ser tan educado.', 'Tú tranquilo… pero juega, que se enfría todo.'],
+    dictadora: ['Invitado, aquí no hay trato especial. Juega ya.', 'Te estoy cronometrando. Que lo sepas.'],
+    player404: ['Bro, que te toca. AFK no vale.', 'Venga, que aquí las visitas no tienen tiempo extra.']
+  },
+  /* A los invitados, en la sala de espera */
+  invitado: {
+    jefe: ['Que sepas que en esta casa las visitas también friegan.', 'Bienvenido. Aquí el que manda soy yo. Bueno, más o menos.'],
+    reina: ['¿Has comido? Que hay turrón de sobra.', 'Ponte cómodo, como si estuvieras en tu casa. Pero sin ganar.'],
+    dictadora: ['Tengo al invitado vigilado. Un paso en falso y lo detengo.', 'Las normas también son para las visitas.'],
+    player404: ['Bienvenido al lobby. Aquí no hay piedad.', 'Un jugador nuevo. Carne fresca.']
+  },
   /* Y lo que contesta el que tarda */
   excusa: {
     jefe: ['¡Ya voy, ya voy! Que no encontraba las gafas.', 'Un momento, que estoy pensando la estrategia.'],
@@ -112,6 +126,9 @@ var Piques = {
   /* Saca un diálogo sin repetir hasta que se acaben, y solo con quien esté presente */
   sacar: function (ctx) {
     var hay = Piques.presentes(); if (hay.length < 2) return null;
+    // si hay invitados, a veces se meten con ellos
+    var fam = hay.filter(function (x) { return PIQ.invitado[x]; });
+    if (ctx !== 'menu' && fam.length && fam.length < hay.length && Math.random() < .3) { var o = Piques.azar(fam); return [[o, Piques.azar(PIQ.invitado[o])]]; }
     var lista = (PIQ[ctx] && Math.random() < .55 ? PIQ[ctx] : PIQ.dialogos).filter(function (d) { return d.every(function (l) { return hay.indexOf(l[0]) >= 0; }); });
     if (!lista.length) return null;
     var b = Piques.bolsas[ctx] || [], d = null;
@@ -145,7 +162,7 @@ var Piques = {
   reaccion: function (ev, id, prob) {
     if (!Piques.ok() || Date.now() - Piques.ultimo < 9000 || Math.random() > (prob || .6)) return;
     var otros = Piques.presentes().filter(function (x) { return x !== id && PIQ.reaccion[ev][x]; });
-    if (ev === 'adelanta') otros = [id];   // en «adelanta», id es a quien adelantan, y se queja él
+    if (ev === 'adelanta') otros = PIQ.reaccion.adelanta[id] ? [id] : [];   // en «adelanta», se queja el adelantado (si no es invitado)
     if (!otros.length) return;
     var o = Piques.azar(otros);
     Piques.hablar([[o, Piques.azar(PIQ.reaccion[ev][o])]]);
@@ -163,10 +180,11 @@ var Piques = {
     }, 1000);
   },
   prisa: function (id) {
-    var otros = Piques.presentes().filter(function (x) { return x !== id && PIQ.lento[x] && PIQ.lento[x][id]; });
+    var inv = !PIQ.excusa[id];   // los invitados no tienen voz propia
+    var otros = Piques.presentes().filter(function (x) { return x !== id && PIQ.lento[x] && (inv || PIQ.lento[x][id]); });
     if (!otros.length) return;
-    var o = Piques.azar(otros), l = [[o, Piques.azar(PIQ.lento[o][id])]];
-    if (Math.random() < .5) l.push([id, Piques.azar(PIQ.excusa[id])]);
+    var o = Piques.azar(otros), l = [[o, Piques.azar(inv ? PIQ.lentoInv[o] : PIQ.lento[o][id])]];
+    if (!inv && Math.random() < .5) l.push([id, Piques.azar(PIQ.excusa[id])]);
     Piques.hablar(l);
   },
   /* Cada poco, si nadie está hablando, salta un pique */
@@ -188,7 +206,7 @@ var Piques = {
     })(true);
   }
 };
-function porIdPiq(id) { for (var i = 0; i < FAMILIA.length; i++) if (FAMILIA[i].id === id) return FAMILIA[i]; return FAMILIA[0]; }
+function porIdPiq(id) { return personaDe(id) || FAMILIA[0]; }
 
 /* Estilo de los bocadillos (sirve en la tele y en el móvil) */
 (function () {
@@ -210,5 +228,6 @@ function todasFrasesPiques() {
   for (var ev in PIQ.reaccion) for (var id in PIQ.reaccion[ev]) PIQ.reaccion[ev][id].forEach(function (t) { L.push([id, t]); });
   for (var de in PIQ.lento) for (var a in PIQ.lento[de]) PIQ.lento[de][a].forEach(function (t) { L.push([de, t]); });
   for (var ex in PIQ.excusa) PIQ.excusa[ex].forEach(function (t) { L.push([ex, t]); });
+  ['lentoInv', 'invitado'].forEach(function (k) { for (var q in PIQ[k]) PIQ[k][q].forEach(function (t) { L.push([q, t]); }); });
   return L;
 }

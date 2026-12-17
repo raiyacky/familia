@@ -114,3 +114,9 @@ button:focus:not(:focus-visible),a:focus:not(:focus-visible),[data-sel]:focus:no
 .carta.ronda.nueva .p{color:#fff;opacity:.7}
 .quitar{appearance:none;border:2px solid #ff9a3d;background:rgba(255,154,61,.18);color:#fff;border-radius:14px;padding:10px 14px;font:800 14px -apple-system,sans-serif;cursor:pointer}
 .carta.ronda .n2{display:none}
+
+/* Añadir invitado */
+.inv-nuevo{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.inv-nuevo input{font:700 15px -apple-system,sans-serif;padding:11px 12px;border-radius:12px;border:2px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;width:190px;outline:none}
+.inv-nuevo input:focus{border-color:#7dffb3}
+.inv-nuevo .boton{margin:0}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo navideño · Tele</title>
-<link rel="stylesheet" href="bingo.css?v=202612170258">
+<link rel="stylesheet" href="bingo.css?v=202612170313">
 <style>
   :root{--u:1vw}
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
@@ -80,13 +80,13 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612170258"></script>
-<script src="voces/indice.js?v=202612170258"></script>
-<script src="conexion.js?v=202612170258"></script>
-<script src="mesa-frases.js?v=202612170258"></script>
-<script src="bingo-comun.js?v=202612170258"></script>
-<script src="bingo-frases.js?v=202612170258"></script>
-<script src="piques.js?v=202612170258"></script>
+<script src="familia.js?v=202612170313"></script>
+<script src="voces/indice.js?v=202612170313"></script>
+<script src="conexion.js?v=202612170313"></script>
+<script src="mesa-frases.js?v=202612170313"></script>
+<script src="bingo-comun.js?v=202612170313"></script>
+<script src="bingo-frases.js?v=202612170313"></script>
+<script src="piques.js?v=202612170313"></script>
 <script>
 /* BINGO EN LA TELE: la tele es el bombo y no enseña los cartones de nadie.
    Cada móvil se une con el código, elige personaje y coge los cartones que quiera.
@@ -97,9 +97,9 @@ var cliente = null, temas = null, codigo = null, vozTele = true, auto = null, ri
 var S = { f: 'sala', jug: {}, cartones: {}, orden: [], linea: null, ganador: null, pausa: false, canto: null, narra: { n: 0, txt: '' } };
 var bolas = [], selFin = 0, avisos = {}, ultimoComentario = 0;
 
-function porId(id) { for (var i = 0; i < FAMILIA.length; i++) if (FAMILIA[i].id === id) return FAMILIA[i]; return null; }
+function porId(id) { return personaDe(id); }
 function av(p, extra) { return '<div class="avatar" style="' + estiloAvatar(p) + ';' + (extra || '') + '"></div>'; }
-function idsJugando() { var r = []; for (var c in S.jug) if (r.indexOf(S.jug[c]) < 0) r.push(S.jug[c]); return FAMILIA.map(function (p) { return p.id; }).filter(function (id) { return r.indexOf(id) >= 0; }); }
+function idsJugando() { var r = []; for (var c in S.jug) if (r.indexOf(S.jug[c]) < 0) r.push(S.jug[c]); return todos().map(function (p) { return p.id; }).filter(function (id) { return r.indexOf(id) >= 0; }); }
 function barajar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function nCartones(id) { return (S.cartones[id] || []).length; }
 
@@ -131,13 +131,14 @@ function conectar() {
 }
 function publicar() {
   if (!cliente) return;
-  var v = { juego: 'bingo', f: S.f, sala: codigo, jug: S.jug, cartones: S.cartones, orden: S.orden, linea: S.linea, ganador: S.ganador, pausa: S.pausa, canto: S.canto, narra: S.narra, t: Date.now() };
+  var v = { juego: 'bingo', f: S.f, sala: codigo, inv: invitadosPublicos(), jug: S.jug, cartones: S.cartones, orden: S.orden, linea: S.linea, ganador: S.ganador, pausa: S.pausa, canto: S.canto, narra: S.narra, t: Date.now() };
   cliente.publish(temas.baja, JSON.stringify(v), { qos: 1, retain: true });
 }
 function recibir(m) {
   if (!m || !m.cid) return;
   var id = S.jug[m.cid];
   if (m.t === 'unir') {
+    invitadoDe(m);
     var p = porId(m.id); if (!p) return;
     for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) return publicar();
     if (S.f !== 'sala' && !S.jug[m.cid] && !nCartones(m.id)) return publicar();   // en juego solo vuelve quien ya tenía cartones
@@ -147,7 +148,7 @@ function recibir(m) {
     if (nuevo && S.f === 'sala') narrar('¡' + p.nombre + ' se une a la partida! Un aplauso.');
     publicar(); pintar();
   } else if (m.t === 'salir') {
-    if (S.f === 'sala') { delete S.jug[m.cid]; if (id && idsJugando().indexOf(id) < 0) delete S.cartones[id]; publicar(); pintar(); }
+    if (S.f === 'sala') { delete S.jug[m.cid]; if (id && idsJugando().indexOf(id) < 0) { delete S.cartones[id]; quitarInvitado(id); } publicar(); pintar(); }
   } else if (m.t === 'mas') { if (S.f === 'sala' && id) { S.cartones[id].push(codigoCarton()); publicar(); pintar(); } }
   else if (m.t === 'cambiar') { if (S.f === 'sala' && id && S.cartones[id] && S.cartones[id][m.i]) { S.cartones[id][m.i] = codigoCarton(); publicar(); pintar(); } }
   else if (m.t === 'menos') { if (S.f === 'sala' && id && nCartones(id) > 1) { S.cartones[id].pop(); publicar(); pintar(); } }
@@ -240,7 +241,7 @@ function cantar(id, tipo) {
     var sal = aMapa(S.orden), buenos = (S.cartones[id] || []).filter(function (cod) { var e = estadoCarton(carton(cod), sal); return tipo === 'linea' ? e.linea : e.bingo; });
     var ok = buenos.length > 0;
     S.canto = { id: id, tipo: tipo, fase: 'resultado', ok: ok, cod: ok ? buenos[0] : (S.cartones[id] || [])[0] };
-    var otros = idsJugando().filter(function (x) { return x !== id; }), otro = otros.length ? bfAzar(otros) : null;
+    var otros = idsJugando().filter(function (x) { return x !== id && BP.pierde[x]; }), otro = otros.length ? bfAzar(otros) : null;
     var dice = function (t, q) { if (vozTele && t) Narrador.decir(t, q, true); };
     if (ok && tipo === 'linea') { S.linea = id; narrar(bf('lineaFavor', p.nombre), null, false, true); if (otro) dice(bp('celosLinea', otro, p.nombre), otro); }
     else if (ok) { narrar(bf('bingoFavor', p.nombre), null, false, true); if (otro) dice(bp('pierde', otro, p.nombre), otro); }
@@ -264,7 +265,7 @@ function pintar(nueva) {
       '<div><p class="texto">Escanead el QR con la cámara del iPhone<br>o escribid el código:</p><div class="codigo">' + (codigo || '····') + '</div>' +
       '<p class="url">' + url.replace(/^https?:\/\//, '').replace(/\?.*$/, '') + '</p>' +
       '<p class="texto" style="margin-top:2vh">' + (jugando.length ? 'Coged los cartones que queráis en el móvil.<br>Para empezar: <b>EMPEZAR</b> en un móvil u <b>OK</b> en el mando' : 'Esperando jugadores…') + '</p></div></div>' +
-      '<div class="equipo">' + FAMILIA.map(function (p) {
+      '<div class="equipo">' + FAMILIA.concat(INVITADOS.filter(function (p) { return jugando.indexOf(p.id) >= 0; })).map(function (p) {
         var n = nCartones(p.id), dentro = jugando.indexOf(p.id) >= 0;
         return '<div class="pj ' + (dentro ? '' : 'fuera') + '"><img src="' + p.img + '"><span>' + p.nombre + '</span>' + (dentro ? '<small>🎟️ ' + n + (n === 1 ? ' cartón' : ' cartones') + '</small>' : '') + '</div>';
       }).join('') + '</div></div>';

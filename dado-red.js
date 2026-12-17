@@ -54,7 +54,7 @@ var DadoRed = {
       '<div class="cod">' + DadoRed.codigo + '</div></div></div>';
   },
   estado: function () {
-    var e = { juego: DadoRed.o.juego, f: Mesa.fase || 'inicio', jug: Mesa.fase === 'inicio' ? [] : Mesa.jugadores, ganador: Mesa.ganadorId || null, rodando: Mesa.rodando, sale: Mesa.rodando ? Mesa.sale : null };
+    var e = { juego: DadoRed.o.juego, inv: invitadosPublicos(), f: Mesa.fase || 'inicio', jug: Mesa.fase === 'inicio' ? [] : Mesa.jugadores, ganador: Mesa.ganadorId || null, rodando: Mesa.rodando, sale: Mesa.rodando ? Mesa.sale : null };
     if (Mesa.fase === 'inicio') {
       var n = Mesa.cuantos(), h = Mesa.cuantos('humano');
       e.jug = J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return { id: p.id, maquina: Mesa.roles[p.id] === 'maquina' }; });

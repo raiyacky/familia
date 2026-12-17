@@ -6,6 +6,7 @@ var MF = {
   turno: ['Le toca a {n}.', 'Turno de {n}.', '{n}, tu turno.'],
   gana: ['¡Y el ganador es… {n}! Enhorabuena.', '¡{n} gana la partida! Aplausos, por favor.', '¡Se acabó! ¡{n} se lleva la victoria!'],
   revancha: ['¿Revancha? ¡Así me gusta!'],
+  invitado: ['¡Tenemos invitado! Aquí se pierde con educación.', '¡Sangre nueva en la mesa! Que no se confíe nadie.', '¡Un invitado! Familia, comportaos… un poquito.'],
 
   /* La Oca */
   oca: ['¡De oca a oca y tiro porque me toca!'],

@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mi cartón · Bingo navideño</title>
-<link rel="stylesheet" href="mesa.css?v=202612170258">
-<link rel="stylesheet" href="bingo.css?v=202612170258">
+<link rel="stylesheet" href="mesa.css?v=202612170313">
+<link rel="stylesheet" href="bingo.css?v=202612170313">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -53,11 +53,11 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612170258"></script>
-<script src="conexion.js?v=202612170258"></script>
-<script src="mesa-frases.js?v=202612170258"></script>
-<script src="mesa.js?v=202612170258"></script>
-<script src="bingo-comun.js?v=202612170258"></script>
+<script src="familia.js?v=202612170313"></script>
+<script src="conexion.js?v=202612170313"></script>
+<script src="mesa-frases.js?v=202612170313"></script>
+<script src="mesa.js?v=202612170313"></script>
+<script src="bingo-comun.js?v=202612170313"></script>
 <script>
 /* MIS CARTONES: el móvil se une a la sala de la tele, elige personaje y coge los cartones que quiera.
    Cada uno marca sus números y canta LÍNEA o BINGO; la tele lo comprueba. */
@@ -96,18 +96,18 @@ function entrar(c) {
   }); })();
 }
 function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('bm_sala'); pedirCodigo(); }
-function elegir(id) { miId = id; sessionStorage.setItem('bm_id_' + sala, id); enviar({ t: 'unir', id: id }); ultimaClave = ''; pintar(); }
+function elegir(id) { miId = id; sessionStorage.setItem('bm_id_' + sala, id); enviar(unirCon(id, { t: 'unir', id: id })); ultimaClave = ''; pintar(); }
 function cambiarPersonaje() { enviar({ t: 'salir' }); miId = null; sessionStorage.removeItem('bm_id_' + sala); ultimaClave = ''; pintar(); }
 
 function recibir(v) {
   if (v.juego !== 'bingo') return;
-  V = v;
+  V = v; recibirInvitados(v.inv);
   if (miId && v.jug[cid] !== miId) {
     var cogido = false; for (var c in v.jug) if (v.jug[c] === miId && c !== cid) cogido = true;
     if (cogido) { miId = null; sessionStorage.removeItem('bm_id_' + sala); }
   }
   clearInterval(reenvio); reenvio = null;
-  if (miId && v.jug[cid] !== miId) reenvio = setInterval(function () { enviar({ t: 'unir', id: miId }); }, 2000);
+  if (miId && v.jug[cid] !== miId) reenvio = setInterval(function () { enviar(unirCon(miId, { t: 'unir', id: miId })); }, 2000);
   pintar();
 }
 
@@ -137,7 +137,7 @@ function pintar() {
     if (V.f !== 'sala' && !miId) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>La partida ya ha empezado</h1><div class="grande">🎱</div><p class="texto">Espera a la siguiente partida.</p>');
     return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>¿Quién eres?</h1><div class="rejilla">' + FAMILIA.map(function (p) {
       return '<button ' + (cogidos[p.id] ? 'disabled' : '') + ' onclick="elegir(\'' + p.id + '\')">' + av(p, 84) + p.nombre + (cogidos[p.id] ? '<small>Ya está cogido</small>' : '') + '</button>';
-    }).join('') + '</div>');
+    }).join('') + '</div>' + htmlSoyInvitado('elegir'));
   }
   var yo = porId(miId), mios = V.cartones[miId] || [], u = V.orden[V.orden.length - 1];
   var cw = Math.min(innerWidth - 20, 560), cf = Math.max(14, cw / 20);
@@ -152,7 +152,7 @@ function pintar() {
       '<button class="boton sec" onclick="enviar({t:\'mas\'})">➕ Otro cartón</button></div>' +
       mios.map(function (cod, i) { return '<div class="uncarton">' + htmlCarton(carton(cod), { cw: Math.min(cw, 340), cf: 13 }) +
         '<button class="cambiar" onclick="enviar({t:\'cambiar\',i:' + i + '})">🔄 Cambiar este cartón</button></div>'; }).join('') +
-      '<p class="texto">Jugadores: ' + nJug + ' de 4. Mira la tele 📺</p>' +
+      '<p class="texto">Jugadores: ' + nJug + '. Mira la tele 📺</p>' +
       '<button class="boton" onclick="enviar({t:\'empezar\'})">' + (nJug < 4 ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
       '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>', 'arriba');
   }
