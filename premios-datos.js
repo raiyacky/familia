@@ -59,7 +59,7 @@ var GALA = {
     "¡Qué barbaridad! Recoge tu estatuilla imaginaria, por favor.",
   ],
   empate: "¡Empate! El premio se comparte. Medio trofeo para cada uno, y no os peleéis.",
-  bienvenida: "¡Buenas noches, buenas noches! Bienvenidos a la gala de los Premios de la Familia. Esto empieza ya.",
+  bienvenida: "¡Buenas noches! Bienvenidos a la gala de los Premios de la Familia. Esto empieza ya.",
   bienvenidaOtra: "¡Bienvenidos a la gala de los Premios de la Familia! Esto empieza ya.",
   ultimo: "Y llegamos al último premio de la noche. El bonito. El que importa. ",
   cierre: function (n, nombre) {

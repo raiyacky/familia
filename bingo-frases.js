@@ -2,7 +2,7 @@
    {n} = nombre de quien canta / gana. Si cambias un texto, vuelve a grabar las voces (herramientas/). */
 
 var BF = {
-  bienvenida: ['¡Buenas noches, buenas noches! Bienvenidos al Bingo de la Familia. Escanead el código… y que empiece el pique.'],
+  bienvenida: ['¡Buenas noches! Bienvenidos al Bingo de la Familia. Escanead el código… y que empiece el pique.'],
   bienvenidaOtra: ['¡Bienvenidos al Bingo de la Familia! Escanead el código… y que empiece el pique.'],
   empieza: [
     '¡Empieza el bingo! Cartones preparados, dedos en la pantalla… ¡que gire el bombo!',

@@ -113,7 +113,7 @@ var Narrador = {
   /* La frase entera grabada de una vez (suena mucho más natural que por trozos) */
   entera: function (txt, quien) {
     var t = Narrador.limpiar(txt), k = Narrador.clave(quien || 'presentador', t);
-    return { t: t, k: k, clip: (typeof VOCES !== 'undefined' && VOCES[k]) ? 'voces/' + k + '.mp3' : null };
+    return { t: t, k: k, clip: (typeof VOCES !== 'undefined' && VOCES[k]) ? 'voces/' + k + '.mp3' + (typeof VOCES_V !== 'undefined' ? '?v=' + VOCES_V : '') : null };
   },
   trocear: function (txt, pf, quien) {
     var e = Narrador.entera(txt, quien);
@@ -127,7 +127,7 @@ var Narrador = {
       if (fin === '…') { rf = .86; tf = .96; pausa = 700; }          // suspense
       else if (fin === '!') { rf = 1.06 + r; tf = 1.1 + r; pausa = 260; } // subidón
       else if (fin === '?') { rf = .97; tf = 1.08; pausa = 350; }
-      var k = Narrador.clave(quien || 'presentador', t), clip = (typeof VOCES !== 'undefined' && VOCES[k]) ? 'voces/' + k + '.mp3' : null;
+      var k = Narrador.clave(quien || 'presentador', t), clip = (typeof VOCES !== 'undefined' && VOCES[k]) ? 'voces/' + k + '.mp3' + (typeof VOCES_V !== 'undefined' ? '?v=' + VOCES_V : '') : null;
       out.push({ t: t, clip: clip, voz: vt.voz, rate: pf.rate * rf, pitch: Math.max(.1, Math.min(2, vt.pitch * tf)), pausa: clip ? Math.round(pausa * .6) : pausa });
     });
     return out;
