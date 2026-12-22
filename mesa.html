@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Juegos de mesa · Familia</title>
-<link rel="stylesheet" href="mesa.css?v=202612221508">
+<link rel="stylesheet" href="mesa.css?v=202612221516">
 <style>
   .lista{display:grid;grid-template-columns:1fr;gap:10px;width:min(100%,420px)}
   .lista a{display:flex;align-items:center;gap:14px;text-decoration:none;color:#fff;padding:14px 16px;border-radius:16px;text-align:left;
@@ -31,11 +31,11 @@
 </div>
 <div id="app"></div>
 
-<script src="familia.js?v=202612221508"></script>
-<script src="voces/indice.js?v=202612221508"></script>
-<script src="conexion.js?v=202612221508"></script>
-<script src="mesa.js?v=202612221508"></script>
-<script src="piques.js?v=202612221508"></script>
+<script src="familia.js?v=202612221516"></script>
+<script src="voces/indice.js?v=202612221516"></script>
+<script src="conexion.js?v=202612221516"></script>
+<script src="mesa.js?v=202612221516"></script>
+<script src="piques.js?v=202612221516"></script>
 <script>
   // Desde la tele se vuelve a la pantalla de la tele
   var tele = /tele/.test(location.hash); try { tele = tele || sessionStorage.getItem('mesa-tele') === '1'; } catch (e) {}
@@ -50,8 +50,11 @@
     ['precio.html', '🛒', '¿Cuánto cuesta?', 'Adivina el precio de cosas navideñas sin pasarte'],
     ['bingo.html', '🎱', 'Bingo navideño', 'El presentador canta las bolas']
   ];
-  // solo con la tele: cada uno agita su móvil
-  if (tele) JUEGOS.splice(7, 0, ['cartas-tv.html?juego=renos', '🦌', 'Carrera de renos', 'Agita el móvil todo lo rápido que puedas'], ['cartas-tv.html?juego=impostor', '🤫', 'El impostor del belén', 'Todos tienen la palabra… menos uno']);
+  // Estos dos van con la tele y los móviles. En la tele o el ordenador se abre la partida; en un móvil, se entra con el código de la tele
+  var movil = !tele && Math.min(screen.width, screen.height) < 600;
+  JUEGOS.unshift(
+    [movil ? 'cartas-mando.html?j=impostor' : 'cartas-tv.html?juego=impostor', '🤫', 'El impostor del belén', movil ? '📺 Abridlo en la tele y entra aquí con el código' : 'Todos tienen la palabra… menos uno. Con los móviles'],
+    [movil ? 'cartas-mando.html?j=renos' : 'cartas-tv.html?juego=renos', '🦌', 'Carrera de renos', movil ? '📺 Abridla en la tele y entra aquí con el código' : 'Agita el móvil todo lo rápido que puedas']);
   mostrar('<div class="etq">JUEGOS DE MESA</div><h1>¿A qué jugamos?</h1>' +
     '<p class="peq">Jugad los que seáis, con invitados incluidos. Los huecos los puede llevar la máquina 🤖</p>' +
     '<nav class="lista">' + JUEGOS.map(function (g, i) {
