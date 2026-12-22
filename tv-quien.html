@@ -126,11 +126,11 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221611"></script>
-<script src="frases.js?v=202612221611"></script>
-<script src="voces/indice.js?v=202612221611"></script>
-<script src="conexion.js?v=202612221611"></script>
-<script src="piques.js?v=202612221611"></script>
+<script src="familia.js?v=202612221614"></script>
+<script src="frases.js?v=202612221614"></script>
+<script src="voces/indice.js?v=202612221614"></script>
+<script src="conexion.js?v=202612221614"></script>
+<script src="piques.js?v=202612221614"></script>
 <script>
 var app = document.getElementById('app');
 var cliente = null, temas = null, codigo = null;
@@ -203,9 +203,9 @@ function recibir(m) {
   if (!m || !m.cid) return;
   if (m.t === 'unir') {
     var p = porId(m.id); if (!p) return;
-    for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) return publicar();   // ya cogido
-    var nuevo = S.jug[m.cid] !== m.id;
-    if (S.f !== 'sala' && !S.jug[m.cid]) return publicar();                          // partida empezada
+    var vuelve = false; for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) { if (!m.vuelvo) return publicar(); delete S.jug[c]; vuelve = true; }   // «vuelvo»: se le cerró el móvil y recupera su sitio   // ya cogido
+    var nuevo = !vuelve && S.jug[m.cid] !== m.id;
+    if (S.f !== 'sala' && !S.jug[m.cid] && !vuelve) return publicar();                          // partida empezada
     S.jug[m.cid] = m.id;
     if (nuevo) narrar(azar(['¡' + p.nombre + ' se une a la partida! Un aplauso.', 'Ha llegado ' + p.nombre + '. Se nota el nivel.', p.nombre + ' está dentro. Esto se pone serio.']));
     publicar(); pintar();

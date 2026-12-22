@@ -75,8 +75,8 @@
 <div class="scan"></div>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612221611"></script>
-<script src="conexion.js?v=202612221611"></script>
+<script src="familia.js?v=202612221614"></script>
+<script src="conexion.js?v=202612221614"></script>
 <script>
 var app = document.getElementById('app');
 var cid = sessionStorage.getItem('mando_cid') || ('m' + Math.random().toString(36).slice(2, 10));
@@ -116,7 +116,9 @@ function entrar(c) {
   mostrar('<div class="etq">SALA ' + sala + '</div><h1>Conectando…</h1><div class="grande">📡</div>');
   temas = temasDe(sala);
   estadoConexion(false, 'Conectando…');
-  conectarBroker(brokerDe(sala), function (c2) {
+  var intentos = 0;
+  (function probar() { conectarBroker(brokerDe(sala), function (c2) {
+    if (!c2 && ++intentos < 3) return probar();   // el primer intento a veces tarda: se reintenta solo
     if (!c2) { estadoConexion(false, 'Sin conexión'); return pedirCodigo('No se ha podido conectar. ¿Hay internet?'); }
     cliente = c2;
     cliente.subscribe(temas.baja, { qos: 1 });
@@ -125,13 +127,13 @@ function entrar(c) {
     cliente.on('offline', function () { estadoConexion(false, 'Reconectando…'); });
     estadoConexion(true, 'Sala ' + sala);
     setTimeout(function () { if (!V) mostrar('<div class="etq">SALA ' + sala + '</div><h1>Buscando la tele…</h1><div class="grande">📺</div><p class="texto">Comprueba que la pantalla de la tele está abierta y que el código es correcto.</p><button class="boton" style="background:linear-gradient(180deg,#e9e3ff,#b9a7ff);box-shadow:0 5px 0 #5b4aa8" onclick="cambiarSala()">CAMBIAR CÓDIGO</button>'); }, 4000);
-  });
+  }); })();
 }
 function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('mando_sala'); pedirCodigo(); }
 
 function elegir(id) {
   miId = id; sessionStorage.setItem('mando_id_' + sala, id);
-  enviar({ t: 'unir', id: id });
+  enviar(msgUnir(id));
   ultimaClave = ''; pintar();
 }
 
@@ -141,7 +143,7 @@ function recibir(v) {
   if (vozMovil && v.narra && v.narra.n > ultimaNarracion) { ultimaNarracion = v.narra.n; Narrador.decir(v.narra.txt); }
   if (miId && v.jug[cid] !== miId) {
     var cogido = false; for (var c in v.jug) if (v.jug[c] === miId && c !== cid) cogido = true;
-    if (cogido) { miId = null; sessionStorage.removeItem('mando_id_' + sala); }
+    if (cogido && !pideVolver()) { miId = null; sessionStorage.removeItem('mando_id_' + sala); }
   }
   programarReenvio();
   pintar();
@@ -152,7 +154,7 @@ function programarReenvio() {
   clearInterval(reenvio); reenvio = null;
   if (!V || !miId) return;
   var pendiente = null;
-  if (V.jug[cid] !== miId) pendiente = { t: 'unir', id: miId };
+  if (V.jug[cid] !== miId) pendiente = msgUnir(miId);
   else if (V.f === 'votando' && window.miVoto && miVoto.ronda === V.ronda && V.votados.indexOf(miId) < 0) pendiente = { t: 'voto', a: miVoto.a, ronda: V.ronda };
   if (pendiente) reenvio = setInterval(function () { enviar(pendiente); }, 2000);
 }
@@ -170,16 +172,16 @@ function pintar() {
   var nJug = Object.keys(V.jug).length;
 
   if (!dentro) {
-    if (V.f !== 'sala' && !miId) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>Partida en marcha</h1><div class="grande">⏳</div><p class="texto">Espera a que acabe para unirte.</p>');
+    if (V.f !== 'sala' && !miId) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>Partida en marcha</h1>' + htmlVolver(valores(V.jug)));
     return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>¿Quién eres?</h1>' +
       '<div class="rejilla">' + FAMILIA.map(function (p) {
-        return '<button ' + (cogidos[p.id] ? 'disabled' : '') + ' onclick="elegir(\'' + p.id + '\')">' + av(p, 88) + p.nombre + (cogidos[p.id] ? '<small>Ya está cogido</small>' : '') + '</button>';
+        return '<button onclick="' + (cogidos[p.id] ? 'volverComo' : 'elegir') + '(\'' + p.id + '\')">' + av(p, 88) + p.nombre + (cogidos[p.id] ? '<small>Ya está cogido. ¿Eres tú?</small>' : '') + '</button>';
       }).join('') + '</div>' + (miId ? '<p class="texto">Entrando…</p>' : ''));
   }
   var yo = porId(miId);
   if (V.f === 'sala') {
     return mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(yo, 110) + '<h1>¡Estás dentro,<br>' + yo.nombre + '!</h1>' +
-      '<p class="texto">Jugadores: ' + nJug + ' de 4. Mira la tele 📺</p>' +
+      '<p class="texto">Jugadores: ' + nJug + ' de ' + FAMILIA.length + '. Mira la tele 📺</p>' +
       '<button class="boton" ' + (nJug < 1 ? 'disabled' : '') + ' onclick="elegirRondas()">' + (nJug < 1 ? 'FALTAN JUGADORES' : nJug < FAMILIA.length ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
       '<button class="boton" style="min-width:0;padding:10px 18px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;box-shadow:none" onclick="cambiarPersonaje()">Cambiar de personaje</button>');
   }

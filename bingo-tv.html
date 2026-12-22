@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo navideño · Tele</title>
-<link rel="stylesheet" href="bingo.css?v=202612221611">
+<link rel="stylesheet" href="bingo.css?v=202612221614">
 <style>
   :root{--u:1vw}
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
@@ -80,13 +80,13 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221611"></script>
-<script src="voces/indice.js?v=202612221611"></script>
-<script src="conexion.js?v=202612221611"></script>
-<script src="mesa-frases.js?v=202612221611"></script>
-<script src="bingo-comun.js?v=202612221611"></script>
-<script src="bingo-frases.js?v=202612221611"></script>
-<script src="piques.js?v=202612221611"></script>
+<script src="familia.js?v=202612221614"></script>
+<script src="voces/indice.js?v=202612221614"></script>
+<script src="conexion.js?v=202612221614"></script>
+<script src="mesa-frases.js?v=202612221614"></script>
+<script src="bingo-comun.js?v=202612221614"></script>
+<script src="bingo-frases.js?v=202612221614"></script>
+<script src="piques.js?v=202612221614"></script>
 <script>
 /* BINGO EN LA TELE: la tele es el bombo y no enseña los cartones de nadie.
    Cada móvil se une con el código, elige personaje y coge los cartones que quiera.
@@ -140,9 +140,9 @@ function recibir(m) {
   if (m.t === 'unir') {
     invitadoDe(m);
     var p = porId(m.id); if (!p) return;
-    for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) return publicar();
+    var vuelve = false; for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) { if (!m.vuelvo) return publicar(); delete S.jug[c]; vuelve = true; }   // «vuelvo»: se le cerró el móvil y recupera su sitio
     if (S.f !== 'sala' && !S.jug[m.cid] && !nCartones(m.id)) return publicar();   // en juego solo vuelve quien ya tenía cartones
-    var nuevo = S.jug[m.cid] !== m.id;
+    var nuevo = !vuelve && S.jug[m.cid] !== m.id;
     S.jug[m.cid] = m.id;
     if (!nCartones(m.id)) S.cartones[m.id] = [codigoCarton()];
     if (nuevo && S.f === 'sala') narrar('¡' + p.nombre + ' se une a la partida! Un aplauso.');

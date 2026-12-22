@@ -32,6 +32,28 @@ function htmlTele() {
     '<p class="texto" style="font-size:13px;opacity:.65">Guárdala en favoritos de la tele y la próxima vez es un clic. Ahí se elige el juego con el mando.</p>';
 }
 
+/* RECUPERAR EL SITIO: si a alguien se le cierra la página del móvil a mitad de partida, toca su personaje y sigue donde estaba.
+   Lo usan todos los mandos; la tele, al recibir «vuelvo», cambia el móvil viejo por el nuevo. */
+var vuelvo = 0;   // hora a la que he pedido recuperar mi sitio
+function pideVolver() { return Date.now() - vuelvo < 8000; }
+function msgUnir(id) { var m = { t: 'unir', id: id }; if (pideVolver()) m.vuelvo = 1; return typeof unirCon === 'function' ? unirCon(id, m) : m; }
+function cerrarVolver() { var d = document.getElementById('volver'); if (d) d.parentNode.removeChild(d); }
+function siSoyYo(id) { cerrarVolver(); vuelvo = Date.now(); elegir(id); }
+function volverComo(id) {   // va por encima de la página, para que no se borre si la tele manda novedades
+  cerrarVolver();
+  var p = porId(id), d = document.createElement('div'); d.id = 'volver';
+  d.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;z-index:999;background:rgba(8,2,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center';
+  d.innerHTML = av(p, 110) + '<h1>¿Eres ' + p.nombre + '?</h1><p class="texto">Si se te ha cerrado la página, recuperas tu sitio en este móvil. Si no eres tú… ¡no hagas trampas! 😏</p>' +
+    '<button class="boton" onclick="siSoyYo(\'' + id + '\')">SÍ, SOY YO</button><button class="boton sec" onclick="cerrarVolver()">No</button>';
+  document.body.appendChild(d);
+}
+function htmlVolver(ids) {
+  var ya = {};
+  return '<p class="texto">¿Estabas jugando y se te ha cerrado? Toca tu personaje. Si no, espera a la siguiente.</p><div class="rejilla">' + ids.filter(function (id) { return porId(id) && !ya[id] && (ya[id] = 1); }).map(function (id) {
+    return '<button onclick="volverComo(\'' + id + '\')">' + av(porId(id), 84) + porId(id).nombre + '</button>'; }).join('') + '</div>';
+}
+function valores(o) { var l = []; for (var k in o) l.push(o[k]); return l; }
+
 /* Conecta al servidor b. cb(cliente) si conecta; cb(null) si no lo consigue en 8 s. */
 function conectarBroker(b, cb) {
   var listo = false;

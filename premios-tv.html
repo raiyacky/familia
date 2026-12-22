@@ -113,11 +113,11 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221611"></script>
-<script src="premios-datos.js?v=202612221611"></script>
-<script src="voces/indice.js?v=202612221611"></script>
-<script src="conexion.js?v=202612221611"></script>
-<script src="piques.js?v=202612221611"></script>
+<script src="familia.js?v=202612221614"></script>
+<script src="premios-datos.js?v=202612221614"></script>
+<script src="voces/indice.js?v=202612221614"></script>
+<script src="conexion.js?v=202612221614"></script>
+<script src="piques.js?v=202612221614"></script>
 <script>
 var app = document.getElementById('app');
 var cliente = null, temas = null, codigo = null, vozTele = true;
@@ -169,9 +169,9 @@ function recibir(m) {
   if (!m || !m.cid) return;
   if (m.t === 'unir') {
     var p = porId(m.id); if (!p) return;
-    for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) return publicar();
-    if (S.f !== 'sala' && !S.jug[m.cid]) return publicar();
-    var nuevo = S.jug[m.cid] !== m.id;
+    var vuelve = false; for (var c in S.jug) if (S.jug[c] === m.id && c !== m.cid) { if (!m.vuelvo) return publicar(); delete S.jug[c]; vuelve = true; }   // «vuelvo»: se le cerró el móvil y recupera su sitio
+    if (S.f !== 'sala' && !S.jug[m.cid] && !vuelve) return publicar();
+    var nuevo = !vuelve && S.jug[m.cid] !== m.id;
     S.jug[m.cid] = m.id;
     if (nuevo) narrar(azarDe([p.nombre + ' llega a la alfombra roja. ¡Qué elegancia!', 'Ojo, que acaba de llegar ' + p.nombre + '. Flashes, por favor.', '¡' + p.nombre + ' pisa la alfombra roja! Y viene con hambre de premio.']));
     publicar(); pintar();

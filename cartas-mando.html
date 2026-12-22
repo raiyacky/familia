@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612221611">
+<link rel="stylesheet" href="mesa.css?v=202612221614">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -78,14 +78,14 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612221611"></script>
-<script src="conexion.js?v=202612221611"></script>
-<script src="mesa-frases.js?v=202612221611"></script>
-<script src="mesa.js?v=202612221611"></script>
-<script src="cartas-motor.js?v=202612221611"></script>
-<script src="precio-datos.js?v=202612221611"></script>
-<script src="impostor-datos.js?v=202612221611"></script>
-<script src="renos-datos.js?v=202612221611"></script>
+<script src="familia.js?v=202612221614"></script>
+<script src="conexion.js?v=202612221614"></script>
+<script src="mesa-frases.js?v=202612221614"></script>
+<script src="mesa.js?v=202612221614"></script>
+<script src="cartas-motor.js?v=202612221614"></script>
+<script src="precio-datos.js?v=202612221614"></script>
+<script src="impostor-datos.js?v=202612221614"></script>
+<script src="renos-datos.js?v=202612221614"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -128,17 +128,11 @@ function entrar(c) {
   }); })();
 }
 function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('cm_sala'); pedirCodigo(); }
-var vuelvo = 0;   // hora a la que he pedido recuperar mi sitio
-function pedirSitio() { var m = { t: 'unir', id: miId }; if (Date.now() - vuelvo < 8000) m.vuelvo = 1; enviar(unirCon(miId, m)); }
-function volverComo(id) {
-  var p = porId(id);
-  mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(p, 110) + '<h1>¿Eres ' + p.nombre + '?</h1><p class="texto">Si se te ha cerrado la página, recuperas tu sitio en este móvil. Si no eres tú… ¡no hagas trampas! 😏</p><button class="boton" onclick="vuelvo=Date.now();elegir(\'' + id + '\')">SÍ, SOY YO</button><button class="boton sec" onclick="ultimaClave=\'\';pintar()">No</button>');
-}
 function elegir(id) {
   if (miId && miId !== id && cliente) cliente.unsubscribe(temas.baja + '/' + miId);
   miId = id; PR = null; sessionStorage.setItem('cm_id_' + sala, id);
   cliente.subscribe(temas.baja + '/' + id, { qos: 1 });
-  pedirSitio(); ultimaClave = ''; pintar();
+  enviar(msgUnir(miId)); ultimaClave = ''; pintar();
 }
 function cambiarPersonaje() { enviar({ t: 'salir' }); if (cliente && miId) cliente.unsubscribe(temas.baja + '/' + miId); miId = null; PR = null; sessionStorage.removeItem('cm_id_' + sala); ultimaClave = ''; pintar(); }
 
@@ -149,8 +143,8 @@ function recibir(v) {
   clearInterval(reenvio);
   // mi personaje lo lleva ya otro móvil: lo suelto (si no, los dos se lo estarían pidiendo a la tele sin parar)
   var otro = false; for (var c in V.jug) if (V.jug[c] === miId && c !== cid) otro = true;
-  if (miId && otro && Date.now() - vuelvo > 8000) { if (cliente) cliente.unsubscribe(temas.baja + '/' + miId); miId = null; PR = null; sessionStorage.removeItem('cm_id_' + sala); ultimaClave = ''; }
-  if (miId && V.jug[cid] !== miId) { if (!otro) pedirSitio(); reenvio = setInterval(function () { if (miId && V && V.jug[cid] !== miId) pedirSitio(); else clearInterval(reenvio); }, 2000); }
+  if (miId && otro && !pideVolver()) { if (cliente) cliente.unsubscribe(temas.baja + '/' + miId); miId = null; PR = null; sessionStorage.removeItem('cm_id_' + sala); ultimaClave = ''; }
+  if (miId && V.jug[cid] !== miId) { if (!otro) enviar(msgUnir(miId)); reenvio = setInterval(function () { if (miId && V && V.jug[cid] !== miId) enviar(msgUnir(miId)); else clearInterval(reenvio); }, 2000); }
   pintar();
 }
 
@@ -174,7 +168,7 @@ function pintar() {
 
   if (!dentro) {
     var enPartida = V.f !== 'sala' && V.pub && V.pub.jug.some(function (j) { return j.id === miId && !j.maquina; });
-    if (V.f !== 'sala' && !enPartida) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>La partida ya ha empezado</h1><p class="texto">¿Estabas jugando y se te ha cerrado? Toca tu personaje. Si no, espera a la siguiente.</p><div class="rejilla">' + (V.pub ? V.pub.jug.filter(function (j) { return !j.maquina && porId(j.id); }).map(function (j) { return '<button onclick="volverComo(\'' + j.id + '\')">' + av(porId(j.id), 84) + porId(j.id).nombre + '</button>'; }).join('') : '') + '</div>');
+    if (V.f !== 'sala' && !enPartida) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>La partida ya ha empezado</h1>' + htmlVolver(V.pub ? V.pub.jug.filter(function (j) { return !j.maquina; }).map(function (j) { return j.id; }) : []));
     if (miId && enPartida) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>Volviendo a la mesa…</h1><div class="grande">📡</div>');
     return mostrar('<div class="etq">SALA ' + V.sala + ' · ' + titulo + '</div><h1>¿Quién eres?</h1><div class="rejilla">' + J.map(function (p) {
       return '<button ' + 'onclick="' + (cogidos[p.id] ? 'volverComo' : 'elegir') + '(\'' + p.id + '\')">' + av(p, 84) + p.nombre + (cogidos[p.id] ? '<small>Ya está cogido. ¿Eres tú?</small>' : V.maq[p.id] ? '<small>Ahora juega la máquina</small>' : '') + '</button>';
