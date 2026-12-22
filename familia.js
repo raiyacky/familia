@@ -5,7 +5,7 @@ const FAMILIA = [
   { id: "reina",     nombre: "La Reina",       corto: "Mamá",          img: "img/reina.png",       color: "#ff8fb1", cara: { x: .57, y: .15 } },
   { id: "dictadora", nombre: "La Dictadora",   corto: "La Dictadora",  img: "img/dictadora.png",   color: "#e9c46a", cara: { x: .47, y: .16 } },
   { id: "player404", nombre: "Player 404",     corto: "Player 404",    img: "img/player404.png",   color: "#39ff88", cara: { x: .51, y: .15 } },
-  { id: "juanjo",    nombre: "Juanjo",         corto: "Tío Juanjo",    img: "img/juanjo.png",      color: "#ff9f2e", cara: { x: .51, y: .18 } },
+  { id: "juanjo",    nombre: "Juanjo",         corto: "Tío Juanjo",    img: "img/juanjo.png",      color: "#ff9f2e", cara: { x: .53, y: .205, zoom: 2.6 } },
 ];
 
 /* Lo que dice cada uno, con su propia voz, cuando le toca ganar en los juegos */
@@ -19,7 +19,7 @@ const REACCIONES = {
 function reaccionDe(id) { const r = REACCIONES[id] || []; return typeof sinRepetir === 'function' ? sinRepetir(r) : r[Math.floor(Math.random() * r.length)]; }
 
 /* Estilo para un avatar redondo centrado en la cara */
-function estiloAvatar(p, zoom = 3.2) {
+function estiloAvatar(p, zoom = p.cara.zoom || 3.2) {
   if (p.invitado) return `background-image:url('${p.img}');background-size:100% 100%;background-position:center;--c:${p.color}`;
   const px = ((p.cara.x * zoom - .5) / (zoom - 1)) * 100;
   const alto = zoom * 1.5;                       // las imágenes son 2:3
