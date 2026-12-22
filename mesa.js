@@ -55,7 +55,7 @@ var Mesa = {
       '<div class="inv-nuevo"><input id="invNombre" maxlength="18" placeholder="Nombre del invitado" onkeydown="if(event.keyCode===13){Mesa.nuevoInvitado();event.stopPropagation();}">' +
         '<button class="boton sec" onclick="Mesa.nuevoInvitado()">➕ Añadir invitado</button></div>' +
       (o.max && n > o.max ? '<p class="peq" style="color:#ff9a9a">En este juego caben como mucho ' + o.max + ' jugadores: quita a alguien (✖)</p>' : '') +
-      (o.max && n === o.max && J.length > o.max ? '<button class="boton sec" onclick="Mesa.rotar()">☕ Que descanse otro</button>' : '') +
+      (Mesa.sobra() ? '<button class="boton sec" onclick="Mesa.rotar()">☕ Que descanse otro</button>' : '') +
       '<p class="peq">👤 juega una persona · 🤖 juega la máquina · ✖ no juega. ' + (o.min > 1 ? 'Hacen falta ' + o.min + ' jugadores como mínimo.' : 'Se puede jugar solo.') + '</p>' +
       (o.extra ? o.extra() : '') +
       (o.tele ? '<a class="boton sec" href="' + o.tele + '">📺 ¿Jugáis con la tele? Únete con el código</a>' : '') +
@@ -75,9 +75,14 @@ var Mesa = {
     Mesa.pintarInicio();
     if (foco) { var b = app.querySelector('[onclick="' + foco + '"]'); if (b) b.focus(); }
   },
+  /* ¿Hay más gente que sitios y alguien descansando? */
+  sobra: function () { return !!Mesa.o.max && J.length > Mesa.o.max && Mesa.cuantos() === Mesa.o.max; },
+  otraRotando: function () { decir(MF.revancha[0]); Mesa.rotar(); Mesa.empezar(); },
   /* En los juegos de 4: entra el primero que descansaba y descansa el siguiente de la lista */
   rotar: function () {
-    var i = 0; while (Mesa.roles[J[i].id] !== 'fuera') i++;
+    if (!Mesa.sobra()) return;
+    var esta = function (x) { return Mesa.roles[J[(x + J.length) % J.length].id] === 'fuera'; }, i = 0;
+    while (!esta(i) || esta(i - 1)) i++;   // el que lleva más tiempo descansando
     var k = i; do { k = (k + 1) % J.length; } while (Mesa.roles[J[k].id] === 'fuera');
     Mesa.roles[J[i].id] = 'humano'; Mesa.roles[J[k].id] = 'fuera'; Mesa.pintarInicio();
   },
@@ -162,6 +167,7 @@ var Mesa = {
     mostrar('<div class="etq">FIN DE LA PARTIDA</div><div class="cuerpos"><img src="' + p.img + '" style="--c:' + p.color + '"></div>' +
       '<h1>¡Gana ' + p.nombre + '!</h1>' + (detalle || '') +
       '<div class="botones"><button class="boton" autofocus onclick="Mesa.otra()">OTRA PARTIDA</button>' +
+      (Mesa.sobra() ? '<button class="boton sec" onclick="Mesa.otraRotando()">☕ OTRA, Y DESCANSA OTRO</button>' : '') +
       '<a class="boton sec" href="mesa.html">← JUEGOS</a></div>');
     Mesa._otra = otra;
     confeti([p.color], 220);

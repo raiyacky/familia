@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mi dado</title>
-<link rel="stylesheet" href="mesa.css?v=202612221412">
+<link rel="stylesheet" href="mesa.css?v=202612221426">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -42,10 +42,10 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612221412"></script>
-<script src="conexion.js?v=202612221412"></script>
-<script src="mesa-frases.js?v=202612221412"></script>
-<script src="mesa.js?v=202612221412"></script>
+<script src="familia.js?v=202612221426"></script>
+<script src="conexion.js?v=202612221426"></script>
+<script src="mesa-frases.js?v=202612221426"></script>
+<script src="mesa.js?v=202612221426"></script>
 <script>
 /* MI DADO: el móvil hace de dado (y en el Parchís, de mano para elegir ficha). El tablero y el sonido van en la tele. */
 voz = false;
@@ -120,31 +120,39 @@ if (sessionStorage.getItem('dm_agitar') === '1') agitar = true;
 function pintar() {
   if (!V || animando) return;
   var humanos = V.jug.filter(function (j) { return !j.maquina; }).map(function (j) { return j.id; });
-  if (miId && humanos.indexOf(miId) < 0 && V.f !== 'inicio') miId = null;
+  var esMaquina = function (id) { return V.jug.some(function (j) { return j.id === id && j.maquina; }); };
+  if (miId && esMaquina(miId) && V.f !== 'inicio') miId = null;
+  var descanso = miId && V.jug.length && humanos.indexOf(miId) < 0 && !esMaquina(miId);   // en el parchís caben 4: el quinto descansa
   var sinV = {}; for (var k in V) if (k !== 'v') sinV[k] = V[k];
   var clave = JSON.stringify([sinV, miId, agitar, dadoVisto]);
   if (clave === ultimaClave) return; ultimaClave = clave;
   var titulo = NOMBRE_JUEGO[V.juego] || '🎲';
 
   if (!miId) {
-    var lista = V.f === 'inicio' ? J.filter(function (p) { return humanos.indexOf(p.id) >= 0 || !V.jug.length; }) : J.filter(function (p) { return humanos.indexOf(p.id) >= 0; });
+    var lista = J.filter(function (p) { return !esMaquina(p.id); });
     if (!lista.length) lista = J;
     return mostrar('<div class="etq">SALA ' + sala + ' · ' + titulo + '</div><h1>¿Quién eres?</h1><div class="rejilla">' + lista.map(function (p) {
       return '<button onclick="soy(\'' + p.id + '\')">' + av(p, 84) + p.nombre + '</button>';
     }).join('') + '</div><p class="peq">Si alguien juega con «máquina», no sale aquí</p>');
   }
   var yo = porId(miId);
+  var bRotar = V.sobra ? '<button class="boton sec" onclick="enviar({t:\'rotar\'})">☕ ' + (V.f === 'fin' ? 'OTRA, Y DESCANSA OTRO' : 'Que descanse otro') + '</button>' : '';
+  if (descanso && V.f !== 'fin') {
+    return mostrar('<div class="etq">SALA ' + sala + ' · ' + titulo + '</div>' + av(yo, 90) + '<h1>Esta partida descansas</h1><div class="grande">☕</div>' +
+      '<p class="texto">En este juego caben cuatro. Mira la tele… y mete cizaña 😏</p>' + (V.f === 'inicio' ? bRotar : '') +
+      '<button class="boton sec" onclick="cambiar()">No soy ' + yo.nombre + '</button>');
+  }
   if (V.f === 'inicio') {
     return mostrar('<div class="etq">SALA ' + sala + ' · ' + titulo + '</div>' + av(yo, 80) + '<h1>¡Hola, ' + yo.nombre + '!</h1>' +
       '<p class="texto">Cuando empiece la partida, tirarás el dado desde aquí. El tablero se ve en la pantalla grande 📺</p>' +
-      '<button class="boton" ' + (V.puedeEmpezar ? '' : 'disabled') + ' onclick="enviar({t:\'empezar\'})">' + (V.puedeEmpezar ? '¡A JUGAR!' : 'Elegid jugadores en la pantalla') + '</button>' +
+      '<button class="boton" ' + (V.puedeEmpezar ? '' : 'disabled') + ' onclick="enviar({t:\'empezar\'})">' + (V.puedeEmpezar ? '¡A JUGAR!' : 'Elegid jugadores en la pantalla') + '</button>' + bRotar +
       '<button class="boton sec" onclick="cambiar()">No soy ' + yo.nombre + '</button>', 'arriba');
   }
   if (V.f === 'fin') {
     var g = porId(V.ganador);
     if (V.ganador === miId) confeti([yo.color], 200);
     return mostrar('<div class="etq">FIN DE LA PARTIDA</div>' + av(g, 110) + '<h1>' + (V.ganador === miId ? '¡Has ganado!' : '¡Gana ' + g.nombre + '!') + '</h1>' +
-      '<button class="boton" onclick="enviar({t:\'otra\'})">🔁 OTRA PARTIDA</button>');
+      '<button class="boton" onclick="enviar({t:\'otra\'})">🔁 OTRA PARTIDA</button>' + bRotar);
   }
   var mio = V.t === miId, a = porId(V.t), h = '';
   h += '<div class="etq">' + titulo + ' · ' + yo.nombre + '</div>';

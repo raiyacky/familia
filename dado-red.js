@@ -54,7 +54,7 @@ var DadoRed = {
       '<div class="cod">' + DadoRed.codigo + '</div></div></div>';
   },
   estado: function () {
-    var e = { juego: DadoRed.o.juego, inv: invitadosPublicos(), f: Mesa.fase || 'inicio', jug: Mesa.fase === 'inicio' ? [] : Mesa.jugadores, ganador: Mesa.ganadorId || null, rodando: Mesa.rodando, sale: Mesa.rodando ? Mesa.sale : null };
+    var e = { juego: DadoRed.o.juego, inv: invitadosPublicos(), f: Mesa.fase || 'inicio', jug: Mesa.fase === 'inicio' ? [] : Mesa.jugadores, ganador: Mesa.ganadorId || null, sobra: Mesa.sobra(), rodando: Mesa.rodando, sale: Mesa.rodando ? Mesa.sale : null };
     if (Mesa.fase === 'inicio') {
       var n = Mesa.cuantos(), h = Mesa.cuantos('humano');
       e.jug = J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return { id: p.id, maquina: Mesa.roles[p.id] === 'maquina' }; });
@@ -75,6 +75,8 @@ var DadoRed = {
     var e = DadoRed.estado();
     if (m.t === 'empezar' && e.f === 'inicio' && e.puedeEmpezar) return Mesa.empezar();
     if (m.t === 'otra' && e.f === 'fin') return Mesa.otra();
+    if (m.t === 'rotar' && e.sobra && e.f === 'inicio') return Mesa.rotar();
+    if (m.t === 'rotar' && e.sobra && e.f === 'fin') return Mesa.otraRotando();
     if (e.f !== 'juego' || m.id !== e.t) return;   // solo puede tirar a quien le toca
     if (m.t === 'tirar' && e.accion === 'tirar') DadoRed.o.tirar();
     if (m.t === 'elegir' && e.accion === 'elegir') DadoRed.o.elegir(m.i);
