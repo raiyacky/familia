@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612221551">
+<link rel="stylesheet" href="mesa.css?v=202612221559">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -134,16 +134,16 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221551"></script>
-<script src="voces/indice.js?v=202612221551"></script>
-<script src="conexion.js?v=202612221551"></script>
-<script src="mesa-frases.js?v=202612221551"></script>
-<script src="mesa.js?v=202612221551"></script>
-<script src="cartas-motor.js?v=202612221551"></script>
-<script src="precio-datos.js?v=202612221551"></script>
-<script src="impostor-datos.js?v=202612221551"></script>
-<script src="renos-datos.js?v=202612221551"></script>
-<script src="piques.js?v=202612221551"></script>
+<script src="familia.js?v=202612221559"></script>
+<script src="voces/indice.js?v=202612221559"></script>
+<script src="conexion.js?v=202612221559"></script>
+<script src="mesa-frases.js?v=202612221559"></script>
+<script src="mesa.js?v=202612221559"></script>
+<script src="cartas-motor.js?v=202612221559"></script>
+<script src="precio-datos.js?v=202612221559"></script>
+<script src="impostor-datos.js?v=202612221559"></script>
+<script src="renos-datos.js?v=202612221559"></script>
+<script src="piques.js?v=202612221559"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
@@ -408,34 +408,39 @@ function mesaImpostor(U) {
   var P = MOTOR.impostor.publico(), r = P.res, va = P.orden.indexOf(P.t);
   var boton = function (f, t, sec) { return '<button class="boton' + (sec ? ' sec' : '') + '"' + (sec ? '' : ' autofocus') + ' onclick="MOTOR.impostor.' + f + '()">' + t + '</button>'; };
   var fichas = function (texto, resalta) {
-    return '<div class="sitios">' + P.orden.map(function (id, i) {
-      var p = porId(id), j = P.jug.filter(function (x) { return x.id === id; })[0], si = resalta && resalta(j);
-      return '<div class="sitio dentro" style="--c:' + p.color + (si ? ';background:rgba(125,255,179,.22);box-shadow:0 0 0 calc(.35*var(--u)) #7dffb3' : resalta ? ';opacity:.65' : '') + '"><b style="font-size:calc(2.4*var(--u));color:#ffd36b">' + (i + 1) + 'º</b>' + av(p, Math.round(7 * U)) + '<b>' + p.nombre + (j.maquina ? ' 🤖' : '') + '</b><span>' + texto(j, i) + '</span></div>';
+    return '<div class="sitios">' + P.orden.concat(P.elim).map(function (id, i) {
+      var p = porId(id), j = P.jug.filter(function (x) { return x.id === id; })[0], si = resalta && resalta(j), fuera = P.elim.indexOf(id) >= 0;
+      return '<div class="sitio dentro" style="--c:' + p.color + (si ? ';background:rgba(125,255,179,.22);box-shadow:0 0 0 calc(.35*var(--u)) #7dffb3' : fuera ? ';opacity:.4;filter:grayscale(1)' : resalta ? ';opacity:.75' : '') + '"><b style="font-size:calc(2.4*var(--u));color:#ffd36b">' + (fuera ? '❌' : i + 1 + 'º') + '</b>' + av(p, Math.round(7 * U)) + '<b>' + p.nombre + (j.maquina ? ' 🤖' : '') + '</b><span>' + (fuera && !(P.nada && P.nada.quien[id]) ? 'Eliminado' : texto(j, i)) + '</span></div>';
     }).join('') + '</div>';
   };
+  var votosDe = function (j) { var n = P.nada.votos[j.id] || 0; return '<b style="color:#ffd36b">🗳️ ' + n + (n === 1 ? ' voto' : ' votos') + '</b><br>' + (P.nada.quien[j.id] ? '👉 Vota a ' + porId(P.nada.quien[j.id]).nombre : ''); };
   var h = '<section style="gap:calc(1.1*var(--u))"><div class="etq">🤫 RONDA ' + P.ronda + (P.sinPista ? ' · 🙈 SIN PISTA' : ' · 💡 CON PISTA') + '</div>';
-  var pie = '<p class="peq">Si le pilláis, +2 a quien le haya votado · Si adivina la palabra u os rendís, +3 para el impostor</p></section>';
+  var pie = '<p class="peq">Si le pilláis, +2 a quien le haya votado · Si adivina la palabra, os rendís o solo quedáis dos, +3 para el impostor</p></section>';
   if (P.fase === 'revelar' && r) {
     var ip = porId(r.imp);
-    return h + '<div class="estado">' + (r.pillado && r.acierta ? '🤯 ¡Pillado… pero ha adivinado la palabra!' : r.pillado ? '🕵️ ¡Impostor pillado!' : r.acierta ? '😈 ¡El impostor ha adivinado la palabra!' : '🏳️ Os rendís: ¡gana el impostor!') + '</div>' + av(ip, Math.round(8 * U)) +
+    return h + '<div class="estado">' + (r.pillado && r.acierta ? '🤯 ¡Pillado… pero ha adivinado la palabra!' : r.pillado ? '🕵️ ¡Impostor pillado!' : r.acierta ? '😈 ¡El impostor ha adivinado la palabra!' : r.dos ? '😈 Solo quedan dos: ¡gana el impostor!' : '🏳️ Os rendís: ¡gana el impostor!') + '</div>' + av(ip, Math.round(8 * U)) +
       '<h1>El impostor era ' + ip.nombre + '</h1><p class="texto">La palabra era</p><div class="palabra-tv">' + r.palabra + '</div>' +
       '<div class="botones">' + r.filas.slice().sort(function (a, b) { return b.total - a.total; }).map(function (f) { return '<span class="pista-tv llena" style="padding:.5em .8em">' + porId(f.id).nombre + (f.id === r.imp ? ' 🤫' : '') + ' · ' + f.total + (f.pts ? ' <small style="color:#7dffb3">+' + f.pts + '</small>' : '') + '</span>'; }).join('') + '</div>' +
+      (P.nada ? '<p class="peq">🗳️ ' + Object.keys(P.nada.quien).map(function (id) { return porId(id).nombre + ' 👉 ' + porId(P.nada.quien[id]).nombre; }).join(' · ') + '</p>' : '') +
       '<div class="botones">' + boton('tras', '🔁 OTRA PALABRA') + boton('acabar', '🏁 ACABAR', true) + '</div></section>';
   }
-  if (P.fase === 'sigue') {
-    var ac = P.nada.acus && porId(P.nada.acus);
-    return h + '<div class="estado">' + (ac ? '😬 ' + ac.nombre + ' NO es el impostor' : '🤝 No os ponéis de acuerdo') + '</div>' + fichas(function (j) { var n = P.nada.votos[j.id] || 0; return '🗳️ ' + n + (n === 1 ? ' voto' : ' votos'); }) +
-      '<h1>El impostor sigue entre vosotros…</h1><p class="texto">Misma palabra, otra ronda de pistas</p><div class="botones">' + boton('seguir', '🔁 SEGUIMOS') + boton('rendirse', '🏳️ Nos rendimos: ¿quién era?', true) + '</div></section>';
+  if (P.nada) {   // recuento, empate o eliminado: siempre con los votos a la vista
+    var ac = P.nada.acus && porId(P.nada.acus), emp = P.fase === 'empate', nom = function (id) { return porId(id).nombre; };
+    var lista = P.nada.mas.map(nom), entre = lista.slice(0, -1).join(', ') + ' y ' + lista[lista.length - 1];
+    return h + '<div class="estado">' + (P.fase === 'recuento' ? '🗳️ La votación: ¿quién ha señalado a quién?' : emp ? '🤝 ¡Empate entre ' + entre + '!' : '❌ ' + ac.nombre + ' NO era el impostor: ¡eliminado de la partida!') + '</div>' +
+      fichas(votosDe, function (j) { return P.nada.mas.indexOf(j.id) >= 0; }) +
+      (P.fase === 'recuento' ? '' : emp ? '<p class="texto">Que se defiendan… y se vota otra vez, solo entre ellos</p><div class="botones">' + boton('desempatar', '🗳️ VOLVER A VOTAR') + boton('rendirse', '🏳️ Nos rendimos: ¿quién era?', true) + '</div>' :
+        '<h1>El impostor sigue entre vosotros…</h1><p class="texto">Quedáis ' + P.orden.length + '. Misma palabra, otra ronda de pistas</p><div class="botones">' + boton('seguir', '🔁 SEGUIMOS') + boton('rendirse', '🏳️ Nos rendimos: ¿quién era?', true) + '</div>') + '</section>';
   }
   if (P.fase === 'palabra') return h + '<div class="estado">🤫 Mirad vuestra palabra en el móvil… ¡sin que nadie la vea!</div>' + fichas(function (j) { return j.visto ? '✅ Vista' : '👀 Por mirar'; }) + pie;
-  if (P.fase === 'votar') return h + '<div class="estado">🗳️ ¿Quién es el impostor? Votad en secreto en el móvil</div>' + fichas(function (j) { return j.votado ? '✅ Ha votado' : '🤔 Pensando…'; }) + '<p class="texto">El impostor también vota… y si cree que sabe la palabra, la escribe</p>' + pie;
+  if (P.fase === 'votar') return h + '<div class="estado">' + (P.desempate ? '🗳️ Desempate: ' + P.cand.map(function (id) { return porId(id).nombre; }).join(' o ') + '. Votad en el móvil' : '🗳️ ¿Quién es el impostor? Votad en secreto en el móvil') + '</div>' + fichas(function (j) { return j.votado ? '✅ Ha votado' : '🤔 Pensando…'; }) + (P.desempate ? '' : '<p class="texto">El impostor también vota… y si cree que sabe la palabra, la escribe</p>') + pie;
   if (P.persona) return h + '<div class="estado">💬 Le toca a ' + porId(P.t).nombre + ': una pista en voz alta</div>' + fichas(function (j, i) { return j.id === P.t ? '💬 ¡Le toca!' : i < va ? '✅ Ya ha hablado' : 'Espera'; }, function (j) { return j.id === P.t; }) + boton('siguiente', 'SIGUIENTE ▶') + pie;
   // con máquinas: las pistas se escriben y se ven aquí (las tres últimas rondas)
   var desde = Math.max(0, P.ronda - 3);
-  return h + '<div class="estado">✍️ ' + porId(P.t).nombre + ' escribe su pista en el móvil…</div><div class="pistas-tv">' + P.orden.map(function (id) {
+  return h + '<div class="estado">✍️ ' + porId(P.t).nombre + ' escribe su pista en el móvil…</div><div class="pistas-tv">' + P.orden.concat(P.elim).map(function (id) {
     var j = P.jug.filter(function (x) { return x.id === id; })[0], p = porId(id), cajas = '';
     for (var v = desde; v < P.ronda; v++) cajas += '<span class="pista-tv' + (j.pistas[v] ? ' llena' : '') + '">' + (j.pistas[v] || (P.t === id && j.pistas.length === v ? '✍️…' : '')) + '</span>';
-    return '<div class="fila-imp' + (P.t === id ? ' turno' : '') + '" style="--c:' + p.color + '">' + av(p, Math.round(4 * U)) + '<b>' + p.nombre + (j.maquina ? ' 🤖' : '') + '<small>' + j.pts + ' pts</small></b>' + cajas + '</div>';
+    return '<div class="fila-imp' + (P.t === id ? ' turno' : '') + '" style="--c:' + p.color + (P.elim.indexOf(id) >= 0 ? ';opacity:.4;filter:grayscale(1)' : '') + '">' + av(p, Math.round(4 * U)) + '<b>' + p.nombre + (j.maquina ? ' 🤖' : '') + '<small>' + j.pts + ' pts</small></b>' + cajas + '</div>';
   }).join('') + '</div>' + pie;
 }
 function mesaRenos(U) {
