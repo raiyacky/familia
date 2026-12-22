@@ -77,14 +77,14 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612171644"></script>
-<script src="premios-datos.js?v=202612171644"></script>
-<script src="voces/indice.js?v=202612171644"></script>
-<script src="conexion.js?v=202612171644"></script>
+<script src="familia.js?v=202612221354"></script>
+<script src="premios-datos.js?v=202612221354"></script>
+<script src="voces/indice.js?v=202612221354"></script>
+<script src="conexion.js?v=202612221354"></script>
 <script>
 var app = document.getElementById('app');
 var J = FAMILIA, voz = true;
-var juegan = J.map(function (p) { return p.id; });   // quién vota (1 a 4)
+var juegan = J.map(function (p) { return p.id; });   // quién vota (1 a 5)
 var G = null;   // { turno, votos:{id:{cat:id}}, cat, actual:{}, rec, i }
 
 function porId(id) { for (var i = 0; i < J.length; i++) if (J[i].id === id) return J[i]; return null; }

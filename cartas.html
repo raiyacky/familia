@@ -171,6 +171,16 @@
     --metal-titulo:linear-gradient(180deg,#fff 0%,#fff 40%,#ffb3b7 65%,#e3242b);
     --rareza-bg:linear-gradient(135deg,#ff5a63,#d81e2c,#8f0f18); --rareza-txt:#fff;
   }
+  .tema-bar{
+    --marco:linear-gradient(135deg,#fff3c4,#ffb02e 22%,#8a4a12 45%,#35b3bd 62%,#ffb02e 80%,#fff3c4);
+    --aura:rgba(255,159,46,.45); --fondo1:#5e2c0c; --fondo2:#1f0d05; --velo:rgba(24,10,3,.86);
+    --cielo:linear-gradient(180deg,#160a1c 0%,#4a1d3a 38%,#c2571f 55%,#241006 56%,#120703 100%);
+    --sol1:#fff0a8; --sol2:#ff8a1f; --rejilla1:rgba(255,190,80,.85); --rejilla2:rgba(53,179,189,.85);
+    --neon:#ffb02e; --acento:#ffb84a; --acento2:#35b3bd; --claro:#fff3c4; --suave:#ecc9a0; --linea:rgba(255,184,74,.35);
+    --metal:linear-gradient(180deg,#fff3c4,#ffb02e 50%,#b5651d);
+    --metal-titulo:linear-gradient(180deg,#fff 0%,#fff3c4 38%,#ffb02e 70%,#b5651d);
+    --rareza-bg:linear-gradient(135deg,#fff3c4,#ffb02e,#b5651d); --rareza-txt:#2a1204;
+  }
   .compartir{display:block;margin:12px auto 0;appearance:none;cursor:pointer;font:800 14px -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
     color:#fff;padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28)}
   .compartir:active{transform:scale(.96)}
@@ -199,8 +209,8 @@
 <button class="compartir" onclick="compartir()">📤 Compartir esta carta</button>
 <div class="visor" id="visor"><img id="visorImg" alt="Carta para compartir"><p id="visorTxt">Pulsa <b>Copiar imagen</b> y pégala en WhatsApp o donde quieras.</p><div style="display:flex;gap:10px"><button onclick="copiar()">📋 Copiar imagen</button><button style="background:rgba(255,255,255,.15);color:#fff" onclick="document.getElementById('visor').classList.remove('on')">Cerrar</button></div></div>
 
-<script src="voces/indice.js?v=202612171644"></script>
-<script src="conexion.js?v=202612171644"></script>
+<script src="voces/indice.js?v=202612221354"></script>
+<script src="conexion.js?v=202612221354"></script>
 <script>
   /* =====================================================
      LAS CARTAS DE LA FAMILIA
@@ -320,6 +330,35 @@
         ["💀","Ex-Boss Final","mandó hasta el golpe de Estado de La Dictadora."],
       ],
       letra: "Boss Final derrotado por La Dictadora. Actualmente en modo jubilado.",
+    },
+    {
+      tema: "tema-bar",
+      nombre: "JUANJO",
+      media: 99, icono: "🍺",
+      rareza: "SOLTERO",
+      subtitulo: "🍷 EL CUÑADO (Y RECIÉN DIVORCIADO)",
+      jugador: "PLAYER 5",
+      img: "img/juanjo.png", quien: "juanjo",
+      frases: ["¡Eso te lo hago yo más barato!","Tú hazme caso a mí","La última y me voy","Esto es verdad, ¿eh?","A mí me lo dijo uno que trabaja allí","Ahora duermo en diagonal"],
+      stats: [
+        ["🧠","Saber de todo",100,"sin haberlo estudiado"],
+        ["🍷","Encontrar un bar abierto",100],
+        ["🤥","Adornar la verdad",99,"«tal cual te lo cuento»"],
+        ["😈","Humor negro",99],
+        ["🥩","Opinar de la barbacoa ajena",98],
+        ["💔","Contar lo del divorcio",96,"nadie ha preguntado"],
+        ["💸","Dinero después del divorcio",4],
+        ["🚪","Irse cuando dice «me voy»",2],
+        ["🤐","Callarse a tiempo",1],
+        ["❤️","Hermano, tío y cuñado",100],
+      ],
+      habilidades: [
+        ["🍺","La Penúltima","dice que es la última. Nunca lo es."],
+        ["🔧","Yo Conozco a Uno","te consigue de todo a mitad de precio y roto."],
+        ["💀","Chiste de Tanatorio","te ríes, y luego te sientes mala persona."],
+        ["📖","Batalla Inventada","cada vez que la cuenta, el pez es más grande."],
+      ],
+      letra: "El 73 % de lo que dice es mentira. El dato también es suyo.",
     },
   ];
 

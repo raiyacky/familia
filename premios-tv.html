@@ -69,8 +69,8 @@
   .votos-cat{display:flex;gap:calc(2*var(--u));margin-top:3vh}
   .votos-cat div{display:flex;align-items:center;gap:calc(.8*var(--u));font-weight:900;font-size:calc(1.8*var(--u))}
 
-  .medallero{display:flex;align-items:flex-end;gap:calc(2*var(--u));height:64vh;margin-top:2vh}
-  .puesto{display:flex;flex-direction:column;align-items:center;width:calc(19*var(--u));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
+  .medallero{display:flex;align-items:flex-end;gap:calc(1*var(--u));height:64vh;margin-top:2vh}
+  .puesto{display:flex;flex-direction:column;align-items:center;width:calc(15.5*var(--u));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
   .puesto img{width:auto;height:58%;filter:drop-shadow(0 1vh 1.5vh rgba(0,0,0,.6))}
   .puesto .caja{flex:1;width:100%;border-radius:calc(1*var(--u)) calc(1*var(--u)) 0 0;padding:1.2vh calc(.8*var(--u));text-align:center;
     background:linear-gradient(180deg,rgba(255,211,107,.28),rgba(255,211,107,.05));border:1px solid rgba(255,211,107,.4)}
@@ -113,11 +113,11 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612171644"></script>
-<script src="premios-datos.js?v=202612171644"></script>
-<script src="voces/indice.js?v=202612171644"></script>
-<script src="conexion.js?v=202612171644"></script>
-<script src="piques.js?v=202612171644"></script>
+<script src="familia.js?v=202612221354"></script>
+<script src="premios-datos.js?v=202612221354"></script>
+<script src="voces/indice.js?v=202612221354"></script>
+<script src="conexion.js?v=202612221354"></script>
+<script src="piques.js?v=202612221354"></script>
 <script>
 var app = document.getElementById('app');
 var cliente = null, temas = null, codigo = null, vozTele = true;
@@ -280,13 +280,13 @@ function pintar() {
         '</div></div></div>';
     }
   } else if (S.f === 'final') {
-    var med = S.rec.medallero, alturas = ['100%', '84%', '70%', '58%'], pos = [3, 1, 0, 2];
+    var med = S.rec.medallero, alturas = ['100%', '84%', '72%', '63%', '56%'], pos = [3, 1, 0, 2, 4];
     h = '<div class="pantalla"><div class="col"><div class="etq">FIN DE LA GALA</div><h1 style="margin-top:1vh">Medallero 2026</h1>' +
       '<div class="medallero">' + pos.filter(function (k) { return med[k]; }).map(function (k, i) {
         var x = med[k], p = porId(x.id);
         return '<div class="puesto" style="height:' + alturas[k] + ';animation-delay:' + (i * .2) + 's"><img src="' + p.img + '">' +
-          '<div class="caja"><b>' + p.nombre + '</b><em>' + (x.premios.length ? x.premios.map(function () { return '🏆'; }).join('') : '—') + '</em>' +
-          '<span>' + x.premios.map(function (ci) { return CATEGORIAS[ci].e + ' ' + CATEGORIAS[ci].t; }).join('<br>') + '</span></div></div>';
+          '<div class="caja"><b>' + p.nombre + '</b><em>' + (x.premios.length ? '🏆 ' + x.premios.length : '—') + '</em>' +
+          '<span>' + x.premios.map(function (ci) { return CATEGORIAS[ci].e + (x.premios.length > 5 ? '' : ' ' + CATEGORIAS[ci].t); }).join(x.premios.length > 5 ? ' ' : '<br>') + '</span></div></div>';
       }).join('') + '</div>' +
       '<p class="texto" style="margin-top:1.5vh;font-size:calc(1.4*var(--u));opacity:.6">Feliz Navidad 🎄 · Pulsad OTRA GALA en un móvil</p></div></div>';
   }

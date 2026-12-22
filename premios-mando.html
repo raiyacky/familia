@@ -66,9 +66,9 @@
 <div id="app"></div>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612171644"></script>
-<script src="premios-datos.js?v=202612171644"></script>
-<script src="conexion.js?v=202612171644"></script>
+<script src="familia.js?v=202612221354"></script>
+<script src="premios-datos.js?v=202612221354"></script>
+<script src="conexion.js?v=202612221354"></script>
 <script>
 var app = document.getElementById('app');
 var cid = sessionStorage.getItem('pm_cid') || ('p' + Math.random().toString(36).slice(2, 10));
@@ -163,7 +163,7 @@ function pintar() {
   if (V.f === 'sala') {
     return mostrar('<div class="etq">ALFOMBRA ROJA</div>' + av(yo, 110) + '<h1>¡Ya estás aquí,<br>' + yo.nombre + '!</h1>' +
       '<p class="texto">Invitados: ' + nJug + ' de 4. Mira la tele 📺</p>' +
-      '<button class="boton" ' + (nJug < 1 ? 'disabled' : '') + ' onclick="enviar({t:\'empezar\'})">' + (nJug < 1 ? 'FALTAN INVITADOS' : nJug < 4 ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
+      '<button class="boton" ' + (nJug < 1 ? 'disabled' : '') + ' onclick="enviar({t:\'empezar\'})">' + (nJug < 1 ? 'FALTAN INVITADOS' : nJug < FAMILIA.length ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
       '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>');
   }
   if (V.f === 'votacion') {

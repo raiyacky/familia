@@ -5,6 +5,7 @@ const FAMILIA = [
   { id: "reina",     nombre: "La Reina",       corto: "Mamá",          img: "img/reina.png",       color: "#ff8fb1", cara: { x: .57, y: .15 } },
   { id: "dictadora", nombre: "La Dictadora",   corto: "La Dictadora",  img: "img/dictadora.png",   color: "#e9c46a", cara: { x: .47, y: .16 } },
   { id: "player404", nombre: "Player 404",     corto: "Player 404",    img: "img/player404.png",   color: "#39ff88", cara: { x: .51, y: .15 } },
+  { id: "juanjo",    nombre: "Juanjo",         corto: "Tío Juanjo",    img: "img/juanjo.png",      color: "#ff9f2e", cara: { x: .51, y: .18 } },
 ];
 
 /* Lo que dice cada uno, con su propia voz, cuando le toca ganar en los juegos */
@@ -12,6 +13,7 @@ const REACCIONES = {
   dictadora: ["Era evidente. Aquí mando yo.", "Esto no se negocia.", "Lo acepto, porque lo digo yo.", "Silencio en la sala, que hablo yo."],
   player404: ["Yo no he tocado nada.", "Ha sido culpa del internet.", "Error cuatrocientos cuatro: culpa no encontrada.", "¿Habéis probado a reiniciar la votación?"],
   reina:     ["¿Yo? Si yo no he hecho nada.", "Ay, qué cosas tenéis.", "Bueno, pero ¿habéis comido?", "Ya lo hago yo, como siempre."],
+  juanjo:    ["Yo eso ya lo sabía. Me lo dijo un amigo que trabaja en eso.", "Mentira todo. Bueno, casi todo.", "Esto con mi abogado no pasaba. Aunque también se quedó con la casa.", "Votadme, votadme. Más bajo que este año no voy a caer."],
   jefe:      ["¡Esto en mis tiempos no pasaba!", "¡Árbitro, esto es penalti!", "Pregúntale a tu madre.", "Yo ya estoy jubilado de esto."],
 };
 function reaccionDe(id) { const r = REACCIONES[id] || []; return typeof sinRepetir === 'function' ? sinRepetir(r) : r[Math.floor(Math.random() * r.length)]; }
@@ -113,7 +115,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
 /* Descarga de todas las voces, poco a poco y sin molestar. Solo en la tele: la marca tv.html
    (así los móviles no se bajan 60 MB). alAvance(hechas, total) */
 /* Las páginas y archivos de la web (lo rellena herramientas/version.py) */
-var ARCHIVOS_APP = ["bingo-comun.js", "bingo-frases.js", "bingo-mando.html", "bingo-tv.html", "bingo.css", "bingo.html", "blackjack.html", "cartas-mando.html", "cartas-motor.js", "cartas-tv.html", "cartas.html", "chinchon.html", "conexion.js", "dado-mando.html", "dado-red.js", "escoba.html", "familia.js", "frases.js", "iconos/icono-180.png", "iconos/icono-192.png", "iconos/icono-512.png", "img/dictadora.png", "img/jefe-calero.png", "img/player404.png", "img/reina.png", "impostor-datos.js", "index.html", "mando.html", "manifest.json", "mentiroso.html", "mesa-frases.js", "mesa.css", "mesa.html", "mesa.js", "oca.html", "parchis-frases.js", "parchis.html", "piques.js", "precio-datos.js", "precio.html", "premios-datos.js", "premios-mando.html", "premios-tv.html", "premios.html", "quien.html", "renos-datos.js", "sw.js", "tv-quien.html", "tv.html", "voces/indice.js"];
+var ARCHIVOS_APP = ["bingo-comun.js", "bingo-frases.js", "bingo-mando.html", "bingo-tv.html", "bingo.css", "bingo.html", "blackjack.html", "cartas-mando.html", "cartas-motor.js", "cartas-tv.html", "cartas.html", "chinchon.html", "conexion.js", "dado-mando.html", "dado-red.js", "escoba.html", "familia.js", "frases.js", "iconos/icono-180.png", "iconos/icono-192.png", "iconos/icono-512.png", "img/dictadora.png", "img/jefe-calero.png", "img/juanjo.png", "img/player404.png", "img/reina.png", "impostor-datos.js", "index.html", "mando.html", "manifest.json", "mentiroso.html", "mesa-frases.js", "mesa.css", "mesa.html", "mesa.js", "oca.html", "parchis-frases.js", "parchis.html", "piques.js", "precio-datos.js", "precio.html", "premios-datos.js", "premios-mando.html", "premios-tv.html", "premios.html", "quien.html", "renos-datos.js", "sw.js", "tv-quien.html", "tv.html", "voces/indice.js"];
 var Precarga = { CACHE: 'familia-voces-1', activa: false,
   /* primero la web entera, para que abra cualquier juego aunque falle internet */
   guardarApp: function (base) {

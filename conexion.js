@@ -66,7 +66,8 @@ var Narrador = {
     jefe:        { g: 'm', alt: 0, rate: .92,  pitch: .74 },
     reina:       { g: 'f', alt: 0, rate: .98,  pitch: 1.02 },
     dictadora:   { g: 'f', alt: 1, rate: 1.12, pitch: 1.22 },
-    player404:   { g: 'm', alt: 1, rate: 1.18, pitch: 1.28 }
+    player404:   { g: 'm', alt: 1, rate: 1.18, pitch: 1.28 },
+    juanjo:      { g: 'm', alt: 0, rate: 1.0,  pitch: .88 }
   },
   puntos: function (v) {
     var n = (v.name + ' ' + (v.voiceURI || '')).toLowerCase(), s = 0;

@@ -193,3 +193,32 @@ function todasFrasesBingo() {
   BP.celosLinea.dictadora = BP.celosLinea.dictadora.concat(['{n}, voy a comprobar esa línea con lupa.']);
   BP.celosLinea.player404 = BP.celosLinea.player404.concat(['{n}, eso es suerte de novato. Clarísimo.']);
 })();
+
+/* ---------- Juanjo, el cuñado ---------- */
+(function () {
+  var J = {
+    linea: ['¡Línea! ¡Y con dos vinos encima!', '¡Línea! Lo único que me sale recto hoy.'],
+    bingo: ['¡Bingo! ¡Esto no se lo cuento a mi abogada!', '¡Bingo! ¡Que alguien avise a mi ex, que he ganado algo!'],
+    falsoPropio: ['Bueno, mentí. Tampoco es la primera vez.', 'Es que veo dos cartones. Y en uno tenía bingo.'],
+    burlaFalsa: ['{n}, para mentir hay que tener cara. Aprende de mí.', '¡Ja! {n}, ni yo la cuelo tan mal.'],
+    celosLinea: ['Línea para {n}. A mí la suerte me dejó por otro.', '{n}, disfrútalo. Lo mío también empezó bien.', 'Yo la tenía antes que {n}, pero no he querido decir nada.'],
+    pierde: ['Enhorabuena, {n}. Yo ya estoy acostumbrado a perderlo todo.', 'Bien, {n}. ¿Se puede pagar en vino?', 'Peor fue el divorcio, {n}. Allí ni canté línea.', 'Me ha faltado un número. El de un buen abogado.']
+  };
+  for (var c in J) BP[c].juanjo = J[c];
+  BP.pique.juanjo = {
+    jefe: ['Cuñado, marca ya, que a tu edad cada bola cuenta.', 'Jefe, ese cartón te lo relleno yo más barato.', 'Cuñado, no te duermas, que luego hay que tomarte el pulso.', 'Jefe, el noventa es tu número. Y tu tensión.'],
+    reina: ['Hermana, déjame ganar, que este año ya he perdido una casa.', 'Reina, de pequeña ya hacías trampas, que me acuerdo.', 'Hermanita, menos marcar y más croquetas.', 'Reina, mamá siempre dijo que el guapo era yo.'],
+    dictadora: ['Sobrina, no me mires así, que he venido en taxi.', 'Dictadora, ¿el cartón lleva denuncia incluida?', 'Sobrina, si gano, ¿me quitas la multa?', 'Agente, le juro que solo ha sido un cartón y medio.'],
+    player404: ['Sobrino, eso con una máquina de bar lo hacía yo a tu edad.', 'Player, marca, que no te cases. Digo, que no te canses.', 'Sobrino, tú y yo solos en Navidad. Lo tuyo tiene cura.', 'Player, ese número salió. Fíate de mí. Es broma, no te fíes.']
+  };
+  var A = {
+    jefe: ['Juanjo, ese cartón lo sujetas del revés.', 'Cuñado, menos hablar y más marcar.', 'Juanjo, la bola es la del bombo, no la de tu copa.'],
+    reina: ['Juanjo, hermano, bebe agua entre bola y bola.', 'Juanjo, eso no es una ficha, es una aceituna.', 'Juanjo, que te conozco desde que naciste. Eso no ha salido.'],
+    dictadora: ['Tío Juanjo, sople aquí antes de cantar.', 'Juanjo, tengo un expediente con tu nombre. Tomo dos.', 'Tío, cantar en falso es perjurio. Otra vez.'],
+    player404: ['Tío Juanjo, tu cartón tiene fake news.', 'Tío, vas borroso. Y no es la tele.', 'Juanjo, necesitas un parche de la verdad.']
+  };
+  for (var de in A) BP.pique[de].juanjo = A[de];
+  BP.apodo[13] = { juanjo: ['¡El trece! El día que me casé.'] };
+  BP.apodo[50] = { juanjo: ['¿Cincuenta por ciento? Eso se llevó mi ex. El cincuenta… y el coche.'] };
+  BP.apodo[69] = { juanjo: ['El sesenta y nueve. No digo nada, que está mi hermana delante.'] };
+})();

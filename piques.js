@@ -1,4 +1,4 @@
-/* PIQUES: los cuatro personajes se tiran pullas entre ellos, en menús, salas de espera y partidas.
+/* PIQUES: los personajes de la familia se tiran pullas entre ellos, en menús, salas de espera y partidas.
    - Piques.ambiente(contexto, presentes, ok): cada poco, si nadie está hablando, salta un «beef» de 2 o 3 frases.
      contexto() → 'menu' | 'sala' | 'juego' | null (null = calladitos)
    - Piques.reaccion('malo'|'bueno'|'adelanta', id): otro personaje se ríe (o se pica) de lo que le pasa a id.
@@ -270,6 +270,105 @@ PIQ.lentoInv.jefe = PIQ.lentoInv.jefe.concat(['Venga, que aquí no cobramos por 
 PIQ.lentoInv.reina = PIQ.lentoInv.reina.concat(['Cielo, juega cuando quieras… pero que sea ya.']);
 PIQ.lentoInv.dictadora = PIQ.lentoInv.dictadora.concat(['Último aviso para el invitado. Juegue.']);
 PIQ.lentoInv.player404 = PIQ.lentoInv.player404.concat(['Que te toca, que tienes más lag que el Jefe.']);
+
+/* ---------- JUANJO, EL CUÑADO (hermano de la Reina, recién divorciado) ----------
+   Humor negro, trolas y vino. Las pullas del divorcio y del vino se las hace sobre todo él mismo. */
+PIQ.dialogos = PIQ.dialogos.concat([
+  [['juanjo', 'El divorcio ha sido de mutuo acuerdo.'], ['reina', '¿Ah, sí?'], ['juanjo', 'Sí. Ella y su abogado estaban de acuerdo.']],
+  [['juanjo', 'Al final nos hemos repartido la casa.'], ['jefe', '¿A medias?'], ['juanjo', 'Ella se quedó con la de dentro y yo con la de fuera.']],
+  [['juanjo', 'Lo bueno de divorciarse es que duermes en diagonal.'], ['player404', 'Yo duermo así desde siempre.'], ['juanjo', 'Lo tuyo es peor, sobrino.']],
+  [['juanjo', 'Le pedí a mi ex que me devolviera los mejores años de mi vida.'], ['reina', '¿Y qué te dijo?'], ['juanjo', 'Que me quedara con el cambio.']],
+  [['juanjo', 'Yo bebo solo en ocasiones especiales.'], ['dictadora', '¿Hoy qué se celebra?'], ['juanjo', 'Que es martes.'], ['player404', 'Hoy no es martes.'], ['juanjo', 'Pues más a mi favor.']],
+  [['juanjo', 'El médico me ha dicho que deje el vino.'], ['reina', '¿Y qué has hecho?'], ['juanjo', 'Dejarlo. En la mesa, donde lo alcance.']],
+  [['juanjo', 'El médico me quitó el alcohol, el tabaco y la sal.'], ['jefe', '¿Y ahora qué tal?'], ['juanjo', 'Mejor. He cambiado de médico.']],
+  [['dictadora', 'Tío Juanjo, ¿cuántas copas llevas?'], ['juanjo', 'Dos.'], ['dictadora', 'Llevas cinco.'], ['juanjo', 'Entonces ya no sé contar. Será la sexta.']],
+  [['dictadora', 'Tío, las llaves del coche. Encima de la mesa.'], ['juanjo', 'Sobrina, si el coche se lo quedó ella.'], ['dictadora', 'Mejor para el tráfico.']],
+  [['juanjo', 'A mi entierro no quiero que venga nadie llorando.'], ['jefe', 'Tranquilo, cuñado.'], ['juanjo', '¿Tranquilo por qué?'], ['jefe', 'Por nada, por nada.']],
+  [['juanjo', 'Yo cuando me muera quiero que me incineren.'], ['reina', '¡Ay, Juanjo, que es Navidad!'], ['juanjo', 'Con el alcohol que llevo, os ahorráis el gas.']],
+  [['juanjo', 'Fui a un velatorio la semana pasada. Muy bien.'], ['reina', '¿Cómo que muy bien?'], ['juanjo', 'Hombre, el protagonista, regular. Pero el catering, de diez.']],
+  [['juanjo', 'Mi abuelo murió en paz, dormido.'], ['player404', 'Qué bonito, tío.'], ['juanjo', 'Los que gritaban eran los del autobús que conducía.']],
+  [['juanjo', 'Jefe, a tu edad yo no compraría turrón duro.'], ['jefe', '¿Por los dientes?'], ['juanjo', 'Por la fecha de caducidad. La tuya.']],
+  [['juanjo', 'Cuñado, qué buena cara tienes.'], ['jefe', 'Gracias, Juanjo.'], ['juanjo', 'Le pega mucho al marco. Digo, a la foto.'], ['reina', '¡Juanjo!']],
+  [['juanjo', 'Cuñado, ¿tú has hecho testamento?'], ['jefe', '¡Si estoy como un toro!'], ['juanjo', 'Ya, ya. Como los de las cinco de la tarde.']],
+  [['juanjo', 'Yo de pequeño era adoptado.'], ['reina', 'Eso te lo dije yo para que lloraras.'], ['juanjo', '¿Y tardas cincuenta años en aclararlo?']],
+  [['juanjo', 'A mí me quiso fichar el Real Madrid.'], ['jefe', 'Para limpiar el autobús.'], ['juanjo', 'Por algo se empieza, cuñado.']],
+  [['juanjo', 'Yo estuve a punto de ir a la Luna.'], ['player404', '¿Y qué pasó, tío?'], ['juanjo', 'Que no había bar.']],
+  [['juanjo', 'Este vino lo conozco yo. Es de una cosecha especial.'], ['reina', 'Es el de dos euros, Juanjo.'], ['juanjo', 'Especialmente barata.']],
+  [['juanjo', 'Este jamón te lo conseguía yo a mitad de precio.'], ['jefe', 'El último que conseguiste ladraba.'], ['juanjo', 'Pero salió tierno.'], ['reina', '¡Juanjo, por Dios!']],
+  [['juanjo', 'Player, ¿tú tienes novia?'], ['player404', 'No, tío.'], ['juanjo', 'Bien. Ahorra. Un abogado sale por un ojo de la cara.']],
+  [['juanjo', 'Sobrino, yo de informática sé un montón.'], ['player404', 'Tío, me llamaste porque se te había roto internet.'], ['juanjo', 'Y se había roto.'], ['player404', 'Era la tostadora.']],
+  [['juanjo', 'Sobrina, cuéntame un caso de los gordos.'], ['dictadora', 'Uno que decía que era ministro para no pagar una multa.'], ['juanjo', 'Colaba, ¿eh? Casi colaba.']],
+  [['dictadora', 'Tío, ¿tienes antecedentes?'], ['juanjo', 'Uno. Treinta años de casado.'], ['dictadora', 'Eso no es un delito.'], ['juanjo', 'Pues me cayó condena.']],
+  [['juanjo', 'Me he apuntado a una aplicación de ligar.'], ['reina', '¿Y qué has puesto en la foto?'], ['juanjo', 'Una mía. De 1994.'], ['player404', 'Eso es una estafa, tío.']],
+  [['juanjo', 'He puesto en el perfil que soy cirujano.'], ['reina', '¡Pero si no lo eres!'], ['juanjo', 'Corto el jamón que es un primor. Es casi lo mismo.']],
+  [['juanjo', 'Este año mi piso de soltero está precioso.'], ['reina', '¿Has comprado muebles?'], ['juanjo', 'Una silla. Y si vienes, la tuya la traes tú.']],
+  [['juanjo', 'Hermana, ¿me puedo quedar a dormir?'], ['reina', 'Claro, unos días.'], ['jefe', 'Eso dijo en octubre.']],
+  [['jefe', 'Juanjo, ¿tú no te ibas ya?'], ['juanjo', 'La última y me voy.'], ['jefe', 'Llevas diciendo eso desde Nochevieja.'], ['juanjo', 'De 2019.']],
+  [['juanjo', 'Cuñado, eso no se hace así.'], ['jefe', '¿Tú lo has hecho alguna vez?'], ['juanjo', 'No. Pero he visto un vídeo.']],
+  [['juanjo', 'El belén está mal puesto.'], ['reina', '¿Tú qué sabrás de belenes?'], ['juanjo', 'Yo sé de familias que duermen en una cuadra. He visto mi piso.']],
+  [['juanjo', 'San José sí que era un santo.'], ['reina', 'Ay, qué bonito, Juanjo.'], ['juanjo', 'A mí me vienen con lo de la paloma y llamo al abogado.']],
+  [['juanjo', 'Pobre pavo. Ayer tan tranquilo y hoy aquí, rodeado de familia.'], ['player404', 'Tío, como todos.'], ['juanjo', 'Pero a él ya no le duele.']],
+  [['juanjo', 'Los Reyes me trajeron carbón un año.'], ['player404', '¿Te portaste mal?'], ['juanjo', 'No, no. Hice una barbacoa y triunfé.']],
+  [['juanjo', 'Este año ya he hecho la lista de propósitos.'], ['reina', '¿Dejar de beber?'], ['juanjo', 'Dejar de hacer listas.']],
+  [['juanjo', 'He dejado de beber tres veces este año.'], ['dictadora', '¿Tres?'], ['juanjo', 'Y las tres se me ha pasado durmiendo.']],
+  [['juanjo', 'El agua es muy peligrosa. Mira el Titanic.'], ['player404', 'Eso fue un iceberg, tío.'], ['juanjo', 'Hielo. Y sin whisky. Una tragedia.']],
+  [['juanjo', 'A mí la comida de mi hermana me recuerda a la de mi madre.'], ['reina', 'Ay, qué bonito.'], ['juanjo', 'También salíamos de urgencias. Que no, tonta, que está de muerte.']],
+  [['juanjo', 'Yo soy muy familiar. Doy la vida por vosotros.'], ['dictadora', 'Tío, me debes cincuenta euros.'], ['juanjo', 'He dicho la vida. El dinero es otra cosa.']],
+  [['jefe', 'Juanjo, ¿y mi taladro?'], ['juanjo', '¿Qué taladro?'], ['jefe', 'El que te dejé hace seis años.'], ['juanjo', 'Ese se lo quedó ella. Reclámale a su abogado.']],
+  [['juanjo', 'Cuñado, tú y yo somos como hermanos.'], ['jefe', 'Ya.'], ['juanjo', '¿Me avalas un piso?'], ['jefe', 'Y como hermanos vamos a acabar. Sin hablarnos.']],
+  [['juanjo', 'Lo mío con las mentiras es cosa del pasado.'], ['reina', '¿De verdad?'], ['juanjo', 'No.']],
+  [['juanjo', 'Este chiste se lo conté a un señor en el hospital y se murió de risa.'], ['player404', '¿En serio?'], ['juanjo', 'Bueno, de risa… la familia no lo vio tan claro.']],
+  [['juanjo', '¿Sabéis qué tienen en común mi matrimonio y el turrón duro?'], ['reina', 'Sorpréndeme.'], ['juanjo', 'Que empieza dulce y acabas perdiendo un diente.']],
+  [['reina', 'Juanjo, tú lo que necesitas es una buena mujer.'], ['juanjo', 'Tuve una.'], ['reina', '¿Y qué pasó?'], ['juanjo', 'Que ella necesitaba un buen hombre.']],
+  [['juanjo', 'Un brindis por los que ya no están.'], ['reina', 'Ay, sí…'], ['juanjo', 'Mi coche, mi casa y mi perro.'], ['jefe', 'Salud, cuñado.']],
+  [['reina', 'Juanjo, me alegro de que estés aquí esta noche.'], ['juanjo', 'Y yo, hermana. No tenía otro sitio.'], ['reina', 'Ni falta que te hace.'], ['juanjo', 'Calla, que se me agua el vino.']]
+]);
+PIQ.juego = PIQ.juego.concat([
+  [['juanjo', 'Yo a esto fui campeón de España.'], ['dictadora', '¿De qué año?'], ['juanjo', 'De uno que no sale en internet.']],
+  [['juanjo', 'Voy a ganar, que ya me toca una buena.'], ['player404', 'Estadísticamente no funciona así, tío.'], ['juanjo', 'Eso le dije yo al juez.']],
+  [['juanjo', '¿Jugamos con dinero?'], ['reina', 'Juanjo, tú no tienes dinero.'], ['juanjo', 'Por eso, no tengo nada que perder.']],
+  [['juanjo', 'No estoy perdiendo. Estoy dando emoción.'], ['jefe', 'Eso decías del matrimonio.']],
+  [['dictadora', 'Tío, estás haciendo trampas.'], ['juanjo', 'Yo no. Es el vino, que piensa por su cuenta.']],
+  [['juanjo', 'Si pierdo esta, me voy de casa.'], ['player404', 'Tío, si ya te han echado.'], ['juanjo', 'Pues eso que llevo adelantado.']],
+  [['juanjo', 'Cuñado, date prisa, que a tu edad no se compra ni fruta verde.'], ['jefe', 'Ya hablaremos en tu entierro, Juanjo.']],
+  [['juanjo', '¿Cuánto queda?'], ['player404', 'Poco, tío.'], ['juanjo', 'Digo de vino.']],
+  [['reina', 'Juanjo, ¿tú te has enterado de las reglas?'], ['juanjo', 'Perfectamente.'], ['reina', '¿Y a qué jugamos?'], ['juanjo', 'Esa pregunta es trampa.']],
+  [['juanjo', 'Esto me recuerda al juicio.'], ['dictadora', '¿Por la tensión?'], ['juanjo', 'Porque todos sonreís y yo voy perdiendo.']],
+  [['jefe', 'Juanjo, te toca.'], ['juanjo', '¿La lotería?'], ['jefe', 'No, fregar.'], ['juanjo', 'Uy, qué mal me ha sentado algo.']],
+  [['juanjo', 'Os juro que esta vez digo la verdad.'], ['player404', 'Error. Archivo no encontrado.']]
+]);
+PIQ.menu = PIQ.menu.concat([
+  [['juanjo', '¿Al mentiroso? Ahí soy profesional.'], ['reina', 'Eso sí que es verdad.'], ['juanjo', 'La única de hoy.']],
+  [['juanjo', 'Yo juego a lo que sea, mientras tenga una mano libre.'], ['dictadora', '¿Para qué?'], ['juanjo', 'Para la copa, sobrina.']],
+  [['juanjo', 'Al blackjack, que me queda un riñón por apostar.'], ['reina', '¡Juanjo!'], ['juanjo', 'El otro se lo quedó el abogado.']],
+  [['juanjo', 'Este juego lo inventé yo.'], ['player404', 'Lo he programado yo, tío.'], ['juanjo', 'Con mi idea. Que conste.']],
+  [['jefe', 'Elegid algo que Juanjo no sepa.'], ['juanjo', 'Imposible. Yo sé de todo.'], ['dictadora', 'Pues algo de estar callado.']],
+  [['juanjo', 'A los precios no, que ya sé lo que vale todo.'], ['player404', '¿Por qué, tío?'], ['juanjo', 'Porque lo he tenido que comprar dos veces.']]
+]);
+PIQ.sala = PIQ.sala.concat([
+  [['juanjo', 'He escaneado el código y me sale la carta de vinos.'], ['player404', 'Tío, ese es el de la botella.']],
+  [['juanjo', 'Ya estoy dentro.'], ['dictadora', 'Aquí no sale, tío.'], ['juanjo', 'Digo del bar.']],
+  [['juanjo', '¿Hay que poner el nombre de verdad?'], ['dictadora', '¿Tienes varios?'], ['juanjo', 'Tengo prisa, sobrina, otra pregunta.']],
+  [['juanjo', 'Empezad sin mí, que voy a por hielo.'], ['reina', 'El hielo está aquí.'], ['juanjo', 'Pues a por lo que va encima.']],
+  [['juanjo', 'Con este móvil no puedo, que es de segunda mano.'], ['jefe', '¿De quién era?'], ['juanjo', 'Aún no lo sabe.'], ['dictadora', 'Te he oído, tío.']],
+  [['reina', 'Juanjo, ¿estás ya?'], ['juanjo', 'Estoy llegando.'], ['reina', 'Estás sentado a mi lado.'], ['juanjo', 'La costumbre, hermana.']]
+]);
+PIQ.lento.juanjo = {
+  jefe: ['Cuñado, ¿juegas o llamamos a la funeraria?', 'Jefe, a este paso heredan antes de que tires.', 'Cuñado, parpadea si sigues con nosotros.', 'Jefe, he visto divorcios más rápidos. El mío, no.'],
+  reina: ['Hermana, que se me calienta el vino.', 'Reina, juega, que mamá ya nos habría dado con la zapatilla.', 'Hermanita, a este paso me vuelvo a casar.', 'Reina, eso te lo decido yo más barato.'],
+  dictadora: ['Sobrina, y luego dices que el lento conduciendo soy yo.', 'Dictadora, juega, que esto prescribe.', 'Agente, su turno. Y sin sirena, que me pongo nervioso.', 'Sobrina, así no me extraña que se os escapen.'],
+  player404: ['Sobrino, que se me acaba la botella y no has tirado.', 'Player, ¿te has muerto? Porque me pido tu cuarto.', 'Sobrino, para ser informático vas a pedales.', 'Player, juega, que me quedan pocas Navidades. Y a tu padre, menos.']
+};
+PIQ.lento.jefe.juanjo = ['Juanjo, suelta la copa y juega.', 'Cuñado, que esto no es la barra del bar.', 'Juanjo, para opinar eres más rápido.', 'Juanjo, te toca. Y no, no hace falta que lo expliques.'];
+PIQ.lento.reina.juanjo = ['Juanjo, hermano, que te toca. ¿Me oyes?', 'Juanjo, come algo y juega, que estás muy blanco.', 'Hermano, deja de contar batallitas, que es tu turno.', 'Juanjo, de pequeño ya eras así. Juega.'];
+PIQ.lento.dictadora.juanjo = ['Tío Juanjo, ¿reflejos lentos? Sople aquí.', 'Juanjo, última advertencia antes del calabozo.', 'Tío, que te toca. A ti. No, al de al lado no, a ti.', 'Tío, tienes derecho a un turno. Úsalo.'];
+PIQ.lento.player404.juanjo = ['Tío, ¿estás cargando o te has bloqueado?', 'Tío Juanjo, tu ping es de tres copas.', 'Juanjo, que te toca. Es el botón que ves doble.', 'Tío, te doy a reiniciar, ¿eh?'];
+PIQ.excusa.juanjo = ['Ya voy, que estaba rellenando.', 'Es que tengo que mirar el móvil con un ojo cerrado.', 'Perdón, me llamaba mi abogado. Mentira, no me llama nadie.', 'Tranquilos, que las prisas me llevaron al altar.', 'Estaba dejando ventaja, que me dais pena.', 'Ya, ya. Es que uno de los dos botones no existe.'];
+PIQ.invitado.juanjo = ['Bienvenido. No tendrás un sofá libre, ¿verdad?', '¿Visita? Perfecto. Otro al que contarle lo del divorcio.', 'Siéntate a mi lado, que yo te explico quién cae mal a quién.', 'Yo también vine de visita. En octubre.'];
+PIQ.lentoInv.juanjo = ['Venga, que he estado en velatorios con más ritmo.', 'Tú tranquilo, que yo relleno mientras.', 'Juega ya, que el muerto al hoyo y el vivo al bollo.'];
+PIQ.reaccion.malo.juanjo = ['Ánimo. De peores juzgados he salido yo.', 'Uy, eso huele peor que mi nevera de soltero.', 'Que alguien llame al cura. Y al del vino.', 'No llores, hombre, que siempre hay alguien peor. Mírame a mí.', 'Qué entierro más bonito te ha quedado.', 'Te lo advertí. Mentira, no te advertí nada.', 'Eso se cura con dos copas. Todo se cura con dos copas.'];
+PIQ.reaccion.bueno.juanjo = ['Eso lo hice yo en el noventa y dos, y con una mano.', 'Disfruta, que luego viene el abogado y se lo lleva.', 'Con esa suerte me casaba yo otra vez. Bueno, no.', 'Eso te lo enseñé yo. Que conste.', 'Mira qué contento. Igualito que yo en la boda, pobrecito.', '¡A eso hay que brindar! A lo que sea, pero a brindar.', 'Potra. Eso es potra, y no de las de montar.'];
+PIQ.reaccion.adelanta.juanjo = ['Pasa, pasa. Ya me adelantó hasta mi abogado.', 'Me dejan atrás. Este año es costumbre.', 'Yo no voy el último. Voy cerrando el grupo.', 'Corre, corre, que el que corre llega antes al hoyo.'];
 
 var Piques = {
   ultimo: 0, bolsas: {},

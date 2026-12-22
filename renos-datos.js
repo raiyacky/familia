@@ -16,7 +16,8 @@ if (typeof MF !== 'undefined') {
 }
 if (typeof MF_PERSONAJE !== 'undefined') MF_PERSONAJE.renos = {
   jefe: '¡Primero! Como en la mili, que yo corría que me las pelaba.', reina: '¡He ganado! Y sin despeinarme, que lo sepáis.',
-  dictadora: '¡Primera! Exceso de velocidad, pero me lo perdono.', player404: '¡Primero! Speedrun de renos, récord mundial.'
+  dictadora: '¡Primera! Exceso de velocidad, pero me lo perdono.', player404: '¡Primero! Speedrun de renos, récord mundial.',
+  juanjo: '¡Primero! No corría tanto desde que me llegó la demanda.'
 };
 if (typeof CF === 'undefined') { var CF = {}; }
 if (typeof MOTOR === 'undefined') { var MOTOR = {}; }

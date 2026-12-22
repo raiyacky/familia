@@ -80,8 +80,8 @@
   .nombre{font-size:calc(5*var(--u))}
 
   /* final */
-  .podio{display:flex;align-items:flex-end;gap:calc(2*var(--u));height:62vh;margin-top:2vh}
-  .puesto{display:flex;flex-direction:column;align-items:center;width:calc(20*var(--u));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
+  .podio{display:flex;align-items:flex-end;gap:calc(1.2*var(--u));height:62vh;margin-top:2vh}
+  .puesto{display:flex;flex-direction:column;align-items:center;width:calc(17.5*var(--u));animation:salta .8s cubic-bezier(.2,1.6,.4,1) both}
   .puesto img{width:auto;filter:drop-shadow(0 1vh 1.5vh rgba(0,0,0,.6))}
   .puesto .caja{width:100%;border-radius:calc(1*var(--u)) calc(1*var(--u)) 0 0;padding:1.2vh calc(.8*var(--u));text-align:center;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));border:1px solid rgba(255,255,255,.25)}
   .puesto b{display:block;font-size:calc(1.7*var(--u))}
@@ -126,11 +126,11 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612171644"></script>
-<script src="frases.js?v=202612171644"></script>
-<script src="voces/indice.js?v=202612171644"></script>
-<script src="conexion.js?v=202612171644"></script>
-<script src="piques.js?v=202612171644"></script>
+<script src="familia.js?v=202612221354"></script>
+<script src="frases.js?v=202612221354"></script>
+<script src="voces/indice.js?v=202612221354"></script>
+<script src="conexion.js?v=202612221354"></script>
+<script src="piques.js?v=202612221354"></script>
 <script>
 var app = document.getElementById('app');
 var cliente = null, temas = null, codigo = null;
@@ -334,8 +334,8 @@ function pintar() {
         '<p class="texto" style="margin-top:3vh;font-size:calc(1.5*var(--u));opacity:.6">Pulsad <b>SIGUIENTE</b> en un móvil</p>' +
       '</div></div></div>';
   } else if (S.f === 'final') {
-    var medallas = ['🥇', '🥈', '🥉', '🎖️'], alturas = ['100%', '82%', '68%', '56%'];
-    var orden = [S.fin[3], S.fin[1], S.fin[0], S.fin[2]].filter(Boolean);  // podio: 4-2-1-3
+    var medallas = ['🥇', '🥈', '🥉', '🎖️', '🎗️'], alturas = ['100%', '82%', '70%', '61%', '54%'];
+    var orden = [S.fin[3], S.fin[1], S.fin[0], S.fin[2], S.fin[4]].filter(Boolean);  // podio: 4-2-1-3-5
     h = '<div class="pantalla"><div class="col"><div class="etq">FIN DE LA PARTIDA</div><h1 style="margin-top:1vh">RESULTADOS</h1>' +
       '<div class="podio">' + orden.map(function (x, i) {
         var pos = S.fin.indexOf(x), p = porId(x.id);

@@ -32,10 +32,12 @@ var Mesa = {
       function () { return Mesa.fase === 'inicio' ? J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return p.id; }) : Mesa.jugadores.map(function (j) { return j.id; }); },
       function () { return voz && Mesa.tocado; });
     var guard = null; try { guard = JSON.parse(localStorage.getItem('mesa-jugadores-' + o.juego)); } catch (e) {}
-    if (!guard) { guard = {}; FAMILIA.forEach(function (p) { guard[p.id] = 'humano'; }); }   // de serie, juegan los 4 de verdad
+    if (!guard) { guard = {}; FAMILIA.forEach(function (p) { guard[p.id] = 'humano'; }); }   // de serie, juega la familia entera
     InvGuardados.cargar(); J = todos();
-    J.forEach(function (p) { if (!guard[p.id]) guard[p.id] = 'humano'; });   // los invitados nuevos, juegan
+    J.forEach(function (p) { if (!guard[p.id]) guard[p.id] = 'humano'; });   // los nuevos, juegan
     Mesa.roles = guard;
+    // en los juegos de 4, el que sobra empieza fuera (se cambia con un toque)
+    for (var x = J.length - 1; o.max && x >= 0 && Mesa.cuantos() > o.max; x--) guard[J[x].id] = 'fuera';
     Mesa.pintarInicio();
   },
   pintarInicio: function () {

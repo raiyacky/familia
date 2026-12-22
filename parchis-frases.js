@@ -110,3 +110,22 @@ function todasFrasesParchis() {
   PF.peligro = PF.peligro.concat(['{n}, yo que tú no me quedaba ahí.', 'Esa ficha de {n} está pidiendo que se la coman.']);
   PF.sinCinco = PF.sinCinco.concat(['{n} y el cinco no se hablan desde hace rato.', 'Otro tiro sin cinco para {n}. Las fichas ya se están echando la siesta.']);
 })();
+
+/* ---------- Juanjo, el cuñado ---------- */
+(function () {
+  PP.come.juanjo = {
+    jefe: ['A casa, cuñado. Tú que aún tienes casa.', 'Jefe, te como la ficha como me como tus langostinos.', 'Cuñado, descansa en paz. La ficha, digo. De momento.', 'Jefe, esto en la mili te lo hacían peor.'],
+    reina: ['Hermana, esto es por la muñeca que me echaste encima en el ochenta y siete.', 'Reina, a casa. Y mira a ver cómo va el cordero.', 'Hermanita, la sangre tira. Tira tu ficha a casa.', 'Reina, te quiero mucho, pero la herencia y el parchís son la guerra.'],
+    dictadora: ['Sobrina, a casa. Hoy detengo yo.', 'Agente, circule. Circule para atrás.', 'Dictadora, por todas las veces que me has hecho soplar.', 'Sobrina, tienes derecho a guardar silencio. Úsalo.'],
+    player404: ['Sobrino, a casa. Total, no sales nunca.', 'Player, bienvenido a la vida. Así funciona, pero sin fichas.', 'Sobrino, esto duele menos que un divorcio. Poco menos.', 'Player, desconectado. Como en las comidas.']
+  };
+  var A = {
+    jefe: ['Juanjo, a casa. Bueno, a la de alquiler.', 'Cuñado, por fin te veo irte de un sitio.', 'Juanjo, esto por el taladro que no me devolviste.'],
+    reina: ['Juanjo, hermano, a casa. Y duerme un poco.', 'Juanjo, lo siento, pero mamá me quería más a mí.', 'Hermano, a casa. Te he guardado un táper.'],
+    dictadora: ['Tío Juanjo, queda usted detenido. Las llaves del coche, también.', 'Juanjo, positivo. A casa andando.', 'Tío, por todas tus declaraciones falsas. A casa.'],
+    player404: ['Tío Juanjo, eliminado del servidor.', 'Tío, a casa. Esto ni tú lo arreglas con un amigo.', 'Juanjo, has perdido otra vez. Vaya racha llevas.']
+  };
+  for (var de in A) PP.come[de].juanjo = A[de];
+  PP.comido.juanjo = ['Otra vez en la calle. Este año no gano para mudanzas.', 'Tranquilos, que ya vengo desplumado de casa.', '¡Esto ya lo viví en el juzgado!', 'No me duele. El vino hace milagros.', 'Lo tenía todo calculado. Mentira, no me lo esperaba.'];
+  PP.meta.juanjo = ['Una ficha en casa. Ya tiene más casa que yo.', 'Dentro. Y sin hipoteca.', 'Otra que llega. Se pone una ronda.'];
+})();

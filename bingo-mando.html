@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mi cartón · Bingo navideño</title>
-<link rel="stylesheet" href="mesa.css?v=202612171644">
-<link rel="stylesheet" href="bingo.css?v=202612171644">
+<link rel="stylesheet" href="mesa.css?v=202612221354">
+<link rel="stylesheet" href="bingo.css?v=202612221354">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -53,11 +53,11 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612171644"></script>
-<script src="conexion.js?v=202612171644"></script>
-<script src="mesa-frases.js?v=202612171644"></script>
-<script src="mesa.js?v=202612171644"></script>
-<script src="bingo-comun.js?v=202612171644"></script>
+<script src="familia.js?v=202612221354"></script>
+<script src="conexion.js?v=202612221354"></script>
+<script src="mesa-frases.js?v=202612221354"></script>
+<script src="mesa.js?v=202612221354"></script>
+<script src="bingo-comun.js?v=202612221354"></script>
 <script>
 /* MIS CARTONES: el móvil se une a la sala de la tele, elige personaje y coge los cartones que quiera.
    Cada uno marca sus números y canta LÍNEA o BINGO; la tele lo comprueba. */
@@ -153,7 +153,7 @@ function pintar() {
       mios.map(function (cod, i) { return '<div class="uncarton">' + htmlCarton(carton(cod), { cw: Math.min(cw, 340), cf: 13 }) +
         '<button class="cambiar" onclick="enviar({t:\'cambiar\',i:' + i + '})">🔄 Cambiar este cartón</button></div>'; }).join('') +
       '<p class="texto">Jugadores: ' + nJug + '. Mira la tele 📺</p>' +
-      '<button class="boton" onclick="enviar({t:\'empezar\'})">' + (nJug < 4 ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
+      '<button class="boton" onclick="enviar({t:\'empezar\'})">' + (nJug < FAMILIA.length ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
       '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>', 'arriba');
   }
   if (V.f === 'juego') {

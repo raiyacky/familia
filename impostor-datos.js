@@ -63,7 +63,8 @@ if (typeof MF !== 'undefined') {
 }
 if (typeof MF_PERSONAJE !== 'undefined') MF_PERSONAJE.impostor = {
   jefe: 'Yo no he sido. Y si he sido, no me acuerdo.', reina: '¿Yo, impostora? Con lo que yo hago por esta familia.',
-  dictadora: 'Me acojo a mi derecho a no declarar.', player404: 'Error 404: culpa no encontrada.'
+  dictadora: 'Me acojo a mi derecho a no declarar.', player404: 'Error 404: culpa no encontrada.',
+  juanjo: '¿Mentir yo? Lo juro por mi matrimonio.'
 };
 function todasFrasesImpostor() { var L = []; for (var c in CATS_IMP) L.push(['presentador', 'La categoría es… ' + CATS_IMP[c].n + '.']); PALABRAS_IMP.forEach(function (w) { L.push(['presentador', 'La palabra era… ' + w.p + '.']); }); return L; }
 

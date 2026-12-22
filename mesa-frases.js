@@ -95,12 +95,12 @@ var MF = {
 
 /* Lo que gritan los personajes con su propia voz */
 var MF_PERSONAJE = {
-  mentiroso: { jefe: '¡Mentiroso! ¡Eso es penalti!', reina: '¡Mentiroso! A mí no me engañas, que te he parido.', dictadora: '¡Mentiroso! Queda usted detenido.', player404: '¡Mentiroso! Te he pillado el bug.' },
-  linea:     { jefe: '¡Línea!', reina: '¡Línea!', dictadora: '¡Línea!', player404: '¡Línea!' },
-  bingo:     { jefe: '¡Bingo!', reina: '¡Bingo!', dictadora: '¡Bingo!', player404: '¡Bingo!' },
-  escoba:    { jefe: '¡Escoba! Así se barre, y no como en esta casa.', reina: '¡Escoba! Si es que barrer, siempre barro yo.', dictadora: '¡Escoba! Despejado el lugar de los hechos.', player404: '¡Escoba! Mesa limpia, full clear.' },
-  blackjack: { jefe: '¡Veintiuno! Como en mis tiempos.', reina: '¡Veintiuno! Y sin mirar, que lo sepáis.', dictadora: '¡Veintiuno! Exactamente lo que marca el reglamento.', player404: '¡Veintiuno! Speedrun de blackjack.' },
-  cierro:    { jefe: 'Cierro. Y no se hable más.', reina: 'Cierro, que se enfría la cena.', dictadora: 'Cierro. Fin de la discusión.', player404: 'Cierro. GG.' }
+  mentiroso: { jefe: '¡Mentiroso! ¡Eso es penalti!', reina: '¡Mentiroso! A mí no me engañas, que te he parido.', dictadora: '¡Mentiroso! Queda usted detenido.', player404: '¡Mentiroso! Te he pillado el bug.', juanjo: '¡Mentiroso! Y de esto sé más que nadie.' },
+  linea:     { jefe: '¡Línea!', reina: '¡Línea!', dictadora: '¡Línea!', player404: '¡Línea!', juanjo: '¡Línea!' },
+  bingo:     { jefe: '¡Bingo!', reina: '¡Bingo!', dictadora: '¡Bingo!', player404: '¡Bingo!', juanjo: '¡Bingo!' },
+  escoba:    { jefe: '¡Escoba! Así se barre, y no como en esta casa.', reina: '¡Escoba! Si es que barrer, siempre barro yo.', dictadora: '¡Escoba! Despejado el lugar de los hechos.', player404: '¡Escoba! Mesa limpia, full clear.', juanjo: '¡Escoba! Me lo llevo todo, como mi ex.' },
+  blackjack: { jefe: '¡Veintiuno! Como en mis tiempos.', reina: '¡Veintiuno! Y sin mirar, que lo sepáis.', dictadora: '¡Veintiuno! Exactamente lo que marca el reglamento.', player404: '¡Veintiuno! Speedrun de blackjack.', juanjo: '¡Veintiuno! Los mismos vinos que llevo hoy.' },
+  cierro:    { jefe: 'Cierro. Y no se hable más.', reina: 'Cierro, que se enfría la cena.', dictadora: 'Cierro. Fin de la discusión.', player404: 'Cierro. GG.', juanjo: 'Cierro. Como los bares, el último.' }
 };
 
 /* Bingo: cómo se canta cada bola */

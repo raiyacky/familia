@@ -75,8 +75,8 @@
 <div class="scan"></div>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612171644"></script>
-<script src="conexion.js?v=202612171644"></script>
+<script src="familia.js?v=202612221354"></script>
+<script src="conexion.js?v=202612221354"></script>
 <script>
 var app = document.getElementById('app');
 var cid = sessionStorage.getItem('mando_cid') || ('m' + Math.random().toString(36).slice(2, 10));
@@ -180,7 +180,7 @@ function pintar() {
   if (V.f === 'sala') {
     return mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(yo, 110) + '<h1>¡Estás dentro,<br>' + yo.nombre + '!</h1>' +
       '<p class="texto">Jugadores: ' + nJug + ' de 4. Mira la tele 📺</p>' +
-      '<button class="boton" ' + (nJug < 1 ? 'disabled' : '') + ' onclick="elegirRondas()">' + (nJug < 1 ? 'FALTAN JUGADORES' : nJug < 4 ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
+      '<button class="boton" ' + (nJug < 1 ? 'disabled' : '') + ' onclick="elegirRondas()">' + (nJug < 1 ? 'FALTAN JUGADORES' : nJug < FAMILIA.length ? '¡EMPEZAR CON ' + nJug + '!' : '¡ESTAMOS TODOS!') + '</button>' +
       '<button class="boton" style="min-width:0;padding:10px 18px;font-size:13px;background:rgba(255,255,255,.12);color:#fff;box-shadow:none" onclick="cambiarPersonaje()">Cambiar de personaje</button>');
   }
   if (V.f === 'votando') {
@@ -204,7 +204,7 @@ function pintar() {
   }
   if (V.f === 'final') {
     var pos = 0; for (var i = 0; i < V.fin.length; i++) if (V.fin[i].id === miId) pos = i;
-    return mostrar('<div class="etq">FIN DE LA PARTIDA</div><div class="grande">' + ['🥇', '🥈', '🥉', '🎖️'][pos] + '</div>' +
+    return mostrar('<div class="etq">FIN DE LA PARTIDA</div><div class="grande">' + ['🥇', '🥈', '🥉', '🎖️', '🎗️'][pos] + '</div>' +
       '<h1>Has quedado ' + (pos + 1) + 'º</h1><p class="texto">' + V.fin[pos].titulo + '</p>' +
       '<button class="boton" onclick="enviar({t:\'otra\'})">OTRA PARTIDA</button>');
   }
