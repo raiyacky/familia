@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612221535">
+<link rel="stylesheet" href="mesa.css?v=202612221542">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -77,14 +77,14 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612221535"></script>
-<script src="conexion.js?v=202612221535"></script>
-<script src="mesa-frases.js?v=202612221535"></script>
-<script src="mesa.js?v=202612221535"></script>
-<script src="cartas-motor.js?v=202612221535"></script>
-<script src="precio-datos.js?v=202612221535"></script>
-<script src="impostor-datos.js?v=202612221535"></script>
-<script src="renos-datos.js?v=202612221535"></script>
+<script src="familia.js?v=202612221542"></script>
+<script src="conexion.js?v=202612221542"></script>
+<script src="mesa-frases.js?v=202612221542"></script>
+<script src="mesa.js?v=202612221542"></script>
+<script src="cartas-motor.js?v=202612221542"></script>
+<script src="precio-datos.js?v=202612221542"></script>
+<script src="impostor-datos.js?v=202612221542"></script>
+<script src="renos-datos.js?v=202612221542"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -309,7 +309,8 @@ function pintarEscoba(yo) {
 }
 
 /* ---------- El impostor ---------- */
-var verPalabra = false, escribeImp = '';
+var verPalabra = false, escribeImp = '', rondaImp = 0;
+function verImp() { verPalabra = !verPalabra; if (verPalabra) enviar({ t: 'visto' }); ultimaClave = ''; pintar(); }
 function enviarTexto(t) {
   var i = document.getElementById('txtImp'), v = limpiaPista(i && i.value);
   if (!v) return Mesa.aviso('Escribe algo');
@@ -321,6 +322,14 @@ function pintarImpostor(yo) {
   var secreto = PR.imp ? '<div class="grito" style="color:#ff8a8a">🤫 ERES EL IMPOSTOR</div><p class="texto">' + (PR.pista ? '💡 Tu pista: <b>' + PR.pista + '</b>. ' : 'No tienes ninguna pista. ') + 'Escucha a los demás… ¡y disimula!</p>' :
     '<p class="peq">Tu palabra secreta</p><div class="grito" style="color:#ffd36b">' + PR.palabra + '</div>';
   var caja = '<div class="producto-m" onclick="verPalabra=!verPalabra;ultimaClave=\'\';pintar()" style="cursor:pointer">' + (verPalabra ? secreto + '<p class="peq">Toca para taparla 🙈</p>' : '<div class="grande">🙈</div><b>Toca para ver tu palabra</b><p class="peq">Que nadie mire tu pantalla</p>') + '</div>';
+  // solo personas: el móvil no hace nada más que enseñar la palabra (al destaparla, la tele sabe que ya la has visto)
+  if (P.persona) {
+    if (P.fase === 'revelar' || rondaImp !== P.ronda) verPalabra = false;
+    rondaImp = P.ronda; escribeImp = '';
+    if (P.fase === 'revelar') return mostrar(av(yo, 80) + '<h1>' + yo.nombre + '</h1><div class="grande">📺</div><p class="texto">Mirad la tele</p>');
+    return mostrar(av(yo, 80) + '<h1>' + yo.nombre + '</h1><div class="producto-m" onclick="verImp()" style="cursor:pointer">' + (verPalabra ? secreto + '<p class="peq">Toca para taparla 🙈</p>' : '<div class="grande">🙈</div><b>Toca para ver lo que eres</b><p class="peq">Que nadie mire tu pantalla</p>') + '</div>' +
+      (P.fase !== 'hablar' ? '' : P.t === miId ? '<span class="tuturno">¡TE TOCA!</span><p class="texto">Di tu pista en voz alta</p><button class="boton" onclick="enviar({t:\'dicho\'})">✅ YA LA HE DICHO</button>' : P.t ? '<p class="texto">💬 Le toca a <b>' + porId(P.t).nombre + '</b></p>' : '<p class="texto">Ya habéis hablado todos. Mirad la tele 📺</p>'));
+  }
   var cab = '<div class="cabeza">' + av(yo, 40) + '<div class="info"><b>' + yo.nombre + '</b> · ronda ' + P.ronda + ' de ' + P.rondas + '<br>Llevas <b>' + (yoJ.pts || 0) + '</b> puntos</div></div>';
   var campo = function (t, k, ph, boton) {
     if (escribeImp === k && document.getElementById('txtImp')) return null;   // no le borramos lo que lleva escrito
