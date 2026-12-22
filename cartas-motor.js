@@ -298,6 +298,16 @@ var OPCIONES = {
   escoba: { k: 'meta', l: [[15, '⚡ A 15 puntos'], [21, '🧹 A 21 puntos']] },
   blackjack: { k: 'rondas', l: [[5, '⚡ 5 rondas'], [10, '🎰 10 rondas']] }
 };
+/* Grupos de opciones de un juego (algunos tienen más de uno) y sus botones; poner = lo que hace cada botón con el valor */
+function gruposOpciones(juego) { var o = OPCIONES[juego]; return o ? [o].concat(o.mas || []) : []; }
+function claveOpcion(juego, v) { var k = null; gruposOpciones(juego).forEach(function (g) { if (g.l.some(function (x) { return x[0] === v; })) k = g.k; }); return k; }
+function htmlOpciones(juego, opc, poner) {
+  return gruposOpciones(juego).map(function (g) {
+    return '<div class="botones">' + g.l.map(function (x) {
+      return '<button class="boton sec" style="' + (opc[g.k] === x[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="' + poner(typeof x[0] === 'string' ? "\'" + x[0] + "\'" : x[0]) + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }).join('');
+}
 var MINJ = { blackjack: 1 }, MAXJ = { chinchon: 5, mentiroso: 8, escoba: 4, blackjack: 7 };
 
 /* ===== LA ESCOBA =====

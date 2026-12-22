@@ -1,4 +1,6 @@
-/* EL IMPOSTOR DEL BELÉN (solo con la tele): a todos les sale la misma palabra en el móvil… menos a uno, el impostor.
+/* EL IMPOSTOR DEL BELÉN (tele + móviles). Lo secreto (palabra, quién es el impostor y su pista) solo va al móvil de cada uno, nunca a la tele.
+   Con pista, al impostor le sale la categoría en su móvil; sin pista, nada.
+   a todos les sale la misma palabra en el móvil… menos a uno, el impostor.
    Por turnos cada uno escribe una pista; luego se vota quién es el impostor. Si le pillan, aún puede salvarse adivinando la palabra. */
 var CATS_IMP = {
   comida: { n: 'comida y bebida', gen: ['rico', 'mesa', 'cena', 'calorías', 'plato', 'postre', 'brindis', 'dulce'] },
@@ -66,19 +68,28 @@ if (typeof MF_PERSONAJE !== 'undefined') MF_PERSONAJE.impostor = {
   dictadora: 'Me acojo a mi derecho a no declarar.', player404: 'Error 404: culpa no encontrada.',
   juanjo: '¿Mentir yo? Lo juro por mi matrimonio.'
 };
-function todasFrasesImpostor() { var L = []; for (var c in CATS_IMP) L.push(['presentador', 'La categoría es… ' + CATS_IMP[c].n + '.']); PALABRAS_IMP.forEach(function (w) { L.push(['presentador', 'La palabra era… ' + w.p + '.']); }); return L; }
+function todasFrasesImpostor() { var L = []; PALABRAS_IMP.forEach(function (w) { L.push(['presentador', 'La palabra era… ' + w.p + '.']); }); return L; }
 
 if (typeof CF === 'undefined') { var CF = {}; }
 if (typeof MOTOR === 'undefined') { var MOTOR = {}; }
 CF.impostor = ['¡Buenas noches! Bienvenidos a El Impostor del Belén. Escanead el código… y que empiecen las mentiras.', '¡Vamos con El Impostor! Escanead el código… y que empiecen las mentiras.'];
-if (typeof OPCIONES !== 'undefined') { OPCIONES.impostor = { k: 'rondas', l: [[3, '🤫 3 rondas'], [5, '🕵️ 5 rondas']] }; MINJ.impostor = 3; MAXJ.impostor = 8; }
+if (typeof OPCIONES !== 'undefined') { OPCIONES.impostor = { k: 'rondas', l: [[3, '🤫 3 rondas'], [5, '🕵️ 5 rondas']],
+  mas: [{ k: 'pista', l: [['con', '💡 Con pista'], ['sin', '🙈 Sin pista']] }, { k: 'orden', l: [['azar', '🎲 Orden al azar'], ['mano', '✋ Orden a mano']] }] }; MINJ.impostor = 3; MAXJ.impostor = 8; }
 
 function normImp(t) { return String(t || '').toLowerCase().replace(/./g, function (c) { return 'áàäâéèëêíìïîóòöôúùüû'.indexOf(c) >= 0 ? 'aaaaeeeeiiiioooouuuu'['áàäâéèëêíìïîóòöôúùüû'.indexOf(c)] : c; }).replace(/[^a-zñ0-9 ]/g, ' ').replace(/^\s*(el|la|los|las|un|una|unos|unas)\s+/, '').replace(/\s+/g, ' ').trim(); }
+/* Orden de los turnos: al azar, o el que hayáis elegido (los que falten por elegir van detrás) */
+function ordenImp(ids, opc) {
+  if (!opc || opc.orden !== 'mano') return barajar(ids);
+  var l = (opc.lista || []).filter(function (id) { return ids.indexOf(id) >= 0; });
+  return l.concat(ids.filter(function (id) { return l.indexOf(id) < 0; }));
+}
+function tocaOrden(lista, id) { var i = lista.indexOf(id); if (i >= 0) lista.splice(i, 1); else lista.push(id); }
 function limpiaPista(t) { return String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
 
+function genericasImp() { var l = []; for (var c in CATS_IMP) l = l.concat(CATS_IMP[c].gen); return l; }
 MOTOR.impostor = {
   nuevo: function (jug, opc) {
-    G = { juego: 'impostor', rondas: (opc && opc.rondas) || 3, ronda: 0, usadas: [], ultImp: null, fase: '', res: null, jugada: '',
+    G = { juego: 'impostor', rondas: (opc && opc.rondas) || 3, sinPista: !!opc && opc.pista === 'sin', opc: opc, ronda: 0, usadas: [], ultImp: null, fase: '', res: null, jugada: '',
       jug: jug.map(function (j) { return { id: j.id, maquina: j.maquina, pts: 0 }; }) };
     H.decir(mf('impEmpieza'));
     MOTOR.impostor.ronda();
@@ -92,12 +103,10 @@ MOTOR.impostor = {
     var cand = G.jug.filter(function (j) { return j.id !== G.ultImp; }); var imp = cand[Math.floor(Math.random() * cand.length)];
     G.imp = imp.id; G.ultImp = imp.id;
     G.jug.forEach(function (j) { j.visto = j.maquina; j.pistas = []; j.voto = null; });
-    var ini = Math.floor(Math.random() * G.jug.length);
-    G.orden = G.jug.map(function (j, i) { return G.jug[(ini + i) % G.jug.length].id; });
+    G.orden = ordenImp(G.jug.map(function (j) { return j.id; }), G.opc);
     G.vueltas = G.jug.length <= 5 ? 2 : 1; G.turno = 0;
     G.jugada = 'Ronda ' + G.ronda + ' de ' + G.rondas;
     H.decir(mf('impRonda'), null, true);
-    H.decir('La categoría es… ' + CATS_IMP[G.w.c].n + '.', null, true);
     H.cambio();
     if (G.jug.every(function (j) { return j.visto; })) enRato(I.pistas, 2500);
   },
@@ -112,8 +121,8 @@ MOTOR.impostor = {
   },
   pistaMaquina: function (j) {
     var dichas = []; G.jug.forEach(function (x) { x.pistas.forEach(function (p) { dichas.push(normImp(p)); }); });
-    var l = (j.id === G.imp ? CATS_IMP[G.w.c].gen : G.w.m).filter(function (p) { return dichas.indexOf(normImp(p)) < 0; });
-    if (!l.length) l = CATS_IMP[G.w.c].gen;
+    var l = (j.id !== G.imp ? G.w.m : G.sinPista ? genericasImp() : CATS_IMP[G.w.c].gen).filter(function (p) { return dichas.indexOf(normImp(p)) < 0; });
+    if (!l.length) l = genericasImp();
     return l[Math.floor(Math.random() * l.length)];
   },
   darPista: function (j, txt) {
@@ -213,12 +222,12 @@ MOTOR.impostor = {
     return null;
   },
   publico: function () {
-    return { fase: G.fase, ronda: G.ronda, rondas: G.rondas, cat: CATS_IMP[G.w.c].n, orden: G.orden, vueltas: G.vueltas, res: G.res, jugada: G.jugada,
+    return { fase: G.fase, ronda: G.ronda, rondas: G.rondas, sinPista: G.sinPista, orden: G.orden, vueltas: G.vueltas, res: G.res, jugada: G.jugada,
       t: G.fase === 'pistas' ? MOTOR.impostor.actual().id : null, imp: G.fase === 'adivina' ? G.imp : null,
       jug: G.jug.map(function (j) { return { id: j.id, maquina: j.maquina, pts: j.pts, visto: j.visto, pistas: j.pistas, votado: j.voto !== null }; }) };
   },
   privado: function (id) {
     var j = jugadorDe(id); if (!j) return { ok: 1 };
-    return { imp: id === G.imp, palabra: id === G.imp ? null : G.w.p, voto: j.voto };
+    return { imp: id === G.imp, palabra: id === G.imp ? null : G.w.p, pista: id === G.imp && !G.sinPista ? CATS_IMP[G.w.c].n : null, voto: j.voto };
   }
 };

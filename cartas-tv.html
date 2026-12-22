@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612221438">
+<link rel="stylesheet" href="mesa.css?v=202612221508">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -134,16 +134,16 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221438"></script>
-<script src="voces/indice.js?v=202612221438"></script>
-<script src="conexion.js?v=202612221438"></script>
-<script src="mesa-frases.js?v=202612221438"></script>
-<script src="mesa.js?v=202612221438"></script>
-<script src="cartas-motor.js?v=202612221438"></script>
-<script src="precio-datos.js?v=202612221438"></script>
-<script src="impostor-datos.js?v=202612221438"></script>
-<script src="renos-datos.js?v=202612221438"></script>
-<script src="piques.js?v=202612221438"></script>
+<script src="familia.js?v=202612221508"></script>
+<script src="voces/indice.js?v=202612221508"></script>
+<script src="conexion.js?v=202612221508"></script>
+<script src="mesa-frases.js?v=202612221508"></script>
+<script src="mesa.js?v=202612221508"></script>
+<script src="cartas-motor.js?v=202612221508"></script>
+<script src="precio-datos.js?v=202612221508"></script>
+<script src="impostor-datos.js?v=202612221508"></script>
+<script src="renos-datos.js?v=202612221508"></script>
+<script src="piques.js?v=202612221508"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
@@ -154,7 +154,7 @@ document.title = TITULO.replace(/^\S+ /, '') + ' · Tele';
 document.getElementById('tituloArranque').textContent = TITULO.replace(/^\S+ /, '').toUpperCase();
 Mesa.teclado = true;
 var cliente = null, temas = null, codigo = null, vozTele = true;
-var S = { f: 'sala', jug: {}, maq: {}, desc: {}, opc: { limite: 100, meta: 15, rondas: 5, productos: 8, carreras: 3 }, ganador: null, detalle: '' };
+var S = { f: 'sala', jug: {}, maq: {}, desc: {}, opc: { limite: 100, meta: 15, rondas: 5, productos: 8, carreras: 3, pista: 'con', orden: 'azar', lista: [] }, ganador: null, detalle: '' };
 
 function idsHumanos() { var r = []; for (var c in S.jug) if (r.indexOf(S.jug[c]) < 0) r.push(S.jug[c]); return r; }
 function participantes() { var h = idsHumanos(); return J.filter(function (p) { return (h.indexOf(p.id) >= 0 && !(S.desc[p.id] && apuntados() > tope())) || S.maq[p.id]; }).map(function (p) { return { id: p.id, maquina: h.indexOf(p.id) < 0 }; }); }
@@ -241,6 +241,7 @@ function recibir(m) {
   } else if (m.t === 'maq') { if (S.f === 'sala') cambiarMaquina(m.id); }
   else if (m.t === 'descansa') { if (S.f === 'sala' && porId(m.quien)) cambiarDescanso(m.quien); }
   else if (m.t === 'limite') { if (S.f === 'sala' && (m.l === 50 || m.l === 100)) { S.opc.limite = m.l; publicar(); pintar(); } }
+  else if (m.t === 'orden') { if (S.f === 'sala' && porId(m.quien)) ordenar(m.quien); }
   else if (m.t === 'opc') { if (S.f === 'sala') ponerOpcion(m.v); }
   else if (m.t === 'empezar') { if (S.f === 'sala') empezar(); }
   else if (m.t === 'otra') { if (S.f === 'fin') empezar(true); }
@@ -254,7 +255,16 @@ function cambiarMaquina(id) {
   if (S.maq[id]) delete S.maq[id]; else S.maq[id] = true;
   publicar(); pintar();
 }
-function ponerOpcion(v) { var o = OPCIONES[JUEGO]; if (o && o.l.some(function (x) { return x[0] === v; })) { S.opc[o.k] = v; publicar(); pintar(); } }
+function ponerOpcion(v) { var k = claveOpcion(JUEGO, v); if (k) { S.opc[k] = v; publicar(); pintar(); } }
+/* El impostor con orden a mano: se tocan los jugadores en el orden en que van a hablar */
+function ordenar(id) { tocaOrden(S.opc.lista, id); publicar(); pintar(); }
+function htmlOrden() {
+  if (JUEGO !== 'impostor' || S.opc.orden !== 'mano') return '';
+  return '<div class="botones"><span class="peq">Pulsad en el orden en que habláis:</span>' + participantes().map(function (p) {
+    var n = S.opc.lista.filter(function (id) { return participantes().some(function (x) { return x.id === id; }); }).indexOf(p.id);
+    return '<button class="boton sec" onclick="ordenar(\'' + p.id + '\')">' + (n >= 0 ? (n + 1) + 'º ' : '· ') + porId(p.id).nombre + '</button>';
+  }).join('') + '</div>';
+}
 function minJ() { return MINJ[JUEGO] || 2; }
 function puedeEmpezar() { var n = participantes().length; return n >= minJ() && n <= tope() && participantes().some(function (p) { return !p.maquina; }); }
 /* Si hay más gente que sitios (la escoba es de 4), se elige a mano quién descansa, en la tele o en un móvil */
@@ -287,7 +297,7 @@ function pintar() {
         return '<div class="sitio ' + (dentro || maq ? 'dentro' : 'fuera') + '" style="--c:' + p.color + '">' + av(p, Math.round(5 * U)) + '<b>' + p.nombre + '</b>' +
           (dentro ? (apuntados() > tope() ? '<button onclick="cambiarDescanso(\'' + p.id + '\')">' + (S.desc[p.id] ? '☕ Descansa' : '✅ Juega') + '</button>' : '<span>📱 Con su móvil</span>') : '<button onclick="cambiarMaquina(\'' + p.id + '\')">' + (maq ? '🤖 Juega la máquina' : '➕ Que juegue la máquina') + '</button>') + '</div>';
       }).join('') + '</div>' +
-      (OPCIONES[JUEGO] ? '<div class="botones">' + OPCIONES[JUEGO].l.map(function (o) { return '<button class="boton sec" style="' + (S.opc[OPCIONES[JUEGO].k] === o[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="ponerOpcion(' + o[0] + ')">' + o[1] + '</button>'; }).join('') + '</div>' : '') +
+      htmlOpciones(JUEGO, S.opc, function (v) { return 'ponerOpcion(' + v + ')'; }) + htmlOrden() +
       '<button class="boton" autofocus ' + (puedeEmpezar() ? '' : 'disabled') + ' onclick="empezar()">' + (puedeEmpezar() ? '¡A JUGAR! (' + n + ')' : n > tope() ? 'ELEGID QUIÉN DESCANSA' : 'ESPERANDO JUGADORES…') + '</button>' +
       (apuntados() > tope() ? '<p class="peq">☕ Caben ' + tope() + ': pulsad «Juega» en quien vaya a descansar</p>' : '') +
       '<p class="peq">Con el mando: flechas y OK · O pulsad EMPEZAR en un móvil</p></section>';
@@ -395,7 +405,7 @@ function mesaPrecio(U) {
 }
 function mesaImpostor(U) {
   var P = MOTOR.impostor.publico(), r = P.res;
-  var h = '<section style="gap:calc(1.1*var(--u))"><div class="etq">🤫 RONDA ' + P.ronda + ' DE ' + P.rondas + ' · CATEGORÍA: ' + P.cat.toUpperCase() + '</div>';
+  var h = '<section style="gap:calc(1.1*var(--u))"><div class="etq">🤫 RONDA ' + P.ronda + ' DE ' + P.rondas + (P.sinPista ? ' · 🙈 SIN PISTA' : ' · 💡 CON PISTA') + '</div>';
   if (P.fase === 'revelar' && r) {
     var ip = porId(r.imp);
     h += '<div class="capa"><div class="etq">' + (r.pillado ? (r.acierta ? '😱 ¡PILLADO… PERO SE SALVA!' : '🕵️ ¡IMPOSTOR PILLADO!') : r.empate ? '🤝 EMPATE: ¡SE ESCAPA!' : '😈 ¡EL IMPOSTOR SE ESCAPA!') + '</div>' +
@@ -445,7 +455,7 @@ function mesaRenos(U) {
       return '<div class="linea">' + '<span class="pos">' + (['🥇', '🥈', '🥉'][i] || (i + 1) + 'º') + '</span>' + av(p, Math.round(4 * U)) + '<div style="flex:1"><b style="font-size:calc(1.5*var(--u))">' + p.nombre + '</b><br><span class="peq">' + (f.tiempo ? 'en ' + String(f.tiempo).replace('.', ',') + ' s' : f.sac + ' sacudidas') + '</span></div><em>' + (f.pts ? '+' + f.pts : '') + '<br><span class="peq">total ' + f.total + '</span></em></div>';
     }).join('') + '</div><button class="boton" autofocus onclick="MOTOR.renos.tras()">' + (P.carrera >= P.carreras ? 'VER GANADOR' : 'SIGUIENTE CARRERA') + '</button><p class="peq">OK en el mando o el botón en cualquier móvil</p></div>';
   }
-  return h + '<p class="peq">Primero 5 puntos, segundo 3, tercero 2, cuarto 1 · ¡No soltéis el móvil!</p></section>';
+  return h + '<p class="peq">Primero 6 puntos, segundo 4, tercero 3, cuarto 2, quinto 1 · ¡No soltéis el móvil!</p></section>';
 }
 var TXT_RES = { gana: '✅ GANA', bj: '🃏 ¡BLACKJACK!', pierde: '❌ PIERDE', empate: '🤝 EMPATE' };
 function valorTV(v, estado) { return '<span class="valor ' + (v > 21 ? 'pasa' : estado === 'bj' ? 'bj' : '') + '">' + (estado === 'bj' ? 'BJ' : v) + '</span>'; }
