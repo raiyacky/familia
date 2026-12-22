@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612221544">
+<link rel="stylesheet" href="mesa.css?v=202612221551">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -77,14 +77,14 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612221544"></script>
-<script src="conexion.js?v=202612221544"></script>
-<script src="mesa-frases.js?v=202612221544"></script>
-<script src="mesa.js?v=202612221544"></script>
-<script src="cartas-motor.js?v=202612221544"></script>
-<script src="precio-datos.js?v=202612221544"></script>
-<script src="impostor-datos.js?v=202612221544"></script>
-<script src="renos-datos.js?v=202612221544"></script>
+<script src="familia.js?v=202612221551"></script>
+<script src="conexion.js?v=202612221551"></script>
+<script src="mesa-frases.js?v=202612221551"></script>
+<script src="mesa.js?v=202612221551"></script>
+<script src="cartas-motor.js?v=202612221551"></script>
+<script src="precio-datos.js?v=202612221551"></script>
+<script src="impostor-datos.js?v=202612221551"></script>
+<script src="renos-datos.js?v=202612221551"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -309,70 +309,54 @@ function pintarEscoba(yo) {
 }
 
 /* ---------- El impostor ---------- */
-var verPalabra = false, escribeImp = '', rondaImp = 0;
-function verImp() { verPalabra = !verPalabra; if (verPalabra) enviar({ t: 'visto' }); ultimaClave = ''; pintar(); }
-function enviarTexto(t) {
+var verPalabra = false, escribeImp = '';
+function verImp() {
+  verPalabra = !verPalabra; if (verPalabra && V.pub.fase === 'palabra') enviar({ t: 'visto' });
+  var c = document.getElementById('cajaImp'); if (c) c.innerHTML = cajaImp();   // solo cambia la caja: no se borra lo que se esté escribiendo
+}
+function cajaImp() {
+  if (!verPalabra) return '<div class="grande">🙈</div><b>Toca para ver lo que eres</b><p class="peq">Que nadie mire tu pantalla</p>';
+  return (PR.imp ? '<div class="grito" style="color:#ff8a8a">🤫 ERES EL IMPOSTOR</div><p class="texto">' + (PR.pista ? '💡 Tu pista: <b>' + PR.pista + '</b>. ' : 'No tienes ninguna pista. ') + 'Escucha a los demás… ¡y disimula!</p>' + (PR.fallos.length ? '<p class="peq">Ya has probado: ' + PR.fallos.join(', ') + '</p>' : '') :
+    '<p class="peq">Tu palabra secreta</p><div class="grito" style="color:#ffd36b">' + PR.palabra + '</div>') + '<p class="peq">Toca para taparla 🙈</p>';
+}
+function enviarTexto() {
   var i = document.getElementById('txtImp'), v = limpiaPista(i && i.value);
   if (!v) return Mesa.aviso('Escribe algo');
-  if (t === 'pista' && PR && PR.palabra && normImp(v).indexOf(normImp(PR.palabra)) >= 0) return Mesa.aviso('¡No vale decir la palabra! 🙊');
-  enviar({ t: t, v: v }); escribeImp = ''; ultimaClave = '';
+  if (PR && PR.palabra && normImp(v).indexOf(normImp(PR.palabra)) >= 0) return Mesa.aviso('¡No vale decir la palabra! 🙊');
+  enviar({ t: 'pista', v: v }); escribeImp = ''; ultimaClave = '';
 }
+function votarImp(id) { var i = document.getElementById('txtImp'); enviar({ t: 'voto', id: id, v: i ? limpiaPista(i.value) : '' }); }
 function pintarImpostor(yo) {
-  var P = V.pub, yoJ = P.jug.filter(function (j) { return j.id === miId; })[0] || { pistas: [] }, r = P.res;
-  var secreto = PR.imp ? '<div class="grito" style="color:#ff8a8a">🤫 ERES EL IMPOSTOR</div><p class="texto">' + (PR.pista ? '💡 Tu pista: <b>' + PR.pista + '</b>. ' : 'No tienes ninguna pista. ') + 'Escucha a los demás… ¡y disimula!</p>' :
-    '<p class="peq">Tu palabra secreta</p><div class="grito" style="color:#ffd36b">' + PR.palabra + '</div>';
-  var caja = '<div class="producto-m" onclick="verPalabra=!verPalabra;ultimaClave=\'\';pintar()" style="cursor:pointer">' + (verPalabra ? secreto + '<p class="peq">Toca para taparla 🙈</p>' : '<div class="grande">🙈</div><b>Toca para ver tu palabra</b><p class="peq">Que nadie mire tu pantalla</p>') + '</div>';
-  // solo personas: el móvil no hace nada más que enseñar la palabra (al destaparla, la tele sabe que ya la has visto)
-  if (P.persona) {
-    if (P.fase === 'revelar' || rondaImp !== P.ronda) verPalabra = false;
-    rondaImp = P.ronda; escribeImp = '';
-    if (P.fase === 'revelar') return mostrar(av(yo, 80) + '<h1>' + yo.nombre + '</h1><div class="grande">📺</div><p class="texto">Mirad la tele</p>');
-    return mostrar(av(yo, 80) + '<h1>' + yo.nombre + '</h1><div class="producto-m" onclick="verImp()" style="cursor:pointer">' + (verPalabra ? secreto + '<p class="peq">Toca para taparla 🙈</p>' : '<div class="grande">🙈</div><b>Toca para ver lo que eres</b><p class="peq">Que nadie mire tu pantalla</p>') + '</div>' +
-      (P.fase !== 'hablar' ? '' : P.t === miId ? '<span class="tuturno">¡TE TOCA!</span><p class="texto">Di tu pista en voz alta</p><button class="boton" onclick="enviar({t:\'dicho\'})">✅ YA LA HE DICHO</button>' : P.t ? '<p class="texto">💬 Le toca a <b>' + porId(P.t).nombre + '</b></p>' : '<p class="texto">Ya habéis hablado todos. Mirad la tele 📺</p>'));
-  }
-  var cab = '<div class="cabeza">' + av(yo, 40) + '<div class="info"><b>' + yo.nombre + '</b> · ronda ' + P.ronda + '<br>Llevas <b>' + (yoJ.pts || 0) + '</b> puntos</div></div>';
-  var campo = function (t, k, ph, boton) {
-    if (escribeImp === k && document.getElementById('txtImp')) return null;   // no le borramos lo que lleva escrito
-    escribeImp = k;
-    return '<input id="txtImp" maxlength="24" autocomplete="off" autocapitalize="sentences" placeholder="' + ph + '" style="font-size:22px;text-align:center" onkeydown="if(event.keyCode===13){event.stopPropagation();event.preventDefault();enviarTexto(\'' + t + '\');}">' +
-      '<button class="boton" onclick="enviarTexto(\'' + t + '\')">' + boton + '</button>';
-  };
-  if (P.fase === 'revelar' && r) {
-    escribeImp = ''; verPalabra = false;
-    var f = r.filas.filter(function (x) { return x.id === miId; })[0];
-    return mostrar(cab + '<div class="etq">' + (r.pillado && !r.acierta ? '🕵️ ¡IMPOSTOR PILLADO!' : '😈 ¡EL IMPOSTOR GANA!') + '</div>' + av(porId(r.imp), 70) + '<h1>Era ' + porId(r.imp).nombre + '</h1><p class="texto">La palabra era <b>' + r.palabra + '</b>' + (f && f.pts ? '<br><b style="color:#7dffb3">+' + f.pts + ' puntos</b>' : '') + '</p>' +
-      '<h1>¿Seguimos?</h1><button class="boton" onclick="enviar({t:\'seguir\'})">🔁 SÍ, OTRA RONDA</button><button class="boton sec" onclick="enviar({t:\'acabar\'})">🏁 NO, ACABAR</button>', 'arriba');
-  }
-  if (P.fase === 'palabra') {
-    if (!yoJ.visto) return mostrar(cab + caja + '<button class="boton" onclick="enviar({t:\'visto\'});verPalabra=false">✅ YA LA HE VISTO</button><p class="peq">Mírala sin que nadie vea tu pantalla</p>', 'arriba');
-    return mostrar(cab + caja + '<p class="texto">Esperando a que todos miren su palabra… 📺</p>', 'arriba');
-  }
-  if (P.fase === 'pistas' && P.t === miId) {
-    var c = campo('pista', 'p' + P.ronda + '|' + yoJ.pistas.length, 'Tu pista (una o dos palabras)', '💬 DAR MI PISTA');
-    if (c === null) { var el = document.querySelector('.producto-m'); if (el) el.outerHTML = caja; return; }   // solo se tapa/destapa la palabra
-    return mostrar(cab + '<span class="tuturno">¡TE TOCA!</span>' + caja + c + '<p class="peq">' + (PR.imp ? 'Disimula: di algo que encaje con lo que dicen los demás' : 'Que se note que la sabes… sin ponérselo fácil al impostor') + '</p>', 'arriba');
+  var P = V.pub, r = P.res, yoJ = P.jug.filter(function (j) { return j.id === miId; })[0] || { pistas: [] };
+  var cab = av(yo, 64) + '<h1>' + yo.nombre + '</h1>', caja = '<div class="producto-m" id="cajaImp" onclick="verImp()" style="cursor:pointer">';
+  // mientras se escribe, no se repinta aunque lleguen novedades
+  var clave = P.fase + '|' + P.ronda + '|' + (PR.palabra || '') + '|' + miId, escribiendo = escribeImp === clave && document.getElementById('txtImp');
+  if (P.fase === 'revelar' || P.fase === 'sigue') {
+    verPalabra = false; escribeImp = '';
+    var pie = P.persona ? '' : P.fase === 'sigue' ? '<button class="boton" onclick="enviar({t:\'seguir\'})">🔁 SEGUIMOS</button><button class="boton sec" onclick="enviar({t:\'rendirse\'})">🏳️ Nos rendimos</button>' :
+      '<button class="boton" onclick="enviar({t:\'otraPalabra\'})">🔁 OTRA PALABRA</button><button class="boton sec" onclick="enviar({t:\'acabar\'})">🏁 ACABAR</button>';
+    if (P.fase === 'sigue') return mostrar(cab + caja + cajaImp() + '</div><p class="texto">El impostor sigue entre vosotros… Mirad la tele 📺</p>' + pie);
+    return mostrar(cab + '<div class="grande">📺</div><p class="texto">El impostor era <b>' + porId(r.imp).nombre + '</b><br>La palabra era <b>' + r.palabra + '</b></p>' + pie);
   }
   if (P.fase === 'votar') {
-    escribeImp = '';
-    if (PR.voto) return mostrar(cab + caja + '<p class="texto">🗳️ Has votado a <b>' + porId(PR.voto).nombre + '</b>. Esperando a los demás… 📺</p>', 'arriba');
-    return mostrar(cab + '<h1>¿Quién es el impostor?</h1><div class="rejilla">' + P.jug.filter(function (j) { return j.id !== miId; }).map(function (j) {
-      var p = porId(j.id);
-      return '<button onclick="enviar({t:\'voto\',id:\'' + j.id + '\'})">' + av(p, 64) + p.nombre + '<small>' + j.pistas.join(' · ') + '</small></button>';
-    }).join('') + '</div>' + caja, 'arriba');
+    if (PR.voto) { escribeImp = ''; verPalabra = false; return mostrar(cab + '<div class="grande">🗳️</div><p class="texto">Voto guardado. Esperando a los demás…</p>'); }
+    if (escribiendo) return;
+    escribeImp = PR.imp ? clave : ''; verPalabra = false;
+    return mostrar('<div class="etq">🗳️ VOTO SECRETO</div>' +
+      (PR.imp ? '<p class="texto">¿Sabes la palabra? Escríbela. Si no, déjalo en blanco.</p><input id="txtImp" maxlength="24" autocomplete="off" autocapitalize="sentences" placeholder="La palabra es…" style="font-size:20px;text-align:center" onkeydown="if(event.keyCode===13){event.stopPropagation();event.preventDefault();this.blur();}"><p class="texto">Y ahora vota a alguien, para disimular:</p>' : '<h1>¿Quién es el impostor?</h1>') +
+      '<div class="rejilla">' + P.jug.filter(function (j) { return j.id !== miId; }).map(function (j) {
+        var p = porId(j.id); return '<button onclick="votarImp(\'' + j.id + '\')">' + av(p, 64) + p.nombre + (j.pistas.length ? '<small>' + j.pistas.slice(-3).join(' · ') + '</small>' : '') + '</button>';
+      }).join('') + '</div>', 'arriba');
   }
-  if (P.fase === 'adivina') {
-    if (P.imp === miId) {
-      var c2 = campo('adivina', 'a' + P.ronda, '¿Cuál era la palabra?', '🎯 ¡ES ESTA!');
-      if (c2 === null) return;
-      return mostrar(cab + '<div class="grito" style="color:#ff8a8a">¡TE HAN PILLADO!</div><p class="texto">Última oportunidad: si adivinas la palabra, te salvas</p>' + c2, 'arriba');
-    }
-    return mostrar(cab + '<p class="texto">🕵️ ¡Pillado! ' + porId(P.imp).nombre + ' intenta adivinar la palabra… 📺</p>' + caja, 'arriba');
+  var turno = P.t === miId;
+  if (P.fase === 'pistas' && turno) {
+    if (escribiendo) return;
+    escribeImp = clave;
+    return mostrar(cab + '<span class="tuturno">¡TE TOCA!</span>' + caja + cajaImp() + '</div><input id="txtImp" maxlength="24" autocomplete="off" autocapitalize="sentences" placeholder="Tu pista (una o dos palabras)" style="font-size:22px;text-align:center" onkeydown="if(event.keyCode===13){event.stopPropagation();event.preventDefault();enviarTexto();}"><button class="boton" onclick="enviarTexto()">💬 DAR MI PISTA</button>', 'arriba');
   }
   escribeImp = '';
-  return mostrar(cab + caja + '<p class="texto">' + (P.t ? '✍️ Le toca a <b>' + porId(P.t).nombre + '</b>' : '') + '</p><div class="resumen">' + P.orden.map(function (id) {
-    var j = P.jug.filter(function (x) { return x.id === id; })[0];
-    return '<div class="linea">' + av(porId(id), 28) + '<div style="flex:1"><b>' + porId(id).nombre + '</b></div><em>' + (j.pistas.join(' · ') || '—') + '</em></div>';
-  }).join('') + '</div>', 'arriba');
+  return mostrar(cab + caja + cajaImp() + '</div>' + (P.fase === 'palabra' ? (yoJ.visto ? '<p class="texto">Esperando a que miren todos…</p>' : '') :
+    turno ? '<span class="tuturno">¡TE TOCA!</span><p class="texto">Di tu pista en voz alta</p><button class="boton" onclick="enviar({t:\'dicho\'})">✅ YA LA HE DICHO</button>' : '<p class="texto">💬 Le toca a <b>' + porId(P.t).nombre + '</b></p>'));
 }
 
 /* ---------- Carrera de renos: agitar el móvil ---------- */
