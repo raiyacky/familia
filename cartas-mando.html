@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612221426">
+<link rel="stylesheet" href="mesa.css?v=202612221438">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -77,14 +77,14 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612221426"></script>
-<script src="conexion.js?v=202612221426"></script>
-<script src="mesa-frases.js?v=202612221426"></script>
-<script src="mesa.js?v=202612221426"></script>
-<script src="cartas-motor.js?v=202612221426"></script>
-<script src="precio-datos.js?v=202612221426"></script>
-<script src="impostor-datos.js?v=202612221426"></script>
-<script src="renos-datos.js?v=202612221426"></script>
+<script src="familia.js?v=202612221438"></script>
+<script src="conexion.js?v=202612221438"></script>
+<script src="mesa-frases.js?v=202612221438"></script>
+<script src="mesa.js?v=202612221438"></script>
+<script src="cartas-motor.js?v=202612221438"></script>
+<script src="precio-datos.js?v=202612221438"></script>
+<script src="impostor-datos.js?v=202612221438"></script>
+<script src="renos-datos.js?v=202612221438"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -174,17 +174,18 @@ function pintar() {
   if (V.f === 'sala') {
     var n = 0, vistos = {}; for (c in V.jug) if (!vistos[V.jug[c]]) { vistos[V.jug[c]] = 1; n++; }
     for (var k in V.maq) if (V.maq[k] && !vistos[k]) n++;
-    var mn = MINJ[V.juego] || 2, mx = MAXJ[V.juego] || 8;
+    var mn = MINJ[V.juego] || 2, mx = MAXJ[V.juego] || 8, sobran = n > mx, desc = V.desc || {};
+    if (sobran) for (var d in desc) if (vistos[d]) n--;   // los que descansan no cuentan
     return mostrar('<div class="etq">SALA ' + V.sala + ' · ' + titulo + '</div>' + av(yo, 70) + '<h1>¡Ya estás en la mesa, ' + yo.nombre + '!</h1>' +
       (V.juego === 'renos' ? htmlMov() : V.juego === 'impostor' ? '<p class="texto">Tu palabra secreta saldrá aquí, en tu móvil. ¡Que nadie la vea! 🤫</p>' : '<p class="texto">Tus cartas saldrán aquí, en tu móvil. La mesa se ve en la tele 📺</p>') +
-      '<div class="otros">' + J.filter(function (p) { return p.id !== miId; }).map(function (p) {
+      '<div class="otros">' + J.filter(function (p) { return p.id !== miId || sobran; }).map(function (p) {
         var hum = cogidos[p.id];
-        return '<div class="otro">' + av(p, 36) + '<b>' + p.nombre + '</b>' + (hum ? '<span class="peq">📱 Con su móvil</span>' :
+        return '<div class="otro">' + av(p, 36) + '<b>' + p.nombre + '</b>' + (sobran && (hum || p.id === miId) ? '<button class="' + (desc[p.id] ? '' : 'on') + '" onclick="enviar({t:\'descansa\',quien:\'' + p.id + '\'})">' + (desc[p.id] ? '☕ Descansa' : '✅ Juega') + '</button>' : hum ? '<span class="peq">📱 Con su móvil</span>' :
           '<button class="' + (V.maq[p.id] ? 'on' : '') + '" onclick="enviar({t:\'maq\',id:\'' + p.id + '\'})">' + (V.maq[p.id] ? '🤖 Juega la máquina' : '➕ Que juegue la máquina') + '</button>') + '</div>';
       }).join('') + '</div>' +
       (OPCIONES[V.juego] ? '<div class="botones">' + OPCIONES[V.juego].l.map(function (o) { return '<button class="boton sec" style="' + (V.opc[OPCIONES[V.juego].k] === o[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="enviar({t:\'opc\',v:' + o[0] + '})">' + o[1] + '</button>'; }).join('') + '</div>' : '') +
-      '<button class="boton" ' + (n >= mn ? '' : 'disabled') + ' onclick="enviar({t:\'empezar\'})">' + (n >= mn ? '¡A JUGAR! (' + Math.min(n, mx) + ')' : 'HACEN FALTA ' + mn + ' JUGADORES') + '</button>' +
-      (n > mx ? '<p class="peq">☕ Caben ' + mx + ': en cada partida descansa uno distinto</p>' : '') +
+      '<button class="boton" ' + (n >= mn && n <= mx ? '' : 'disabled') + ' onclick="enviar({t:\'empezar\'})">' + (n > mx ? 'ELEGID QUIÉN DESCANSA' : n >= mn ? '¡A JUGAR! (' + n + ')' : 'HACEN FALTA ' + mn + ' JUGADORES') + '</button>' +
+      (sobran ? '<p class="peq">☕ Caben ' + mx + ': pulsad «Juega» en quien vaya a descansar</p>' : '') +
       '<button class="boton sec" onclick="cambiarPersonaje()">Cambiar de personaje</button>', 'arriba');
   }
   if (V.f === 'fin') {
@@ -194,7 +195,7 @@ function pintar() {
       (V.detalle ? '<p class="texto">' + V.detalle + '</p>' : '') +
       '<button class="boton" onclick="enviar({t:\'otra\'})">🔁 VOLVER A JUGAR</button><button class="boton sec" onclick="enviar({t:\'sala\'})">🏠 VOLVER A LA SALA</button>');
   }
-  if (V.pub && V.pub.jug && !V.pub.jug.some(function (j) { return j.id === miId; })) return mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(yo, 90) + '<h1>Esta partida descansas</h1><div class="grande">☕</div><p class="texto">En la próxima le toca descansar a otro. Mientras, mira la tele… y mete cizaña 😏</p>');
+  if (V.pub && V.pub.jug && !V.pub.jug.some(function (j) { return j.id === miId; })) return mostrar('<div class="etq">SALA ' + V.sala + '</div>' + av(yo, 90) + '<h1>Esta partida descansas</h1><div class="grande">☕</div><p class="texto">Al acabar podéis cambiar quién juega. Mientras, mira la tele… y mete cizaña 😏</p>');
   if (!V.pub || !PR) return mostrar('<div class="etq">SALA ' + V.sala + '</div><h1>Repartiendo…</h1><div class="grande">🃏</div>');
   // en cada turno nuevo, se borra lo que tenías elegido
   var turnoAhora = V.pub.t + '|' + V.pub.fase + '|' + (V.pub.jugada || '');

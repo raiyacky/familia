@@ -58,7 +58,7 @@ var DadoRed = {
     if (Mesa.fase === 'inicio') {
       var n = Mesa.cuantos(), h = Mesa.cuantos('humano');
       e.jug = J.filter(function (p) { return Mesa.roles[p.id] !== 'fuera'; }).map(function (p) { return { id: p.id, maquina: Mesa.roles[p.id] === 'maquina' }; });
-      e.puedeEmpezar = n >= Mesa.o.min && h > 0;
+      e.max = Mesa.o.max || 0; e.puedeEmpezar = n >= Mesa.o.min && h > 0 && (!e.max || n <= e.max);
     }
     if (Mesa.fase === 'juego') { var g = DadoRed.o.estado(); for (var k in g) e[k] = g[k]; }
     return e;
@@ -75,8 +75,8 @@ var DadoRed = {
     var e = DadoRed.estado();
     if (m.t === 'empezar' && e.f === 'inicio' && e.puedeEmpezar) return Mesa.empezar();
     if (m.t === 'otra' && e.f === 'fin') return Mesa.otra();
-    if (m.t === 'rotar' && e.sobra && e.f === 'inicio') return Mesa.rotar();
-    if (m.t === 'rotar' && e.sobra && e.f === 'fin') return Mesa.otraRotando();
+    if (m.t === 'juega' && e.sobra && e.f === 'inicio' && Mesa.roles[m.quien]) return Mesa.cambiarRol(m.quien, Mesa.roles[m.quien] === 'fuera' ? 'humano' : 'fuera');
+    if (m.t === 'quien' && e.sobra && e.f === 'fin') return Mesa.elegirQuien();
     if (e.f !== 'juego' || m.id !== e.t) return;   // solo puede tirar a quien le toca
     if (m.t === 'tirar' && e.accion === 'tirar') DadoRed.o.tirar();
     if (m.t === 'elegir' && e.accion === 'elegir') DadoRed.o.elegir(m.i);

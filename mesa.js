@@ -36,8 +36,6 @@ var Mesa = {
     InvGuardados.cargar(); J = todos();
     J.forEach(function (p) { if (!guard[p.id]) guard[p.id] = 'humano'; });   // los nuevos, juegan
     Mesa.roles = guard;
-    // en los juegos de 4, el que sobra empieza fuera (se cambia con un toque)
-    for (var x = J.length - 1; o.max && x >= 0 && Mesa.cuantos() > o.max; x--) guard[J[x].id] = 'fuera';
     Mesa.pintarInicio();
   },
   pintarInicio: function () {
@@ -54,13 +52,12 @@ var Mesa = {
       }).join('') + '</div>' +
       '<div class="inv-nuevo"><input id="invNombre" maxlength="18" placeholder="Nombre del invitado" onkeydown="if(event.keyCode===13){Mesa.nuevoInvitado();event.stopPropagation();}">' +
         '<button class="boton sec" onclick="Mesa.nuevoInvitado()">➕ Añadir invitado</button></div>' +
-      (o.max && n > o.max ? '<p class="peq" style="color:#ff9a9a">En este juego caben como mucho ' + o.max + ' jugadores: quita a alguien (✖)</p>' : '') +
-      (Mesa.sobra() ? '<button class="boton sec" onclick="Mesa.rotar()">☕ Que descanse otro</button>' : '') +
+      (o.max && n > o.max ? '<p class="texto" style="color:#ffd36b"><b>Caben ' + o.max + ' y sois ' + n + '.</b> Elegid quién descansa: pulsad su ✖</p>' : '') +
       '<p class="peq">👤 juega una persona · 🤖 juega la máquina · ✖ no juega. ' + (o.min > 1 ? 'Hacen falta ' + o.min + ' jugadores como mínimo.' : 'Se puede jugar solo.') + '</p>' +
       (o.extra ? o.extra() : '') +
       (o.tele ? '<a class="boton sec" href="' + o.tele + '">📺 ¿Jugáis con la tele? Únete con el código</a>' : '') +
       '<button class="boton" autofocus ' + (n < o.min || (o.max && n > o.max) || (!h && !o.sinPersonas) ? 'disabled' : '') + ' onclick="Mesa.empezar()">' +
-        (n < o.min ? 'FALTAN JUGADORES' : o.max && n > o.max ? 'COMO MUCHO ' + o.max + ' JUGADORES' : !h && !o.sinPersonas ? 'PON AL MENOS UNA PERSONA' : '¡A JUGAR! (' + n + ')') + '</button>', 'arriba');
+        (n < o.min ? 'FALTAN JUGADORES' : o.max && n > o.max ? 'ELEGID QUIÉN DESCANSA' : !h && !o.sinPersonas ? 'PON AL MENOS UNA PERSONA' : '¡A JUGAR! (' + n + ')') + '</button>', 'arriba');
   },
   /* Invitados: se añaden con su nombre y se quedan guardados en este dispositivo para los demás juegos */
   nuevoInvitado: function () {
@@ -75,17 +72,9 @@ var Mesa = {
     Mesa.pintarInicio();
     if (foco) { var b = app.querySelector('[onclick="' + foco + '"]'); if (b) b.focus(); }
   },
-  /* ¿Hay más gente que sitios y alguien descansando? */
-  sobra: function () { return !!Mesa.o.max && J.length > Mesa.o.max && Mesa.cuantos() === Mesa.o.max; },
-  otraRotando: function () { decir(MF.revancha[0]); Mesa.rotar(); Mesa.empezar(); },
-  /* En los juegos de 4: entra el primero que descansaba y descansa el siguiente de la lista */
-  rotar: function () {
-    if (!Mesa.sobra()) return;
-    var esta = function (x) { return Mesa.roles[J[(x + J.length) % J.length].id] === 'fuera'; }, i = 0;
-    while (!esta(i) || esta(i - 1)) i++;   // el que lleva más tiempo descansando
-    var k = i; do { k = (k + 1) % J.length; } while (Mesa.roles[J[k].id] === 'fuera');
-    Mesa.roles[J[i].id] = 'humano'; Mesa.roles[J[k].id] = 'fuera'; Mesa.pintarInicio();
-  },
+  /* ¿Hay más gente que sitios? Entonces se elige a mano quién juega */
+  sobra: function () { return !!Mesa.o.max && J.length > Mesa.o.max; },
+  elegirQuien: function () { Mesa.pintarInicio(); },
   cuantos: function (tipo) { var n = 0; for (var k in Mesa.roles) if (personaDe(k) && (tipo ? Mesa.roles[k] === tipo : Mesa.roles[k] !== 'fuera')) n++; return n; },
   empezar: function () {
     try { localStorage.setItem('mesa-jugadores-' + Mesa.juego, JSON.stringify(Mesa.roles)); } catch (e) {}
@@ -167,7 +156,7 @@ var Mesa = {
     mostrar('<div class="etq">FIN DE LA PARTIDA</div><div class="cuerpos"><img src="' + p.img + '" style="--c:' + p.color + '"></div>' +
       '<h1>¡Gana ' + p.nombre + '!</h1>' + (detalle || '') +
       '<div class="botones"><button class="boton" autofocus onclick="Mesa.otra()">OTRA PARTIDA</button>' +
-      (Mesa.sobra() ? '<button class="boton sec" onclick="Mesa.otraRotando()">☕ OTRA, Y DESCANSA OTRO</button>' : '') +
+      (Mesa.sobra() ? '<button class="boton sec" onclick="Mesa.elegirQuien()">👥 CAMBIAR QUIÉN JUEGA</button>' : '') +
       '<a class="boton sec" href="mesa.html">← JUEGOS</a></div>');
     Mesa._otra = otra;
     confeti([p.color], 220);
