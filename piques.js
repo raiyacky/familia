@@ -415,6 +415,114 @@ PIQ.invitado.juanjo = PIQ.invitado.juanjo.concat(['¡Hombre, mi mejor amigo! ¿C
 PIQ.reaccion.malo.juanjo = PIQ.reaccion.malo.juanjo.concat(['¡Un aplauso para el caído! Más fuerte, que no lo oye.', 'Pasa la vergüenza conmigo, que yo no la uso.']);
 PIQ.reaccion.bueno.juanjo = PIQ.reaccion.bueno.juanjo.concat(['¡Ese es amigo mío! ¡Lo he descubierto yo!', '¡Oe, oe, oe! Venga, cantad, no me dejéis solo.']);
 
+/* ---------- EQUILIBRIO: todos hablan con todos, y no siempre empieza Juanjo ----------
+   Para ver el reparto: node herramientas/contar-piques.js */
+PIQ.dialogos = PIQ.dialogos.concat([
+  [['jefe', 'Juanjo, ¿quién es el señor del salón?'], ['juanjo', 'Paco, el del quinto.'], ['jefe', '¿Y por qué lleva mi bata?']],
+  [['jefe', 'Dictadora, detén a tu tío.'], ['dictadora', '¿Por qué delito?'], ['jefe', 'Me ha quitado el mando.'], ['juanjo', 'Te he puesto el fútbol, cuñado. De nada.']],
+  [['jefe', 'Player, ¿tu tío sabe mandar fotos?'], ['player404', 'Demasiado bien.'], ['jefe', 'Ha mandado una de mi siesta al grupo del gimnasio.'], ['juanjo', 'Y llevas cuarenta corazones.']],
+  [['jefe', 'Cuñado, ¿tú has trabajado alguna vez?'], ['juanjo', 'Claro. En muchos sitios.'], ['dictadora', 'Consta una mañana, en 2004.']],
+  [['jefe', 'Yo a la edad de Player ya tenía bigote.'], ['player404', 'Y yo tengo wifi.'], ['juanjo', 'Quédate con el wifi, sobrino. El bigote no ayuda.']],
+  [['jefe', 'Dictadora, ¿quién manda en esta casa?'], ['dictadora', 'Yo.'], ['jefe', 'Era por confirmar.']],
+  [['jefe', 'Hija, hoy he aparcado perfecto.'], ['dictadora', 'Has ocupado dos plazas.'], ['juanjo', 'Por si viene una visita. Bien visto, cuñado.']],
+  [['jefe', 'Juanjo, eres el hermano que nunca tuve.'], ['juanjo', 'Cuñado, que me emociono.'], ['jefe', 'Y qué tranquilo vivía.']],
+  [['jefe', 'Player, ¿cuánto dura esa partida?'], ['player404', 'Cinco minutos.'], ['dictadora', 'Cinco minutos de Player son dos horas. Está medido.']],
+  [['jefe', '¿Quién ha bajado la calefacción?'], ['dictadora', 'Yo. Por orden mía.'], ['juanjo', 'Pues yo tengo frío.'], ['jefe', 'Tú tienes un hielo en la mano, Juanjo.']],
+  [['jefe', 'Cuñado, ¿de verdad conoces a todo el mundo?'], ['juanjo', 'Ponme a prueba.'], ['player404', 'Al técnico del router.'], ['juanjo', 'Manolo. Viene mañana a comer.']],
+  [['dictadora', 'Tío Juanjo, nombre y apellidos.'], ['juanjo', '¿Los de hoy?'], ['dictadora', 'Empezamos mal.']],
+  [['dictadora', 'Tío, ¿qué llevas en el bolsillo?'], ['juanjo', 'Nada.'], ['dictadora', 'Asoma una pata de jamón.'], ['juanjo', 'Es de compañía.']],
+  [['dictadora', 'Player, tu habitación es zona catastrófica.'], ['player404', 'Está todo bajo control.'], ['juanjo', 'Sobrina, yo he entrado. Aquello tiene ecosistema propio.']],
+  [['dictadora', 'Jefe, el cinturón.'], ['jefe', 'Si estoy en el sofá.'], ['dictadora', 'La seguridad no descansa.']],
+  [['dictadora', 'Hay una denuncia por ruido.'], ['juanjo', '¿De quién?'], ['dictadora', 'De toda la calle.'], ['juanjo', '¿De toda? Entonces ha sido un éxito.']],
+  [['dictadora', 'Mamá, el tío ha invitado a mi sargento a cenar.'], ['reina', '¿Y come de todo?'], ['dictadora', '¡Mamá!'], ['juanjo', 'Majísimo. Ya le he contado lo de tu disfraz de oveja.']],
+  [['dictadora', 'Tío, ¿por qué llevas una foto mía en la cartera?'], ['juanjo', 'Por si me paran.'], ['dictadora', 'Eso es tráfico de influencias.'], ['juanjo', 'Eso es orgullo de tío.']],
+  [['dictadora', 'Player, ¿quién ha cogido mi gorra?'], ['player404', 'Ha sido el tío.'], ['juanjo', 'He dirigido el tráfico un ratito. Han aplaudido.']],
+  [['dictadora', 'Convoco consejo de familia.'], ['reina', '¿Qué pasa ahora?'], ['dictadora', 'Falta una croqueta.'], ['jefe', 'Yo no declaro sin mi abogado.']],
+  [['dictadora', 'Mamá, siéntate.'], ['reina', 'Ahora voy.'], ['dictadora', 'Es una orden.'], ['reina', 'Y esto es una zapatilla.']],
+  [['dictadora', 'Tío, sople aquí.'], ['juanjo', '¿Es tu cumpleaños?'], ['dictadora', 'Es un control.'], ['player404', 'Ha empañado la tele desde aquí.']],
+  [['dictadora', 'Tío, mentir a la autoridad es delito.'], ['juanjo', '¿Y mentir a la familia?'], ['dictadora', 'Eso es Navidad.']],
+  [['player404', 'Tío, ¿cuál es tu contraseña?'], ['juanjo', 'Uno, dos, tres, cuatro.'], ['player404', 'Eso no es nada seguro.'], ['juanjo', 'Por eso la digo en alto, para acordarme.']],
+  [['player404', 'Tío, tienes un contacto que se llama «Señor del ascensor».'], ['juanjo', 'Gran persona.'], ['player404', '¿Y «Señor del ascensor dos»?'], ['juanjo', 'Su cuñado. Un pesado.']],
+  [['player404', 'Dictadora, el tío te ha buscado novio.'], ['dictadora', '¿¡Cómo!?'], ['juanjo', 'Fontanero, buena planta y con furgoneta.'], ['dictadora', 'Queda usted detenido.']],
+  [['player404', 'Mamá, el tío está haciendo un directo con mi cuenta.'], ['reina', '¿Y eso es malo?'], ['player404', 'Tiene más público que yo.']],
+  [['player404', 'Jefe, le he puesto un temporizador a la tele.'], ['jefe', '¿Para qué?'], ['player404', 'Para ver si notas cuándo se apaga.'], ['jefe', '¿Se ha apagado?']],
+  [['player404', 'Tío, me has avergonzado delante de mis amigos.'], ['juanjo', '¿Yo? ¿Por qué?'], ['player404', 'Porque les has cantado.'], ['juanjo', 'Y me han pedido otra. Ahí lo dejo.']],
+  [['player404', 'Mamá, ¿de pequeño yo era mono?'], ['reina', 'Precioso.'], ['dictadora', 'Llorabas cuando se iba internet.'], ['player404', 'Y lo sigo haciendo.']],
+  [['player404', 'Dictadora, voy a hackearte la libreta.'], ['dictadora', 'Es de papel.'], ['player404', 'Vaya nivel de seguridad.']],
+  [['player404', 'Jefe, el tío dice que te gana al dominó.'], ['jefe', 'Ese no me gana ni con trampas.'], ['juanjo', 'Sin trampas, dirás. Con ellas, seguro.']],
+  [['player404', 'Tío, eso que cuentas no sale en internet.'], ['juanjo', 'Porque lo viví antes de que hubiera internet.'], ['dictadora', 'Qué casualidad.']],
+  [['player404', 'Mamá, ¿por qué duerme el tío en mi cuarto?'], ['reina', 'Porque es familia.'], ['player404', 'Es que ronca en varios idiomas.'], ['juanjo', 'He viajado mucho.']],
+  [['reina', 'Juanjo, ¿a cuántos has invitado a cenar?'], ['juanjo', 'A pocos.'], ['reina', '¿Cuántos son pocos?'], ['dictadora', 'Hay cola en el portal, mamá.']],
+  [['reina', 'Dictadora, hija, relaja esa cara.'], ['dictadora', 'Es mi cara de servicio.'], ['reina', 'Estás en zapatillas, cariño.']],
+  [['reina', 'Player, baja la basura.'], ['player404', '¿Y por qué no baja el tío?'], ['reina', 'Porque tarda tres horas.'], ['juanjo', 'Es que en los contenedores hay muy buen ambiente.']],
+  [['reina', '¿Quién ha fregado hoy?'], ['jefe', 'Yo he secado.'], ['juanjo', 'Yo he animado.'], ['reina', 'O sea, que he fregado yo.']],
+  [['reina', 'Hija, no le pongas más multas a tu hermano.'], ['dictadora', 'Le he hecho un abono anual.'], ['player404', 'Con la quinta me regalan otra.']],
+  [['reina', 'Juanjo, a ti de pequeño te perdí en la playa.'], ['juanjo', '¿Y cómo me encontraste?'], ['reina', 'Te trajeron entre doce. Ya tenías cuadrilla.']],
+  [['reina', 'Player, ¿quieres croquetas?'], ['player404', '¿Cuántas quedan?'], ['reina', 'Dos.'], ['dictadora', 'Quedan requisadas.']],
+  [['reina', 'Dictadora, acompaña a tu tío a casa.'], ['dictadora', '¿A cuál?'], ['juanjo', 'A la más cercana, sobrina. O sea, a esta.']]
+]);
+PIQ.juego = PIQ.juego.concat([
+  [['jefe', 'Juanjo, deja de soplarme jugadas.'], ['juanjo', 'Es por ayudar.'], ['jefe', 'Es que soplas para los demás.']],
+  [['dictadora', 'Tío, eso que has hecho no es legal.'], ['juanjo', 'En mi pueblo sí.'], ['dictadora', 'Tu pueblo es este.']],
+  [['player404', 'Tío, llevas cinco minutos saludando.'], ['juanjo', 'Es mi calentamiento.'], ['jefe', 'Pues se nos enfría la partida.']],
+  [['dictadora', 'Jefe, no te duermas, que vas ganando.'], ['jefe', '¿Voy ganando?'], ['player404', 'Ibas.']],
+  [['player404', 'Dictadora, te estás poniendo roja.'], ['dictadora', 'Es la luz del árbol.'], ['juanjo', 'Sobrina, el árbol está apagado.']],
+  [['reina', 'Juanjo, ¿tú con quién vas?'], ['juanjo', 'Con quien gane, hermana.'], ['player404', 'Eso es cambiarse de equipo.']],
+  [['reina', 'Hija, deja ganar a tu hermano alguna vez.'], ['dictadora', 'Lo estudiaré.'], ['player404', 'Lleva veinte años estudiándolo.']],
+  [['jefe', 'Dictadora, ¿cuál es el castigo por perder?'], ['dictadora', 'Fregar.'], ['jefe', '¿Y el premio por ganar?'], ['dictadora', 'Secar.']],
+  [['player404', 'He visto trampas en directo.'], ['dictadora', '¿De quién?'], ['player404', 'Del tío.'], ['juanjo', 'Era un truco de magia, sobrino.']],
+  [['jefe', 'Cuñado, para saber tanto, ganas poco.'], ['juanjo', 'Es que me da cosa humillaros.'], ['dictadora', 'Qué detalle, tío.']],
+  [['dictadora', 'Tío, como vuelvas a cantar, te quedas sin turno.'], ['juanjo', '¿Y si canto bajito?'], ['reina', 'Tú no sabes bajito, Juanjo.']],
+  [['reina', 'Player, ayuda a tu tío, que se ha perdido.'], ['player404', 'Tío, la partida es la de la pantalla.'], ['juanjo', '¿Y entonces a quién estaba saludando yo?']]
+]);
+PIQ.menu = PIQ.menu.concat([
+  [['dictadora', 'Al que elija mal, lo multo.'], ['jefe', '¿Y cuál es el malo?'], ['dictadora', 'El que yo pierda.']],
+  [['player404', 'Tío, elige tú.'], ['juanjo', 'Uno con público.'], ['player404', 'Aquí somos los que somos.'], ['juanjo', 'Abro la ventana y lo arreglo.']],
+  [['jefe', 'Que no elija Juanjo, que la liamos.'], ['juanjo', '¿Cuándo la he liado yo?'], ['dictadora', 'El año pasado. Vino la patrulla.'], ['juanjo', 'Y se quedaron a cenar.']],
+  [['reina', 'Player, pon uno que entienda tu padre.'], ['player404', 'Pues la tele apagada.'], ['jefe', 'Te he oído.']],
+  [['dictadora', 'Tío, ¿a qué se te da bien jugar?'], ['juanjo', 'A todo.'], ['player404', '¿Y a qué ganas?'], ['juanjo', 'Eso ya es otra pregunta.']],
+  [['reina', 'Dictadora, hija, ¿qué te apetece?'], ['dictadora', 'Ganar.'], ['reina', 'Digo de juego, cariño.']],
+  [['player404', 'Mamá, quiero la revancha.'], ['reina', '¿Te has quedado con ganas de perder?'], ['juanjo', '¡Esa es mi hermana!']]
+]);
+PIQ.sala = PIQ.sala.concat([
+  [['dictadora', 'Tío, deja de meter gente en la partida.'], ['juanjo', 'Son amigos.'], ['dictadora', '¿Cómo se llaman?'], ['juanjo', 'Dame un minuto y se lo pregunto.']],
+  [['player404', 'Tío, eso que tienes es el mando del garaje.'], ['juanjo', 'Con razón se me abría la puerta y no el juego.']],
+  [['jefe', 'Juanjo, ¿has entrado ya?'], ['juanjo', 'En muchos sitios, cuñado. En la partida, todavía no.']],
+  [['reina', 'Jefe, ayuda a mi hermano con el móvil.'], ['jefe', '¿Yo?'], ['player404', 'Mamá, eso es sumar dos errores.']],
+  [['dictadora', 'Jefe, le has dado al botón siete veces.'], ['jefe', 'Por si no se enteraba.'], ['dictadora', 'Se ha enterado hasta el vecino.']],
+  [['jefe', 'Dictadora, no me sale el botón.'], ['dictadora', 'Donde pone jugar, Jefe.'], ['jefe', 'Ah. Qué escondido lo ponen.']],
+  [['player404', 'Tío, ¿a quién llamas?'], ['juanjo', 'Al del código, para que me abra.'], ['player404', 'Es un QR, no un portero automático.']],
+  [['reina', '¿Falta alguien?'], ['dictadora', 'Falta el tío.'], ['juanjo', 'Me estoy despidiendo del vecino.'], ['reina', 'Empezaste a las cinco, Juanjo.']],
+  [['jefe', 'Reina, me pide una clave.'], ['reina', 'Cuatro letras, Jefe.'], ['player404', 'Las que salen en la tele. Gigantes.']],
+  [['reina', 'Hija, ¿me has guardado sitio?'], ['dictadora', 'El mejor, mamá. Está acordonado.']]
+]);
+(function () {
+  function mas(d, o) { for (var id in o) d[id] = d[id].concat(o[id]); }
+  PIQ.lento.jefe.juanjo.push('Juanjo, deja de saludar y tira.');
+  PIQ.lento.reina.juanjo.push('Juanjo, cuelga ya, que te toca. Luego le llamas.');
+  PIQ.lento.dictadora.juanjo.push('Tío, circule. Está usted formando corrillo.');
+  PIQ.lento.player404.juanjo.push('Tío, silencia el grupo del gimnasio y juega.');
+  PIQ.lento.juanjo.jefe.push('Cuñado, el público se impacienta. Yo los entretengo, pero tira.');
+  PIQ.lento.juanjo.reina.push('Hermana, que tengo a Paco en el rellano esperando el resultado.');
+  PIQ.lento.juanjo.dictadora.push('Sobrina, alegría, que pareces una ventanilla un lunes.');
+  PIQ.lento.juanjo.player404.push('Sobrino, en lo que tardas he hecho dos amigos.');
+  mas(PIQ.reaccion.malo, {
+    jefe: ['Eso en el fútbol es gol en propia puerta.', 'Tranquilo, que del suelo no se pasa.'],
+    reina: ['Ay, cariño… ¿te pongo una tila?', 'Bueno, tú ya venías despeinado de casa.'],
+    dictadora: ['Circulen, aquí no hay nada que ver. Bueno, sí.', 'Queda anotado como accidente leve. Muy gracioso, pero leve.'],
+    player404: ['Eso ha sido un tutorial de lo que no hay que hacer.', 'Pulsa cualquier tecla para llorar.'] });
+  mas(PIQ.reaccion.bueno, {
+    jefe: ['Eso lo has aprendido de mí, no lo niegues.', 'Hasta un reloj parado acierta dos veces al día.'],
+    reina: ['¡Mira qué bien! Lástima que no te salga así la tortilla.', 'Eso es que has cenado bien. O sea, gracias a mí.'],
+    dictadora: ['Felicidades. Enséñame las manos.', 'Lo doy por válido. Con reservas.'],
+    player404: ['Vale, ¿quién le ha pasado los trucos?', 'Eso no lo repites ni con partida guardada.'] });
+  mas(PIQ.invitado, {
+    jefe: ['Ponte cómodo. El mando de la tele, ni mirarlo.', 'Si te aburres, haz como que duermes. A mí me funciona.', '¿Eres del Atleti? Pues bienvenido. ¿No? Pues también, pero menos.', 'Aquí se cena a las diez y se discute desde las ocho.'],
+    reina: ['Tú come, que en esta casa nadie se va con hambre. Es literal.', 'Te he preparado un táper. Sí, ya. Por si acaso.', 'Si te chillan, es cariño. Aquí nos queremos así.', '¿Tienes frío? Te traigo una manta. No era una pregunta.'],
+    dictadora: ['La salida de emergencia es esa. La vas a necesitar.', 'Tranquilidad. Solo te he registrado el abrigo.', 'Tienes un aviso. Los demás van por el cuarto.', 'Aquí se respeta el turno, el sitio y a mí.'],
+    player404: ['El wifi va bien si no respira nadie cerca del router.', 'Aviso: esta familia no tiene botón de silenciar.', 'Te he puesto en nivel fácil. Ya me lo agradecerás.', 'Si te haces amigo del tío Juanjo, ya no hay vuelta atrás.'] });
+})();
+
 var Piques = {
   ultimo: 0, bolsas: {},
   ok: function () { return true; },

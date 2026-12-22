@@ -129,3 +129,7 @@ function todasFrasesParchis() {
   PP.comido.juanjo = ['Otra vez en la calle. Este año no gano para mudanzas.', 'Tranquilos, que ya vengo desplumado de casa.', '¡Esto ya lo viví en el juzgado!', 'No me duele. El vino hace milagros.', 'Lo tenía todo calculado. Mentira, no me lo esperaba.'];
   PP.meta.juanjo = ['Una ficha en casa. Ya tiene más casa que yo.', 'Dentro. Y sin hipoteca.', 'Otra que llega. Se pone una ronda.'];
 })();
+PP.come.jefe.juanjo.push('Cuñado, a casa. Y no invites a nadie por el camino.');
+PP.come.reina.juanjo.push('Juanjo, a casa, que has hecho corrillo en mitad del tablero.');
+PP.come.dictadora.juanjo.push('Tío, disuelta la reunión. Cada ficha a su casa.');
+PP.come.player404.juanjo.push('Tío, te he sacado del grupo.');

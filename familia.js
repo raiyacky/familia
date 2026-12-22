@@ -10,11 +10,11 @@ const FAMILIA = [
 
 /* Lo que dice cada uno, con su propia voz, cuando le toca ganar en los juegos */
 const REACCIONES = {
-  dictadora: ["Era evidente. Aquí mando yo.", "Esto no se negocia.", "Lo acepto, porque lo digo yo.", "Silencio en la sala, que hablo yo."],
-  player404: ["Yo no he tocado nada.", "Ha sido culpa del internet.", "Error cuatrocientos cuatro: culpa no encontrada.", "¿Habéis probado a reiniciar la votación?"],
-  reina:     ["¿Yo? Si yo no he hecho nada.", "Ay, qué cosas tenéis.", "Bueno, pero ¿habéis comido?", "Ya lo hago yo, como siempre."],
+  dictadora: ["Acepto el cargo. Y que nadie se levante.", "Era evidente. Aquí mando yo.", "Esto no se negocia.", "Lo acepto, porque lo digo yo.", "Silencio en la sala, que hablo yo."],
+  player404: ["Esto lo arregla una actualización.", "Yo no he tocado nada.", "Ha sido culpa del internet.", "Error cuatrocientos cuatro: culpa no encontrada.", "¿Habéis probado a reiniciar la votación?"],
+  reina:     ["Mira que os quiero, pero esto lo recordaré.", "¿Yo? Si yo no he hecho nada.", "Ay, qué cosas tenéis.", "Bueno, pero ¿habéis comido?", "Ya lo hago yo, como siempre."],
   juanjo:    ["¡Gracias, gracias! Firmo autógrafos a la salida.", "Yo eso ya lo sabía. Me lo dijo un amigo que trabaja en eso.", "Mentira todo. Bueno, casi todo.", "Esto con mi abogado no pasaba. Aunque también se quedó con la casa.", "Votadme, votadme. Más bajo que este año no voy a caer."],
-  jefe:      ["¡Esto en mis tiempos no pasaba!", "¡Árbitro, esto es penalti!", "Pregúntale a tu madre.", "Yo ya estoy jubilado de esto."],
+  jefe:      ["Que lo revise el árbitro. Yo mientras me siento.", "¡Esto en mis tiempos no pasaba!", "¡Árbitro, esto es penalti!", "Pregúntale a tu madre.", "Yo ya estoy jubilado de esto."],
 };
 function reaccionDe(id) { const r = REACCIONES[id] || []; return typeof sinRepetir === 'function' ? sinRepetir(r) : r[Math.floor(Math.random() * r.length)]; }
 

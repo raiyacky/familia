@@ -222,3 +222,7 @@ function todasFrasesBingo() {
   BP.apodo[50] = { juanjo: ['¿Cincuenta por ciento? Eso se llevó mi ex. El cincuenta… y el coche.'] };
   BP.apodo[69] = { juanjo: ['El sesenta y nueve. No digo nada, que está mi hermana delante.'] };
 })();
+BP.pique.jefe.juanjo.push('Cuñado, no cantes, que todavía no has marcado ni uno.');
+BP.pique.reina.juanjo.push('Juanjo, deja de hablar con el del bombo.');
+BP.pique.dictadora.juanjo.push('Tío, invitar a una ronda no cuenta como línea.');
+BP.pique.player404.juanjo.push('Tío, eso no es un cartón, es la cuenta del bar.');
