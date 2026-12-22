@@ -252,3 +252,21 @@ if (window.speechSynthesis) {
   Narrador.elegir();
   speechSynthesis.onvoiceschanged = Narrador.elegir;
 }
+
+/* EN LA TELE NADA SE SALE: si con mucha gente (o en una tele pequeña) una pantalla no cabe, se encoge lo justo.
+   Se mide con offset*, que no hace caso de las animaciones. */
+function encajar(sel) {
+  var l = document.querySelectorAll(sel);
+  for (var n = 0; n < l.length; n++) {
+    var s = l[n], W = s.clientWidth, H = s.clientHeight, a = 1e9, b = -1e9, i = 1e9, d = -1e9;
+    if (!W || !H) continue;
+    for (var k = 0; k < s.children.length; k++) {
+      var c = s.children[k]; if (!c.offsetWidth || /^(fixed|absolute)$/.test(getComputedStyle(c).position)) continue;
+      a = Math.min(a, c.offsetTop); b = Math.max(b, c.offsetTop + c.offsetHeight);
+      i = Math.min(i, c.offsetLeft); d = Math.max(d, c.offsetLeft + c.offsetWidth);
+    }
+    // el contenido va centrado, así que manda el lado que más se salga
+    var alto = 2 * Math.max(H / 2 - a, b - H / 2), ancho = 2 * Math.max(W / 2 - i, d - W / 2), f = Math.min(1, H * .97 / alto, W * .98 / ancho);
+    s.style.transform = f < .995 ? 'scale(' + f.toFixed(3) + ')' : '';
+  }
+}

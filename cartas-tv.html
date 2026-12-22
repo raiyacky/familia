@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612221614">
+<link rel="stylesheet" href="mesa.css?v=202612221656">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -114,8 +114,15 @@
   .producto-tv{display:flex;flex-direction:column;align-items:center;gap:calc(.8*var(--u));padding:calc(1.6*var(--u)) calc(3*var(--u));border-radius:calc(2*var(--u));background:linear-gradient(160deg,rgba(255,211,107,.18),rgba(255,255,255,.04));border:calc(.2*var(--u)) solid rgba(255,211,107,.45)}
   .producto-tv .emoji{font-size:calc(9*var(--u));line-height:1}
   .producto-tv b{font-size:calc(2.6*var(--u))}
+  /* al enseñar el precio, todo en una fila: así caben las barras de hasta 8 jugadores */
+  .producto-tv.fila{flex-direction:row;gap:calc(2*var(--u));padding:calc(.8*var(--u)) calc(2.5*var(--u))}.producto-tv.fila .emoji{font-size:calc(5*var(--u))}.producto-tv.fila .precio-tv{font-size:calc(5*var(--u))}
   .precio-tv{font:900 calc(6*var(--u)) -apple-system,sans-serif;color:#7dffb3;text-shadow:0 0 calc(2*var(--u)) rgba(125,255,179,.5);animation:salta .7s cubic-bezier(.2,1.6,.4,1) both;line-height:1}
   .barras{display:flex;flex-direction:column;gap:calc(.7*var(--u));width:calc(76*var(--u))}
+  /* más de 5 jugando (con invitados): filas más juntas */
+  .llena .jugadores{gap:calc(.7*var(--u))}.llena .jg{min-width:0;flex:0 1 calc(13*var(--u));padding:calc(.7*var(--u)) calc(.4*var(--u))}
+  .llena .sitios-bj{flex-wrap:nowrap;gap:calc(.7*var(--u))}.llena .sbj{min-width:0;flex:0 1 calc(13.5*var(--u));padding:calc(.6*var(--u)) calc(.4*var(--u))}
+  .llena .pista{gap:calc(.5*var(--u))}.llena .calle{padding:0 calc(1*var(--u))}.llena .tramo{height:calc(4.8*var(--u))}.llena .reno{font-size:calc(4.2*var(--u))}
+  .llena .barras{gap:calc(.4*var(--u))}.llena .barra{padding:calc(.25*var(--u)) calc(1*var(--u))}
   .barra{display:flex;align-items:center;gap:calc(1*var(--u));padding:calc(.5*var(--u)) calc(1*var(--u));border-radius:calc(1*var(--u));background:rgba(255,255,255,.05);text-align:left}
   .barra.gana{background:rgba(125,255,179,.15);box-shadow:0 0 0 calc(.25*var(--u)) #7dffb3}
   .barra b{width:calc(14*var(--u));font-size:calc(1.3*var(--u))}
@@ -147,16 +154,16 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221614"></script>
-<script src="voces/indice.js?v=202612221614"></script>
-<script src="conexion.js?v=202612221614"></script>
-<script src="mesa-frases.js?v=202612221614"></script>
-<script src="mesa.js?v=202612221614"></script>
-<script src="cartas-motor.js?v=202612221614"></script>
-<script src="precio-datos.js?v=202612221614"></script>
-<script src="impostor-datos.js?v=202612221614"></script>
-<script src="renos-datos.js?v=202612221614"></script>
-<script src="piques.js?v=202612221614"></script>
+<script src="familia.js?v=202612221656"></script>
+<script src="voces/indice.js?v=202612221656"></script>
+<script src="conexion.js?v=202612221656"></script>
+<script src="mesa-frases.js?v=202612221656"></script>
+<script src="mesa.js?v=202612221656"></script>
+<script src="cartas-motor.js?v=202612221656"></script>
+<script src="precio-datos.js?v=202612221656"></script>
+<script src="impostor-datos.js?v=202612221656"></script>
+<script src="renos-datos.js?v=202612221656"></script>
+<script src="piques.js?v=202612221656"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
@@ -326,7 +333,8 @@ function pintar() {
       '<p class="peq">Con las flechas del mando y OK, o desde un móvil</p></section>';
   }
   var foco = document.activeElement && document.activeElement.getAttribute('onclick');
-  app.innerHTML = h;
+  app.className = G && S.f === 'juego' && G.jug.length > 5 ? 'llena' : '';
+  app.innerHTML = h; encajar('#app>section,#app>.capa');
   var b = foco && app.querySelector('[onclick="' + foco + '"]:not([disabled])');
   if (b) b.focus(); else Mesa.enfocar();
 }
@@ -403,12 +411,12 @@ function mesaEscoba(U) {
 function mesaPrecio(U) {
   var P = MOTOR.precio.publico(), r = P.res;
   var h = '<section style="gap:calc(1.4*var(--u))"><div class="etq">🛒 PRODUCTO ' + P.ronda + ' DE ' + P.rondas + '</div>' +
-    '<div class="producto-tv"><div class="emoji">' + P.item.e + '</div><b>' + P.item.n + '</b></div>';
+    '<div class="producto-tv' + (r ? ' fila' : '') + '"><div class="emoji">' + P.item.e + '</div><b>' + P.item.n + '</b>' + (r ? '<div class="precio-tv">' + eurosCifra(r.p) + '</div>' : '') + '</div>';
   if (P.fase === 'revelar' && r) {
     var max = Math.max.apply(null, r.filas.map(function (f) { return f.dice; }).concat([r.p])) || 1;
-    h += '<div class="precio-tv">' + eurosCifra(r.p) + '</div><div class="barras">' + r.filas.map(function (f) {
+    h += '<div class="barras">' + r.filas.map(function (f) {
       var gana = r.gana.indexOf(f.id) >= 0;
-      return '<div class="barra ' + (gana ? 'gana' : '') + (f.pasa ? ' pasa' : '') + '">' + av(porId(f.id), Math.round(3.6 * U)) + '<b>' + porId(f.id).nombre + '</b>' +
+      return '<div class="barra ' + (gana ? 'gana' : '') + (f.pasa ? ' pasa' : '') + '">' + av(porId(f.id), Math.round((r.filas.length > 5 ? 2.7 : 3.6) * U)) + '<b>' + porId(f.id).nombre + '</b>' +
         '<div class="tubo"><i style="width:' + Math.max(2, f.dice / max * 100) + '%"></i><u style="left:' + (r.p / max * 100) + '%"></u></div>' +
         '<em>' + eurosCifra(f.dice) + '<small>' + (f.pasa ? '💥 se pasa' : Math.abs(f.dif) < .005 ? '🎯 ¡CLAVADO!' : 'a ' + eurosCifra(-f.dif)) + (f.pts ? ' · +' + f.pts : '') + '</small></em></div>';
     }).join('') + '</div><button class="boton" autofocus onclick="MOTOR.precio.tras()">' + (P.ronda >= P.rondas ? 'VER GANADOR' : 'SIGUIENTE PRODUCTO') + '</button>';

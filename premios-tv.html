@@ -113,11 +113,11 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221614"></script>
-<script src="premios-datos.js?v=202612221614"></script>
-<script src="voces/indice.js?v=202612221614"></script>
-<script src="conexion.js?v=202612221614"></script>
-<script src="piques.js?v=202612221614"></script>
+<script src="familia.js?v=202612221656"></script>
+<script src="premios-datos.js?v=202612221656"></script>
+<script src="voces/indice.js?v=202612221656"></script>
+<script src="conexion.js?v=202612221656"></script>
+<script src="piques.js?v=202612221656"></script>
 <script>
 var app = document.getElementById('app');
 var cliente = null, temas = null, codigo = null, vozTele = true;
@@ -290,7 +290,7 @@ function pintar() {
       }).join('') + '</div>' +
       '<p class="texto" style="margin-top:1.5vh;font-size:calc(1.4*var(--u));opacity:.6">Feliz Navidad 🎄 · Pulsad OTRA GALA en un móvil</p></div></div>';
   }
-  app.innerHTML = h;
+  app.innerHTML = h; encajar('#app>.pantalla,#app>.juego,#app>.capa');
 }
 
 var confetiId = 0;

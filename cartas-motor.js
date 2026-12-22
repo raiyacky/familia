@@ -65,6 +65,8 @@ var H = { decir: function () {}, aviso: function () {}, cambio: function () {}, 
 var G = null, MOTOR = {};
 function nombreDe(j) { return porId(j.id).nombre; }
 function jugadorDe(id) { for (var i = 0; i < G.jug.length; i++) if (G.jug[i].id === id) return G.jug[i]; return null; }
+/* Si el primero empata con otros, se dice en el resultado final */
+function empateFinal(orden, campo) { var e = orden.slice(1).filter(function (j) { return j[campo] === orden[0][campo]; }); return e.length ? '🤝 Empate en lo más alto con ' + e.map(nombreDe).join(' y ') + '<br>' : ''; }
 function cartaDe(j, k) { for (var i = 0; i < j.mano.length; i++) if (j.mano[i].k === k) return j.mano[i]; return null; }
 function enRato(f, ms) { var yo = G; setTimeout(function () { if (G === yo && G.fase !== 'fin') f(); }, ms); }   // no sigue si la partida ha acabado o ha empezado otra
 
@@ -96,7 +98,7 @@ MOTOR.mentiroso = {
       var num = G.num || +m.num;
       if (NUMEROS.indexOf(num) < 0 || !m.cartas || m.cartas.length < 1 || m.cartas.length > 4) return;
       var cartas = m.cartas.map(function (k) { return cartaDe(a, k); });
-      if (cartas.some(function (c) { return !c; })) return;
+      if (cartas.some(function (c, i) { return !c || cartas.indexOf(c) !== i; })) return;
       M.echar(a, cartas, num);
     }
   },
@@ -618,7 +620,7 @@ MOTOR.blackjack = {
     if (G.ronda >= G.rondas || !B.vivos().length) {
       var orden = G.jug.slice().sort(function (x, y) { return y.fichas - x.fichas; });
       G.fase = 'fin';
-      return H.fin(orden[0].id, orden.map(function (j) { return nombreDe(j) + ': ' + j.fichas + ' 🍫'; }).join(' · '));
+      return H.fin(orden[0].id, (orden[0].fichas <= 0 ? '🎩 Os habéis arruinado todos: en realidad, gana la banca<br>' : empateFinal(orden, 'fichas')) + orden.map(function (j) { return nombreDe(j) + ': ' + j.fichas + ' 🍫'; }).join(' · '));
     }
     B.apuestas();
   },

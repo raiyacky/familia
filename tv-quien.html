@@ -126,11 +126,11 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221614"></script>
-<script src="frases.js?v=202612221614"></script>
-<script src="voces/indice.js?v=202612221614"></script>
-<script src="conexion.js?v=202612221614"></script>
-<script src="piques.js?v=202612221614"></script>
+<script src="familia.js?v=202612221656"></script>
+<script src="frases.js?v=202612221656"></script>
+<script src="voces/indice.js?v=202612221656"></script>
+<script src="conexion.js?v=202612221656"></script>
+<script src="piques.js?v=202612221656"></script>
 <script>
 var app = document.getElementById('app');
 var cliente = null, temas = null, codigo = null;
@@ -214,7 +214,7 @@ function recibir(m) {
   } else if (m.t === 'rondas') {
     if (S.f === 'sala' && [5, 10, 15, 20].indexOf(m.n) >= 0) { S.rondas = m.n; publicar(); pintar(); }
   } else if (m.t === 'empezar') {
-    if (S.f === 'sala' && idsJugando().length >= 1) empezar();
+    if (S.f === 'sala' && !S.arranca && idsJugando().length >= 1) empezar();   // si pulsan dos a la vez, solo una
   } else if (m.t === 'voto') {
     var yo = S.jug[m.cid];
     if (S.f === 'votando' && yo && m.ronda === S.ronda && !S.votos[yo] && porId(m.a)) {
@@ -234,7 +234,7 @@ function empezar() {
   S.ronda = 0; S.totales = {}; S.porFrase = [];
   FAMILIA.forEach(function (p) { S.totales[p.id] = 0; });
   narrar(azar(['¡Empieza la partida! Que nadie se lo tome como algo personal… aunque lo es.', '¡Que empiece el juego! Votad con el corazón… o con rencor, que también vale.']));
-  setTimeout(pregunta, 3500);
+  S.arranca = true; setTimeout(function () { S.arranca = false; pregunta(); }, 3500);
 }
 function pregunta() {
   S.f = 'votando'; S.votos = {}; S.res = null;
@@ -344,7 +344,7 @@ function pintar() {
       }).join('') + '</div>' +
       '<p class="texto" style="margin-top:2vh;font-size:calc(1.4*var(--u));opacity:.6">Votos recibidos en total · Pulsad OTRA PARTIDA en un móvil</p></div></div>';
   }
-  app.innerHTML = h;
+  app.innerHTML = h; encajar('#app>.pantalla,#app>.juego,#app>.capa');
   if (S.f === 'revelar') setTimeout(function () {
     var is = app.querySelectorAll('.pista i'); for (var i = 0; i < is.length; i++) is[i].style.width = is[i].getAttribute('data-w') + '%';
   }, 100);

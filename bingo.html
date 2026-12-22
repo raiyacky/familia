@@ -6,8 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Bingo navideño</title>
-<link rel="stylesheet" href="mesa.css?v=202612221614">
-<link rel="stylesheet" href="bingo.css?v=202612221614">
+<link rel="stylesheet" href="mesa.css?v=202612221656">
+<link rel="stylesheet" href="bingo.css?v=202612221656">
 <style>
   .modos{display:flex;flex-direction:column;gap:10px;width:min(100%,380px)}
   .modo{appearance:none;text-align:left;display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;border:2px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;cursor:pointer}
@@ -37,12 +37,12 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612221614"></script>
-<script src="voces/indice.js?v=202612221614"></script>
-<script src="conexion.js?v=202612221614"></script>
-<script src="mesa-frases.js?v=202612221614"></script>
-<script src="mesa.js?v=202612221614"></script>
-<script src="bingo-comun.js?v=202612221614"></script>
+<script src="familia.js?v=202612221656"></script>
+<script src="voces/indice.js?v=202612221656"></script>
+<script src="conexion.js?v=202612221656"></script>
+<script src="mesa-frases.js?v=202612221656"></script>
+<script src="mesa.js?v=202612221656"></script>
+<script src="bingo-comun.js?v=202612221656"></script>
 <script>
 /* BINGO NAVIDEÑO (90 bolas). Dos formas de jugar:
    - Con la tele: la tele es el bombo (bingo-tv.html) y cada uno tiene su cartón en el móvil (bingo-mando.html).
@@ -50,7 +50,7 @@
 var B = null, auto = null, ritmo = 6000, juegan = J.map(function (p) { return p.id; });
 
 function inicio() {
-  parar();
+  parar(); B = null;   // al salir, la partida que hubiera se acaba
   mostrar('<div class="etq">JUEGO DE MESA</div><div style="font-size:46px;line-height:1">🎱</div><h1>Bingo navideño</h1>' +
     '<p class="texto">El presentador canta las bolas y los cartones se marcan solos. ¡Primero línea y luego bingo!</p><div class="modos">' +
     '<button class="modo" autofocus onclick="modoTele()"><i>📺</i><div><b>Con la tele</b><span>La tele hace de bombo y cada uno ve su cartón en su móvil.</span></div></button>' +
@@ -78,7 +78,7 @@ function empezar() {
   juegan.forEach(function (id) { B.cartones.push({ p: porId(id), m: carton(codigoCarton()) }); });
   decir(MF.bingoEmpieza[0]);
   pintar();
-  setTimeout(function () { if (!B.pausa) programar(); }, 4500);
+  var esta = B; setTimeout(function () { if (B === esta && !B.pausa && !B.orden.length) programar(); }, 4500);
 }
 function programar() { parar(); auto = setTimeout(function () { sacar(); if (B && !B.fin && !B.pausa) programar(); }, ritmo); }
 function parar() { if (auto) clearTimeout(auto); auto = null; }
@@ -94,17 +94,18 @@ function comprobarTodos() {
   var conLinea = [], conBingo = [];
   B.cartones.forEach(function (c) { var e = estadoCarton(c.m, B.salidas); if (e.bingo) conBingo.push(c); else if (e.linea) conLinea.push(c); });
   if (conBingo.length) {
-    var g = conBingo[0]; B.fin = true; parar();
+    var esta = B, g = conBingo[Math.floor(Math.random() * conBingo.length)], mas = conBingo.filter(function (c) { return c !== g; }).map(function (c) { return c.p.nombre; }); B.fin = true; parar();
     setTimeout(function () {
+      if (B !== esta) return;
       decir(MF_PERSONAJE.bingo[g.p.id], g.p.id);
       decir(mf('bingo', g.p.nombre), null, true);
-      Mesa.ganador(g.p.id, htmlCarton(g.m, { salidas: B.salidas, cw: 300, cf: 13 }) + '<p class="peq">Con ' + B.orden.length + ' bolas</p>', empezar);
+      Mesa.ganador(g.p.id, htmlCarton(g.m, { salidas: B.salidas, cw: 300, cf: 13 }) + '<p class="peq">Con ' + B.orden.length + ' bolas' + (mas.length ? '. En la misma bola también hacía bingo ' + mas.join(' y ') + ', pero ha cantado más tarde' : '') + '</p>', empezar);
     }, 1800);
     return;
   }
   if (!B.linea && conLinea.length) {
-    B.linea = true; var l = conLinea[0];
-    setTimeout(function () { decir(MF_PERSONAJE.linea[l.p.id], l.p.id, true); decir(mf('linea', l.p.nombre), null, true); Mesa.aviso('🎉 ¡Línea de ' + l.p.nombre + '!', 3500); pintar(); }, 1600);
+    B.linea = true; var otra = B, l = conLinea[Math.floor(Math.random() * conLinea.length)];
+    setTimeout(function () { if (B !== otra || B.fin) return; decir(MF_PERSONAJE.linea[l.p.id], l.p.id, true); decir(mf('linea', l.p.nombre), null, true); Mesa.aviso('🎉 ¡Línea de ' + l.p.nombre + '!', 3500); pintar(); }, 1600);
   }
 }
 function pintar(nueva) {

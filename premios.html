@@ -77,10 +77,10 @@
 <div id="app"></div>
 <canvas id="confeti"></canvas>
 
-<script src="familia.js?v=202612221614"></script>
-<script src="premios-datos.js?v=202612221614"></script>
-<script src="voces/indice.js?v=202612221614"></script>
-<script src="conexion.js?v=202612221614"></script>
+<script src="familia.js?v=202612221656"></script>
+<script src="premios-datos.js?v=202612221656"></script>
+<script src="voces/indice.js?v=202612221656"></script>
+<script src="conexion.js?v=202612221656"></script>
 <script>
 var app = document.getElementById('app');
 var J = FAMILIA, voz = true;
@@ -157,9 +157,11 @@ function listos() {
 
 /* ---------- gala en el móvil ---------- */
 function empezarGala() {
+  if (G.rec) return;   // ya ha empezado (doble toque)
   G.rec = recuentoPremios(G.votos, J.map(function (p) { return p.id; }));
   G.i = 0;
   decir(GALA.bienvenida);
+  mostrar('<div class="cat">🎬</div><h1>¡Empieza la gala!</h1><p class="texto">Silencio en la sala…</p>');
   setTimeout(nominados, 6500);
 }
 function nominados() {

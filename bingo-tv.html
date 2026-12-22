@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingo navideño · Tele</title>
-<link rel="stylesheet" href="bingo.css?v=202612221614">
+<link rel="stylesheet" href="bingo.css?v=202612221656">
 <style>
   :root{--u:1vw}
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
@@ -80,13 +80,13 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221614"></script>
-<script src="voces/indice.js?v=202612221614"></script>
-<script src="conexion.js?v=202612221614"></script>
-<script src="mesa-frases.js?v=202612221614"></script>
-<script src="bingo-comun.js?v=202612221614"></script>
-<script src="bingo-frases.js?v=202612221614"></script>
-<script src="piques.js?v=202612221614"></script>
+<script src="familia.js?v=202612221656"></script>
+<script src="voces/indice.js?v=202612221656"></script>
+<script src="conexion.js?v=202612221656"></script>
+<script src="mesa-frases.js?v=202612221656"></script>
+<script src="bingo-comun.js?v=202612221656"></script>
+<script src="bingo-frases.js?v=202612221656"></script>
+<script src="piques.js?v=202612221656"></script>
 <script>
 /* BINGO EN LA TELE: la tele es el bombo y no enseña los cartones de nadie.
    Cada móvil se une con el código, elige personaje y coge los cartones que quiera.
@@ -180,7 +180,7 @@ function sacar() {
   if (S.f !== 'juego' || S.canto || !bolas.length) return;
   var n = bolas.shift(); S.orden.push(n);
   narrar(cantoBola(n), null, false, true);   // los números, lo primero
-  var extra = animar(n);
+  var extra = false; try { extra = animar(n); } catch (e) {}   // un comentario nunca puede parar el bombo
   publicar(); pintar(true);
   return extra;
 }
@@ -220,9 +220,11 @@ function animar(n) {
   // de vez en cuando, un pique o un comentario (nunca dos bolas seguidas)
   if (b - ultimoComentario < 3 || Math.random() > .4) return false;
   ultimoComentario = b;
-  if (ids.length > 1 && Math.random() < .65) {
-    var de = bfAzar(ids), a = bfAzar(ids.filter(function (x) { return x !== de; }));
-    di(bfAzar(BP.pique[de][a]), de);
+  // los invitados no tienen piques propios: solo hablan entre ellos los de la familia
+  var fam = ids.filter(function (x) { return BP.pique[x]; });
+  if (fam.length > 1 && Math.random() < .65) {
+    var de = bfAzar(fam), a = bfAzar(fam.filter(function (x) { return BP.pique[de][x]; }));
+    if (a) di(bfAzar(BP.pique[de][a]), de);
   } else di(bf('comentario'));
   return true;
 }
@@ -301,7 +303,7 @@ function pintar(nueva) {
       '<button class="boton sec ' + (selFin === 1 ? 'sel' : '') + '" onclick="aSala()">🏠 VOLVER A LA SALA</button></div>' +
       '<p class="texto" style="font-size:calc(1.3*var(--u));opacity:.6;margin-top:1vh">Con las flechas del mando y OK, o desde un móvil</p></div>';
   }
-  app.innerHTML = h;
+  app.innerHTML = h; encajar('#app>.pantalla,#app>.juego,#app>.capa');
 }
 
 /* Mando de la tele */

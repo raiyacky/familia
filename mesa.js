@@ -73,7 +73,7 @@ var Mesa = {
     if (foco) { var b = app.querySelector('[onclick="' + foco + '"]'); if (b) b.focus(); }
   },
   /* ¿Hay más gente que sitios? Entonces se elige a mano quién juega */
-  sobra: function () { return !!Mesa.o.max && J.length > Mesa.o.max; },
+  sobra: function () { return !!(Mesa.o && Mesa.o.max) && J.length > Mesa.o.max; },
   elegirQuien: function () { Mesa.pintarInicio(); },
   cuantos: function (tipo) { var n = 0; for (var k in Mesa.roles) if (personaDe(k) && (tipo ? Mesa.roles[k] === tipo : Mesa.roles[k] !== 'fuera')) n++; return n; },
   empezar: function () {

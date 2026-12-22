@@ -127,7 +127,7 @@ MOTOR.precio = {
     if (G.ronda >= G.rondas) {
       var orden = G.jug.slice().sort(function (x, y) { return y.pts - x.pts; });
       G.fase = 'fin';
-      return H.fin(orden[0].id, orden.map(function (j) { return nombreDe(j) + ': ' + j.pts + ' pts'; }).join(' · '));
+      return H.fin(orden[0].id, empateFinal(orden, 'pts') + orden.map(function (j) { return nombreDe(j) + ': ' + j.pts + ' pts'; }).join(' · '));
     }
     MOTOR.precio.ronda();
   },

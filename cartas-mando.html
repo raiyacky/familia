@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Mis cartas</title>
-<link rel="stylesheet" href="mesa.css?v=202612221614">
+<link rel="stylesheet" href="mesa.css?v=202612221656">
 <style>
   .conx{pointer-events:auto;font:700 11px ui-monospace,Menlo,Consolas,monospace;opacity:.85}
   .punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff4f4f;margin-right:5px;vertical-align:middle}
@@ -78,14 +78,14 @@
 <canvas id="confeti"></canvas>
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
-<script src="familia.js?v=202612221614"></script>
-<script src="conexion.js?v=202612221614"></script>
-<script src="mesa-frases.js?v=202612221614"></script>
-<script src="mesa.js?v=202612221614"></script>
-<script src="cartas-motor.js?v=202612221614"></script>
-<script src="precio-datos.js?v=202612221614"></script>
-<script src="impostor-datos.js?v=202612221614"></script>
-<script src="renos-datos.js?v=202612221614"></script>
+<script src="familia.js?v=202612221656"></script>
+<script src="conexion.js?v=202612221656"></script>
+<script src="mesa-frases.js?v=202612221656"></script>
+<script src="mesa.js?v=202612221656"></script>
+<script src="cartas-motor.js?v=202612221656"></script>
+<script src="precio-datos.js?v=202612221656"></script>
+<script src="impostor-datos.js?v=202612221656"></script>
+<script src="renos-datos.js?v=202612221656"></script>
 <script>
 /* MIS CARTAS (Chinchón y Mentiroso con la tele): el móvil se une a la sala, elige personaje y ve SOLO sus cartas.
    La tele lleva la partida; el móvil solo manda lo que juegas. */
@@ -128,11 +128,15 @@ function entrar(c) {
   }); })();
 }
 function cambiarSala() { if (cliente) cliente.end(true); cliente = null; V = null; sessionStorage.removeItem('cm_sala'); pedirCodigo(); }
+/* Pide sitio a la tele, como mucho una vez cada 2 s: cada petición hace que la tele conteste, y sin este freno se contestarían sin parar */
+var ultPide = 0;
+function pideSitio() { if (Date.now() - ultPide < 1900) return; ultPide = Date.now(); enviar(msgUnir(miId)); }
 function elegir(id) {
+  if (miId !== id) ultPide = 0;
   if (miId && miId !== id && cliente) cliente.unsubscribe(temas.baja + '/' + miId);
   miId = id; PR = null; sessionStorage.setItem('cm_id_' + sala, id);
   cliente.subscribe(temas.baja + '/' + id, { qos: 1 });
-  enviar(msgUnir(miId)); ultimaClave = ''; pintar();
+  pideSitio(); ultimaClave = ''; pintar();
 }
 function cambiarPersonaje() { enviar({ t: 'salir' }); if (cliente && miId) cliente.unsubscribe(temas.baja + '/' + miId); miId = null; PR = null; sessionStorage.removeItem('cm_id_' + sala); ultimaClave = ''; pintar(); }
 
@@ -144,7 +148,7 @@ function recibir(v) {
   // mi personaje lo lleva ya otro móvil: lo suelto (si no, los dos se lo estarían pidiendo a la tele sin parar)
   var otro = false; for (var c in V.jug) if (V.jug[c] === miId && c !== cid) otro = true;
   if (miId && otro && !pideVolver()) { if (cliente) cliente.unsubscribe(temas.baja + '/' + miId); miId = null; PR = null; sessionStorage.removeItem('cm_id_' + sala); ultimaClave = ''; }
-  if (miId && V.jug[cid] !== miId) { if (!otro) enviar(msgUnir(miId)); reenvio = setInterval(function () { if (miId && V && V.jug[cid] !== miId) enviar(msgUnir(miId)); else clearInterval(reenvio); }, 2000); }
+  if (miId && V.jug[cid] !== miId) { if (!otro) pideSitio(); reenvio = setInterval(function () { if (miId && V && V.jug[cid] !== miId) pideSitio(); else clearInterval(reenvio); }, 2000); }
   pintar();
 }
 
