@@ -370,6 +370,51 @@ PIQ.reaccion.malo.juanjo = ['Ánimo. De peores juzgados he salido yo.', 'Uy, eso
 PIQ.reaccion.bueno.juanjo = ['Eso lo hice yo en el noventa y dos, y con una mano.', 'Disfruta, que luego viene el abogado y se lo lleva.', 'Con esa suerte me casaba yo otra vez. Bueno, no.', 'Eso te lo enseñé yo. Que conste.', 'Mira qué contento. Igualito que yo en la boda, pobrecito.', '¡A eso hay que brindar! A lo que sea, pero a brindar.', 'Potra. Eso es potra, y no de las de montar.'];
 PIQ.reaccion.adelanta.juanjo = ['Pasa, pasa. Ya me adelantó hasta mi abogado.', 'Me dejan atrás. Este año es costumbre.', 'Yo no voy el último. Voy cerrando el grupo.', 'Corre, corre, que el que corre llega antes al hoyo.'];
 
+/* Su otro lado: relaciones públicas nato, se habla con todo el mundo y no conoce la vergüenza */
+PIQ.dialogos = PIQ.dialogos.concat([
+  [['juanjo', 'He bajado a por hielo y me han invitado a una boda.'], ['reina', '¿De quién?'], ['juanjo', 'Ni idea. Soy el padrino.']],
+  [['juanjo', 'Me llevo bien con todo el barrio.'], ['jefe', 'Si no vives en este barrio.'], ['juanjo', 'Imagínate en el mío.']],
+  [['juanjo', 'El vecino del quinto es un encanto.'], ['reina', 'Llevamos aquí veinte años y no sé ni cómo se llama.'], ['juanjo', 'Paco. Mañana comemos con él.'], ['jefe', '¿Cómo que comemos?']],
+  [['player404', 'Tío, ¿a quién saludas?'], ['juanjo', 'A ese señor.'], ['player404', '¿Lo conoces?'], ['juanjo', 'Todavía no.']],
+  [['juanjo', 'Yo la vergüenza la perdí de joven.'], ['reina', '¿Y no la buscaste?'], ['juanjo', '¿Para qué? Si iba más ligero.']],
+  [['dictadora', 'Tío, ¿por qué te saluda toda la comisaría?'], ['juanjo', 'Porque tengo don de gentes.'], ['dictadora', 'Te saludan por tu número de expediente.']],
+  [['juanjo', 'En el último entierro acabé haciendo la conga.'], ['reina', '¡Juanjo!'], ['juanjo', 'La empezó la viuda, que conste.']],
+  [['juanjo', 'Me colé en una boda y di el discurso.'], ['player404', '¿Y no te echaron?'], ['juanjo', 'Lloraron todos. El novio, el que más.']],
+  [['juanjo', 'En el tanatorio reparto tarjetas.'], ['jefe', '¿Tarjetas de qué?'], ['juanjo', 'De contacto. La gente ahí está muy receptiva.']],
+  [['reina', 'Juanjo, bájate de la silla.'], ['juanjo', 'Es que desde aquí se me oye mejor.'], ['reina', 'Se te oye desde Portugal.']],
+  [['juanjo', 'Sobrino, tú lo que necesitas es salir y conocer gente.'], ['player404', 'Ya conozco gente. En línea.'], ['juanjo', 'Yo también. En la línea del autobús.']],
+  [['juanjo', 'Player, ven, que te presento a una chica.'], ['player404', '¿Quién es?'], ['juanjo', 'No sé, está pasando por la calle.'], ['player404', '¡Tío, cierra la ventana!']],
+  [['juanjo', 'Ayer canté en un karaoke.'], ['reina', '¡Qué bien!'], ['juanjo', 'Bueno, era una farmacia. Pero tenían micrófono.']],
+  [['juanjo', 'Yo a los camareros los llamo a todos por su nombre.'], ['jefe', 'A todos los llamas «jefe».'], ['juanjo', 'Y todos contestan.']],
+  [['juanjo', 'He hecho un grupo de WhatsApp con los de la cola del médico.'], ['reina', '¿Y qué tal?'], ['juanjo', 'Muy bien. Cada semana somos menos.']],
+  [['dictadora', 'Tío, te has colado en la foto de otra familia.'], ['juanjo', 'Les faltaba alegría.'], ['dictadora', 'Era la foto de la esquela.']],
+  [['juanjo', 'Yo ligo en cualquier sitio.'], ['reina', 'Pero si llevas meses solo.'], ['juanjo', 'Ligar, ligo. Lo que no hago es convencer.']],
+  [['juanjo', 'El juez de mi divorcio es un tío majísimo.'], ['jefe', '¿Te dio la razón?'], ['juanjo', 'No, pero hemos quedado para el pádel.']],
+  [['juanjo', 'Mañana vienen unos amigos míos a comer.'], ['reina', '¿Cuántos?'], ['juanjo', 'Dieciséis. Son del autobús de esta mañana.'], ['reina', '¡Juanjo!']],
+  [['jefe', 'Juanjo, contigo no se puede ir a ningún sitio.'], ['juanjo', '¿Por la vergüenza?'], ['jefe', 'Porque tardamos una hora en cruzar la calle.']],
+  [['juanjo', 'Le he dado dos besos al repartidor.'], ['reina', '¿Por qué?'], ['juanjo', 'Venía con cara de necesitarlos. Ahora se llama Kevin y cena con nosotros.']],
+  [['juanjo', 'Esta familia sin mí sería un velatorio.'], ['dictadora', 'Tú has animado velatorios, tío.'], ['juanjo', 'Tres este año. Me llaman ya ellos.']]
+]);
+PIQ.juego = PIQ.juego.concat([
+  [['juanjo', '¡Venga esas palmas, familia, que esto parece una notaría!'], ['jefe', 'Juanjo, siéntate, que tapas la tele.']],
+  [['juanjo', 'Si gano, salgo al balcón a decirlo.'], ['reina', 'Ni se te ocurra.'], ['juanjo', 'Y si pierdo, también.']],
+  [['juanjo', 'Estoy retransmitiendo la partida a los vecinos.'], ['player404', '¿Por internet?'], ['juanjo', 'Por el patio de luces.']],
+  [['dictadora', 'Tío, baja la voz.'], ['juanjo', 'Es mi voz de confesionario.'], ['reina', 'El cura también se quejaba.']],
+  [['juanjo', 'Yo cuando pierdo invito a todos.'], ['jefe', '¿A qué?'], ['juanjo', 'A tu nevera, cuñado.']]
+]);
+PIQ.menu = PIQ.menu.concat([
+  [['juanjo', '¡Buenas noches, familia! ¿Cómo está el público?'], ['dictadora', 'Tío, somos cinco.'], ['juanjo', '¡Lleno absoluto!']],
+  [['juanjo', 'Pasad, pasad, que hoy la primera copa la pone la casa.'], ['jefe', 'La casa es mía, Juanjo.'], ['juanjo', '¡Un aplauso para el dueño!']],
+  [['juanjo', '¿Subo a los vecinos y hacemos equipos?'], ['reina', '¡Que no, Juanjo!'], ['juanjo', 'Tarde. Paco ya viene.']]
+]);
+PIQ.sala = PIQ.sala.concat([
+  [['juanjo', '¡Vais todos en lista! Decid que venís de mi parte.'], ['player404', 'Tío, esto no es una discoteca.'], ['juanjo', 'Con esa actitud, no entras.']],
+  [['juanjo', 'He pasado el código por el grupo del gimnasio.'], ['dictadora', '¿Tú vas al gimnasio?'], ['juanjo', 'Al bar del gimnasio. Gente estupenda.']]
+]);
+PIQ.invitado.juanjo = PIQ.invitado.juanjo.concat(['¡Hombre, mi mejor amigo! ¿Cómo te llamabas?', '¡Dos besos! Y otros dos, que estamos en Navidad.', 'Tú ya eres de la familia. Friegas después del postre.', 'Dame tu teléfono, que el verano que viene me quedo en tu casa.']);
+PIQ.reaccion.malo.juanjo = PIQ.reaccion.malo.juanjo.concat(['¡Un aplauso para el caído! Más fuerte, que no lo oye.', 'Pasa la vergüenza conmigo, que yo no la uso.']);
+PIQ.reaccion.bueno.juanjo = PIQ.reaccion.bueno.juanjo.concat(['¡Ese es amigo mío! ¡Lo he descubierto yo!', '¡Oe, oe, oe! Venga, cantad, no me dejéis solo.']);
+
 var Piques = {
   ultimo: 0, bolsas: {},
   ok: function () { return true; },
