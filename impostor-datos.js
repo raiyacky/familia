@@ -478,11 +478,17 @@ function limpiaPista(t) { return String(t || '').replace(/[<>]/g, '').replace(/\
 
 /* Palabras que ya han salido en este aparato: no vuelven hasta que hayan salido todas */
 function usadasImp() { try { return JSON.parse(localStorage.getItem('impostor-usadas')) || []; } catch (e) { return []; } }
-/* Se da por buena aunque cambie singular/plural o falte parte de una palabra larga («cajón» por «Cajón de los cables») */
+/* Se da por buena aunque cambie singular/plural o falte el final («muñeco» por «Muñeco de nieve», «Noel» por «Papá Noel»),
+   pero no con una parte que valga para cualquier cosa («Navidad» por «Luces de Navidad», «estación» por «Estación de esquí») */
+var APELLIDOS_IMP = ['noel', 'mago', 'perez', 'quijot', 'panza', 'colon', 'hood', 'fermin'];
+var SUELTAS_IMP = ['don', 'san', 'papa', 'semana', 'hombr', 'gent', 'amigo', 'casa', 'puerta', 'puent', 'isla', 'bar', 'luc', 'luz'];
+function trozosImp(t) { return normImp(t).split(' ').filter(function (x) { return x && ['de', 'del', 'la', 'el', 'los', 'las', 'en', 'un', 'una', 'y', 'con'].indexOf(x) < 0; }).map(function (x) { return x.length < 4 ? x : x.replace(/(es|s)$/, '').replace(/e$/, ''); }); }
 function mismaImp(dicho, buena) {
-  var q = function (t) { return normImp(t).split(' ').filter(function (x) { return x && ['de', 'del', 'la', 'el', 'los', 'las', 'en', 'un', 'una', 'y', 'con'].indexOf(x) < 0; }).map(function (x) { return x.replace(/(es|s)$/, '').replace(/e$/, ''); }); };
-  var a = q(dicho), b = q(buena);
-  return a.length > 0 && a.length * 2 >= b.length && a.every(function (x) { return b.indexOf(x) >= 0; });
+  var a = trozosImp(dicho), b = trozosImp(buena), en = function (l) { return function (x) { return l.indexOf(x) >= 0; }; };
+  if (!a.length || !a.every(en(b))) return false;
+  if (b.every(en(a)) || a.some(en(APELLIDOS_IMP))) return true;
+  if (a.indexOf(b[0]) < 0 || (a.length === 1 && SUELTAS_IMP.indexOf(b[0]) >= 0)) return false;
+  return a.length > 1 || PALABRAS_IMP.filter(function (w) { return trozosImp(w.p)[0] === b[0]; }).length === 1;
 }
 function genericasImp() { var l = []; for (var c in CATS_IMP) l = l.concat(CATS_IMP[c].gen); return l; }
 MOTOR.impostor = {
@@ -530,10 +536,11 @@ MOTOR.impostor = {
   },
   pistaMaquina: function (j) {
     var dichas = []; G.jug.forEach(function (x) { x.pistas.forEach(function (p) { dichas.push(normImp(p)); }); });
-    var sinDecir = function (p) { return dichas.indexOf(normImp(p)) < 0; };
+    var sinDecir = function (p) { return dichas.indexOf(normImp(p)) < 0 && (j.id === G.imp || normImp(p).indexOf(normImp(G.w.p)) < 0); };   // ni repetir ni decir la palabra
     var l = (j.id !== G.imp ? G.w.m : G.sinPista ? genericasImp() : CATS_IMP[G.w.c].gen).filter(sinDecir);
     if (!l.length) l = CATS_IMP[G.w.c].gen.filter(sinDecir);
-    if (!l.length) l = genericasImp();
+    if (!l.length) l = genericasImp().filter(sinDecir);
+    if (!l.length) l = ['mmm… ni idea'];
     return l[Math.floor(Math.random() * l.length)];
   },
   darPista: function (j, txt) {
