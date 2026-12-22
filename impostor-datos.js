@@ -445,6 +445,7 @@ if (typeof MF !== 'undefined') {
   MF.impEscapa = ['¡El impostor se escapa! Era {n}… y os ha engañado a todos.', '¡Os la ha colado! El impostor era {n}. Qué cara más dura.'];
   MF.impHablar = ['Ya la habéis visto todos. Ahora, en voz alta y por orden, una pista cada uno. Empieza {n}.', 'Tapad el móvil y afilad la lengua. Una pista cada uno, en voz alta. Empieza {n}.'];
   MF.impSenalar = ['¡Hora de acusar! Preparad el dedo. Una… dos… ¡y tres! Señalad al impostor.', 'Se acabó el disimulo. A la de tres, señalad todos a la vez. Una… dos… ¡y tres!'];
+  MF.impSeguimos = ['¿Seguimos… o lo dejamos aquí?', '¿Otra ronda… o ya os habéis mentido bastante por hoy?', '¿Seguimos? Que alguno todavía tiene que vengarse.'];
   MF.impEmpate = ['¡Empate en la votación! Y con el empate… el impostor se escapa.'];
 }
 if (typeof MF_PERSONAJE !== 'undefined') MF_PERSONAJE.impostor = {
@@ -457,8 +458,8 @@ function todasFrasesImpostor() { var L = []; PALABRAS_IMP.forEach(function (w) {
 if (typeof CF === 'undefined') { var CF = {}; }
 if (typeof MOTOR === 'undefined') { var MOTOR = {}; }
 CF.impostor = ['¡Buenas noches! Bienvenidos a El Impostor del Belén. Escanead el código… y que empiecen las mentiras.', '¡Vamos con El Impostor! Escanead el código… y que empiecen las mentiras.'];
-if (typeof OPCIONES !== 'undefined') { OPCIONES.impostor = { k: 'rondas', l: [[3, '🤫 3 rondas'], [5, '🕵️ 5 rondas']],
-  mas: [{ k: 'pista', l: [['con', '💡 Con pista'], ['sin', '🙈 Sin pista']] }, { k: 'orden', l: [['azar', '🎲 Orden al azar'], ['mano', '✋ Orden a mano']] }] }; MINJ.impostor = 3; MAXJ.impostor = 8; }
+if (typeof OPCIONES !== 'undefined') { OPCIONES.impostor = { k: 'pista', l: [['con', '💡 Con pista'], ['sin', '🙈 Sin pista']],
+  mas: [{ k: 'orden', l: [['azar', '🎲 Orden al azar'], ['mano', '✋ Orden a mano']] }] }; MINJ.impostor = 3; MAXJ.impostor = 8; }
 
 function normImp(t) { return String(t || '').toLowerCase().replace(/./g, function (c) { return 'áàäâéèëêíìïîóòöôúùüû'.indexOf(c) >= 0 ? 'aaaaeeeeiiiioooouuuu'['áàäâéèëêíìïîóòöôúùüû'.indexOf(c)] : c; }).replace(/[^a-zñ0-9 ]/g, ' ').replace(/^\s*(el|la|los|las|un|una|unos|unas)\s+/, '').replace(/\s+/g, ' ').trim(); }
 /* Orden de los turnos: al azar, o el que hayáis elegido (los que falten por elegir van detrás) */
@@ -481,7 +482,7 @@ function mismaImp(dicho, buena) {
 function genericasImp() { var l = []; for (var c in CATS_IMP) l = l.concat(CATS_IMP[c].gen); return l; }
 MOTOR.impostor = {
   nuevo: function (jug, opc) {
-    G = { juego: 'impostor', rondas: (opc && opc.rondas) || 3, sinPista: !!opc && opc.pista === 'sin', persona: jug.every(function (j) { return !j.maquina; }), opc: opc, ronda: 0, usadas: usadasImp(), ultImp: null, fase: '', res: null, jugada: '',
+    G = { juego: 'impostor', sinPista: !!opc && opc.pista === 'sin', persona: jug.every(function (j) { return !j.maquina; }), opc: opc, ronda: 0, usadas: usadasImp(), ultImp: null, fase: '', res: null, jugada: '',
       jug: jug.map(function (j) { return { id: j.id, maquina: j.maquina, pts: 0 }; }) };
     H.decir(mf('impEmpieza'));
     MOTOR.impostor.ronda();
@@ -497,7 +498,7 @@ MOTOR.impostor = {
     G.jug.forEach(function (j) { j.visto = j.maquina; j.pistas = []; j.voto = null; });
     G.orden = ordenImp(G.jug.map(function (j) { return j.id; }), G.opc);
     G.vueltas = G.jug.length <= 5 ? 2 : 1; G.turno = 0;
-    G.jugada = 'Ronda ' + G.ronda + ' de ' + G.rondas;
+    G.jugada = 'Ronda ' + G.ronda;
     H.decir(mf('impRonda'), null, true);
     H.cambio();
     if (G.jug.every(function (j) { return j.visto; })) enRato(I.pistas, 2500);
@@ -604,10 +605,9 @@ MOTOR.impostor = {
     if (pillado) H.decir(acierta ? mf('impSeSalva') : mf('impNoAdivina'), null, false, true);
     else H.decir(empate ? mf('impEmpate') : mf('impEscapa', nombreDe(imp)), null, false, true);
     H.decir('La palabra era… ' + G.w.p + '.', null, true);
+    H.decir(mf('impSeguimos'), null, true);
     if (typeof Piques !== 'undefined') Piques.reaccion(pillado && !acierta ? 'malo' : 'bueno', imp.id, .5);
     H.cambio();
-    if (G.persona) return;   // en persona no hay prisa: que discutan
-    var yo = G; G.auto = setTimeout(function () { if (G === yo && G.fase === 'revelar') MOTOR.impostor.tras(); }, 25000);
   },
   accion: function (id, m) {
     var j = jugadorDe(id), I = MOTOR.impostor; if (!j || j.maquina) return;
@@ -616,17 +616,16 @@ MOTOR.impostor = {
     else if (m.t === 'pista') I.darPista(j, m.v);
     else if (m.t === 'voto') I.votarA(j, m.id);
     else if (m.t === 'adivina') I.adivinar(j, m.v);
-    else if (m.t === 'seguir' && !G.persona && G.fase === 'revelar') I.tras();
+    else if (m.t === 'seguir' && !G.persona) I.tras();
+    else if (m.t === 'acabar' && !G.persona) I.acabar();
   },
-  tras: function () {
+  /* No hay rondas fijas: después de cada una se decide si se sigue o se acaba */
+  tras: function () { if (G.fase === 'revelar') MOTOR.impostor.ronda(); },
+  acabar: function () {
     if (G.fase !== 'revelar') return;
-    clearTimeout(G.auto);
-    if (G.ronda >= G.rondas) {
-      var orden = G.jug.slice().sort(function (x, y) { return y.pts - x.pts; });
-      G.fase = 'fin';
-      return H.fin(orden[0].id, orden.map(function (j) { return nombreDe(j) + ': ' + j.pts + ' pts'; }).join(' · '));
-    }
-    MOTOR.impostor.ronda();
+    var orden = G.jug.slice().sort(function (x, y) { return y.pts - x.pts; }), emp = orden.slice(1).filter(function (j) { return j.pts === orden[0].pts; });
+    G.fase = 'fin';
+    H.fin(orden[0].id, (emp.length ? '🤝 Empate a puntos con ' + emp.map(nombreDe).join(' y ') + '<br>' : '') + orden.map(function (j) { return nombreDe(j) + ': ' + j.pts + ' pts'; }).join(' · '));
   },
   espera: function () {
     var h = function (f) { var j = G.jug.filter(function (x) { return !x.maquina && f(x); })[0]; return j ? j.id : null; };
@@ -637,7 +636,7 @@ MOTOR.impostor = {
     return null;
   },
   publico: function () {
-    return { fase: G.fase, persona: G.persona, ronda: G.ronda, rondas: G.rondas, sinPista: G.sinPista, orden: G.orden, vueltas: G.vueltas, res: G.res, jugada: G.jugada,
+    return { fase: G.fase, persona: G.persona, ronda: G.ronda, sinPista: G.sinPista, orden: G.orden, vueltas: G.vueltas, res: G.res, jugada: G.jugada,
       t: G.fase === 'pistas' ? MOTOR.impostor.actual().id : G.fase === 'hablar' ? G.orden[G.turno] || null : null, vuelta: G.vuelta, imp: G.fase === 'adivina' ? G.imp : null,
       jug: G.jug.map(function (j) { return { id: j.id, maquina: j.maquina, pts: j.pts, visto: j.visto, pistas: j.pistas, votado: j.voto !== null }; }) };
   },

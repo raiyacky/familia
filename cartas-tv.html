@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612221542">
+<link rel="stylesheet" href="mesa.css?v=202612221544">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -134,16 +134,16 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221542"></script>
-<script src="voces/indice.js?v=202612221542"></script>
-<script src="conexion.js?v=202612221542"></script>
-<script src="mesa-frases.js?v=202612221542"></script>
-<script src="mesa.js?v=202612221542"></script>
-<script src="cartas-motor.js?v=202612221542"></script>
-<script src="precio-datos.js?v=202612221542"></script>
-<script src="impostor-datos.js?v=202612221542"></script>
-<script src="renos-datos.js?v=202612221542"></script>
-<script src="piques.js?v=202612221542"></script>
+<script src="familia.js?v=202612221544"></script>
+<script src="voces/indice.js?v=202612221544"></script>
+<script src="conexion.js?v=202612221544"></script>
+<script src="mesa-frases.js?v=202612221544"></script>
+<script src="mesa.js?v=202612221544"></script>
+<script src="cartas-motor.js?v=202612221544"></script>
+<script src="precio-datos.js?v=202612221544"></script>
+<script src="impostor-datos.js?v=202612221544"></script>
+<script src="renos-datos.js?v=202612221544"></script>
+<script src="piques.js?v=202612221544"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
@@ -411,7 +411,7 @@ function impostorEnPersona(P, r, U) {
     return '<div class="estado">' + (r.pillado ? (r.acierta ? '😱 ¡Pillado… pero se salva!' : '🕵️ ¡Impostor pillado!') : r.empate ? '🤝 Empate: ¡el impostor se escapa!' : '😈 ¡El impostor se escapa!') + '</div>' + av(ip, Math.round(8 * U)) +
       '<h1>El impostor era ' + ip.nombre + '</h1><p class="texto">La palabra era</p><div class="palabra-tv">' + r.palabra + '</div>' + (!r.pillado && r.acus ? '<p class="texto">Habéis acusado a ' + porId(r.acus).nombre + '… que no había hecho nada</p>' : '') +
       '<div class="botones">' + r.filas.slice().sort(function (a, b) { return b.total - a.total; }).map(function (f) { return '<span class="pista-tv llena" style="padding:.5em .8em">' + porId(f.id).nombre + (f.id === r.imp ? ' 🤫' : '') + ' · ' + f.total + (f.pts ? ' <small style="color:#7dffb3">+' + f.pts + '</small>' : '') + '</span>'; }).join('') + '</div>' +
-      boton('tras()', P.ronda >= P.rondas ? 'VER GANADOR' : 'SIGUIENTE RONDA');
+      '<h1>¿Seguimos?</h1><div class="botones">' + boton('tras()', '🔁 SÍ, OTRA RONDA') + boton('acabar()', '🏁 NO, ACABAR', true) + '</div>';
   }
   if (P.fase === 'adivina') return '<div class="estado">🕵️ ¡Pillado!</div>' + av(porId(P.imp), Math.round(12 * U)) + '<h1>' + porId(P.imp).nombre + ' era el impostor</h1><p class="texto">Última oportunidad: di en voz alta <b>cuál crees que es la palabra</b></p>' + boton('verla()', '👀 VER LA PALABRA');
   if (P.fase === 'comprobar') return '<div class="estado">La palabra era</div><div class="palabra-tv">' + G.w.p + '</div><h1>¿La ha adivinado?</h1><div class="botones">' + boton('adivinado(true)', '✅ SÍ') + boton('adivinado(false)', '❌ NO', true) + '</div>';
@@ -428,7 +428,7 @@ function impostorEnPersona(P, r, U) {
 }
 function mesaImpostor(U) {
   var P = MOTOR.impostor.publico(), r = P.res;
-  var h = '<section style="gap:calc(1.1*var(--u))"><div class="etq">🤫 RONDA ' + P.ronda + ' DE ' + P.rondas + (P.sinPista ? ' · 🙈 SIN PISTA' : ' · 💡 CON PISTA') + '</div>';
+  var h = '<section style="gap:calc(1.1*var(--u))"><div class="etq">🤫 RONDA ' + P.ronda + (P.sinPista ? ' · 🙈 SIN PISTA' : ' · 💡 CON PISTA') + '</div>';
   if (P.persona) return h + impostorEnPersona(P, r, U) + '</section>';
   if (P.fase === 'revelar' && r) {
     var ip = porId(r.imp);
@@ -438,7 +438,7 @@ function mesaImpostor(U) {
       '<div class="podio">' + r.filas.map(function (f) {
         var p = porId(f.id);
         return '<div class="linea">' + av(p, Math.round(3.4 * U)) + '<div style="flex:1"><b style="font-size:calc(1.4*var(--u))">' + p.nombre + (f.id === r.imp ? ' 🤫' : '') + '</b><br><span class="peq">votó a ' + (f.voto ? porId(f.voto).nombre : '—') + ' · ' + f.votos + (f.votos === 1 ? ' voto' : ' votos') + '</span></div><em>' + (f.pts ? '+' + f.pts : '') + '<br><span class="peq">total ' + f.total + '</span></em></div>';
-      }).join('') + '</div><button class="boton" autofocus onclick="MOTOR.impostor.tras()">' + (P.ronda >= P.rondas ? 'VER GANADOR' : 'SIGUIENTE RONDA') + '</button></div>';
+      }).join('') + '</div><h1>¿Seguimos?</h1><div class="botones"><button class="boton" autofocus onclick="MOTOR.impostor.tras()">🔁 SÍ, OTRA RONDA</button><button class="boton sec" onclick="MOTOR.impostor.acabar()">🏁 NO, ACABAR</button></div></div>';
   }
   var estado = P.fase === 'palabra' ? '🤫 Mirad vuestra palabra en el móvil… ¡sin que nadie la vea!' :
     P.fase === 'pistas' ? '✍️ ' + porId(P.t).nombre + ' escribe su pista en el móvil…' :
