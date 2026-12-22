@@ -24,7 +24,7 @@ if (typeof MOTOR === 'undefined') { var MOTOR = {}; }
 CF.renos = ['¡Buenas noches! Bienvenidos a la Gran Carrera de Renos. Escanead el código… y agarrad fuerte el móvil.', '¡Vamos con la Carrera de Renos! Escanead el código… y agarrad fuerte el móvil.'];
 if (typeof OPCIONES !== 'undefined') { OPCIONES.renos = { k: 'carreras', l: [[3, '🦌 3 carreras'], [5, '🏆 5 carreras']] }; MINJ.renos = 1; MAXJ.renos = 8; }
 
-var PUNTOS_RENOS = [5, 3, 2, 1];
+var PUNTOS_RENOS = [6, 4, 3, 2, 1];   // los cinco puntúan
 
 MOTOR.renos = {
   nuevo: function (jug, opc) {

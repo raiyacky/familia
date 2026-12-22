@@ -55,6 +55,7 @@ var Mesa = {
       '<div class="inv-nuevo"><input id="invNombre" maxlength="18" placeholder="Nombre del invitado" onkeydown="if(event.keyCode===13){Mesa.nuevoInvitado();event.stopPropagation();}">' +
         '<button class="boton sec" onclick="Mesa.nuevoInvitado()">➕ Añadir invitado</button></div>' +
       (o.max && n > o.max ? '<p class="peq" style="color:#ff9a9a">En este juego caben como mucho ' + o.max + ' jugadores: quita a alguien (✖)</p>' : '') +
+      (o.max && n === o.max && J.length > o.max ? '<button class="boton sec" onclick="Mesa.rotar()">☕ Que descanse otro</button>' : '') +
       '<p class="peq">👤 juega una persona · 🤖 juega la máquina · ✖ no juega. ' + (o.min > 1 ? 'Hacen falta ' + o.min + ' jugadores como mínimo.' : 'Se puede jugar solo.') + '</p>' +
       (o.extra ? o.extra() : '') +
       (o.tele ? '<a class="boton sec" href="' + o.tele + '">📺 ¿Jugáis con la tele? Únete con el código</a>' : '') +
@@ -73,6 +74,12 @@ var Mesa = {
     var foco = document.activeElement && document.activeElement.getAttribute('onclick');
     Mesa.pintarInicio();
     if (foco) { var b = app.querySelector('[onclick="' + foco + '"]'); if (b) b.focus(); }
+  },
+  /* En los juegos de 4: entra el primero que descansaba y descansa el siguiente de la lista */
+  rotar: function () {
+    var i = 0; while (Mesa.roles[J[i].id] !== 'fuera') i++;
+    var k = i; do { k = (k + 1) % J.length; } while (Mesa.roles[J[k].id] === 'fuera');
+    Mesa.roles[J[i].id] = 'humano'; Mesa.roles[J[k].id] = 'fuera'; Mesa.pintarInicio();
   },
   cuantos: function (tipo) { var n = 0; for (var k in Mesa.roles) if (personaDe(k) && (tipo ? Mesa.roles[k] === tipo : Mesa.roles[k] !== 'fuera')) n++; return n; },
   empezar: function () {

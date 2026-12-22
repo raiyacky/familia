@@ -78,12 +78,12 @@ MOTOR.precio = {
     var it = Pr.item();
     G.jugada = 'Producto ' + G.ronda + ' de ' + G.rondas;
     H.decir(precioPregunta(it), null, true);
-    // las máquinas dicen un precio con más o menos tino (Player 404 va a lo loco)
+    // las máquinas dicen un precio con más o menos tino (Player 404 va a lo loco y Juanjo se los inventa)
     G.jug.forEach(function (j) {
       if (!j.maquina) return;
       enRato(function () {
         var g = 0; for (var i = 0; i < 6; i++) g += Math.random(); g = (g - 3) / 1.2;   // más o menos normal
-        var d = it.p * Math.exp(g * (j.id === 'player404' ? .7 : .32));
+        var d = it.p * Math.exp(g * (j.id === 'player404' ? .7 : j.id === 'juanjo' ? .5 : .32));
         Pr.decir(j, d < 10 ? Math.round(d * 10) / 10 : Math.round(d));
       }, 2500 + Math.random() * 4000);
     });

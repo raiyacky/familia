@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cartas · Tele</title>
-<link rel="stylesheet" href="mesa.css?v=202612221405">
+<link rel="stylesheet" href="mesa.css?v=202612221412">
 <style>
   /* Pantalla de la tele: medidas en --u para que quepa en cualquier tele o monitor */
   :root{--u:1vw}
@@ -134,16 +134,16 @@
 
 <script src="https://unpkg.com/mqtt@4.3.7/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="familia.js?v=202612221405"></script>
-<script src="voces/indice.js?v=202612221405"></script>
-<script src="conexion.js?v=202612221405"></script>
-<script src="mesa-frases.js?v=202612221405"></script>
-<script src="mesa.js?v=202612221405"></script>
-<script src="cartas-motor.js?v=202612221405"></script>
-<script src="precio-datos.js?v=202612221405"></script>
-<script src="impostor-datos.js?v=202612221405"></script>
-<script src="renos-datos.js?v=202612221405"></script>
-<script src="piques.js?v=202612221405"></script>
+<script src="familia.js?v=202612221412"></script>
+<script src="voces/indice.js?v=202612221412"></script>
+<script src="conexion.js?v=202612221412"></script>
+<script src="mesa-frases.js?v=202612221412"></script>
+<script src="mesa.js?v=202612221412"></script>
+<script src="cartas-motor.js?v=202612221412"></script>
+<script src="precio-datos.js?v=202612221412"></script>
+<script src="impostor-datos.js?v=202612221412"></script>
+<script src="renos-datos.js?v=202612221412"></script>
+<script src="piques.js?v=202612221412"></script>
 <script>
 /* CARTAS EN LA TELE (Chinchón y Mentiroso): la tele es la mesa y lleva la partida.
    Cada uno se une desde su móvil con el código y ve SOLO sus cartas. Los huecos libres los puede ocupar la máquina.
@@ -255,12 +255,24 @@ function cambiarMaquina(id) {
 }
 function ponerOpcion(v) { var o = OPCIONES[JUEGO]; if (o && o.l.some(function (x) { return x[0] === v; })) { S.opc[o.k] = v; publicar(); pintar(); } }
 function minJ() { return MINJ[JUEGO] || 2; }
-function puedeEmpezar() { var n = participantes().length; return n >= minJ() && n <= (MAXJ[JUEGO] || 8) && idsHumanos().length >= 1; }
+function puedeEmpezar() { var n = participantes().length; return n >= minJ() && idsHumanos().length >= 1; }
+/* Si hay más gente que sitios (la escoba es de 4), descansa el que menos veces haya descansado; las máquinas ceden su sitio antes */
+var descansos = {};
+function sentar() {
+  var l = participantes(), tope = MAXJ[JUEGO] || 8, fuera = [];
+  while (l.length > tope) {
+    var q = barajar(l).sort(function (a, b) { return (b.maquina ? 1 : 0) - (a.maquina ? 1 : 0) || (descansos[a.id] || 0) - (descansos[b.id] || 0); })[0];
+    descansos[q.id] = (descansos[q.id] || 0) + 1; fuera.push(porId(q.id).nombre);
+    l = l.filter(function (p) { return p.id !== q.id; });
+  }
+  if (fuera.length) Mesa.aviso('☕ Esta partida descansa ' + fuera.join(' y ') + '. En la próxima le toca a otro.', 6000);
+  return l;
+}
 function empezar(otraVez) {
-  if (!puedeEmpezar()) { Mesa.aviso(participantes().length > (MAXJ[JUEGO] || 8) ? 'Como mucho ' + MAXJ[JUEGO] + ' jugadores en este juego' : 'Hacen falta ' + minJ() + ' jugadores como mínimo (uno con móvil)'); return; }
+  if (!puedeEmpezar()) { Mesa.aviso('Hacen falta ' + minJ() + ' jugadores como mínimo (uno con móvil)'); return; }
   if (otraVez) decir(MF.revancha[0]);
   S.f = 'juego'; S.ganador = null; S.detalle = '';
-  MOTOR[JUEGO].nuevo(participantes(), S.opc);
+  MOTOR[JUEGO].nuevo(sentar(), S.opc);
 }
 function aSala() { S.f = 'sala'; S.ganador = null; G = null; publicar(); pintar(); }
 
@@ -283,7 +295,8 @@ function pintar() {
           (dentro ? '<span>📱 Con su móvil</span>' : '<button onclick="cambiarMaquina(\'' + p.id + '\')">' + (maq ? '🤖 Juega la máquina' : '➕ Que juegue la máquina') + '</button>') + '</div>';
       }).join('') + '</div>' +
       (OPCIONES[JUEGO] ? '<div class="botones">' + OPCIONES[JUEGO].l.map(function (o) { return '<button class="boton sec" style="' + (S.opc[OPCIONES[JUEGO].k] === o[0] ? 'background:rgba(255,211,107,.3)' : '') + '" onclick="ponerOpcion(' + o[0] + ')">' + o[1] + '</button>'; }).join('') + '</div>' : '') +
-      '<button class="boton" autofocus ' + (puedeEmpezar() ? '' : 'disabled') + ' onclick="empezar()">' + (puedeEmpezar() ? '¡A JUGAR! (' + n + ')' : n > (MAXJ[JUEGO] || 8) ? 'COMO MUCHO ' + MAXJ[JUEGO] + ' JUGADORES' : 'ESPERANDO JUGADORES…') + '</button>' +
+      '<button class="boton" autofocus ' + (puedeEmpezar() ? '' : 'disabled') + ' onclick="empezar()">' + (puedeEmpezar() ? '¡A JUGAR! (' + Math.min(n, MAXJ[JUEGO] || 8) + ')' : 'ESPERANDO JUGADORES…') + '</button>' +
+      (n > (MAXJ[JUEGO] || 8) ? '<p class="peq">☕ Caben ' + MAXJ[JUEGO] + ': en cada partida descansa uno distinto</p>' : '') +
       '<p class="peq">Con el mando: flechas y OK · O pulsad EMPEZAR en un móvil</p></section>';
   } else if (S.f === 'juego' && G) {
     h = { mentiroso: mesaMentiroso, chinchon: mesaChinchon, escoba: mesaEscoba, blackjack: mesaBlackjack, precio: mesaPrecio, renos: mesaRenos, impostor: mesaImpostor }[JUEGO](U);
