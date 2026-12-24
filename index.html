@@ -53,6 +53,21 @@
     filter:drop-shadow(0 8px 10px rgba(0,0,0,.6))}
   .equipo img:nth-child(2){animation-delay:-.4s}.equipo img:nth-child(3){animation-delay:-.8s}.equipo img:nth-child(4){animation-delay:-1.2s}.equipo img:nth-child(5){animation-delay:-.6s}
   @keyframes bota{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px) scale(.98,1.02)}}
+  /* Ordenador, tableta tumbada y tele: título en una línea, menú en dos columnas y la familia en el hueco que queda */
+  @media (orientation:landscape){
+    body{height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;padding-top:calc(clamp(10px,3.5vh,40px) + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+    .cab,.menu{flex:none}
+    h1{font-size:clamp(28px,min(6vw,9vh),92px);margin-top:clamp(4px,1vh,12px)}
+    h1 br{display:none}
+    .sub{margin-top:clamp(4px,1vh,10px)}
+    .menu{width:min(100%,clamp(560px,68vw,1100px));display:grid;grid-template-columns:1fr 1fr;gap:clamp(8px,1.6vh,18px);margin-top:clamp(10px,2.6vh,30px)}
+    .btn{padding:clamp(8px,1.9vh,22px) clamp(14px,1.6vw,28px)}
+    .btn b{font-size:clamp(15px,min(1.5vw,2.6vh),24px)}
+    .btn span{font-size:clamp(11px,min(1vw,1.8vh),16px)}
+    .equipo{position:relative;left:auto;right:auto;bottom:auto;flex:1 1 0;min-height:0;width:100%;margin-top:clamp(8px,2vh,24px);--w:min(17vw,calc((100dvh - clamp(200px,48vh,480px)) / 1.55))}
+  }
+  /* Móvil tumbado: no hay sitio para los personajes, mandan los botones */
+  @media (orientation:landscape) and (max-height:430px){.equipo{display:none}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="iconos/icono-192.png">
@@ -67,7 +82,7 @@
 
   <header class="cab">
     <div class="moneda">INSERT COIN · NAVIDAD 2026</div>
-    <h1>JUEGOS DE<br>LA FAMILIA</h1>
+    <h1>JUEGOS DE <br>LA FAMILIA</h1>
     <div class="sub">5 JUGADORES · 1 MÓVIL</div>
   </header>
 
