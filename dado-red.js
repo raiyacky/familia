@@ -15,17 +15,20 @@ var DadoRed = {
     if (DadoRed.activo) return; DadoRed.activo = true;
     try { sessionStorage.setItem('dado-red', '1'); } catch (e) {}
     var guardado = null; try { guardado = sessionStorage.getItem('dado-sala'); } catch (e) {}
-    var b = Math.floor(Math.random() * 2);
-    DadoRed.codigo = guardado || nuevoCodigo(b);
-    try { sessionStorage.setItem('dado-sala', DadoRed.codigo); } catch (e) {}
-    DadoRed.temas = temasDe('D' + DadoRed.codigo);
+    // sin sala guardada, el código sale al conectar: así es del servidor que ha respondido
+    DadoRed.codigo = guardado;
+    DadoRed.temas = null;
+    DadoRed.error = false;
     DadoRed.repintar();
     var listos = 0, sigue = function () {
       if (++listos < 2) return;
       if (typeof mqtt === 'undefined') { DadoRed.error = true; return DadoRed.repintar(); }
       (function probar(n) {
-        conectarBroker(brokerDe(DadoRed.codigo), function (c) {
-          if (!c) { if (n < 3) return probar(n + 1); DadoRed.error = true; return DadoRed.repintar(); }
+        conectarBroker(DadoRed.codigo ? brokerDe(DadoRed.codigo) : 0, function (c) {
+          if (!c) { DadoRed.codigo = null; DadoRed.error = n > 1; DadoRed.repintar(); return setTimeout(function () { probar(n + 1); }, n > 1 ? 3000 : 0); }   // sala nueva en otro servidor, sin rendirse
+          if (!DadoRed.codigo) DadoRed.codigo = nuevoCodigo();
+          try { sessionStorage.setItem('dado-sala', DadoRed.codigo); } catch (e) {}
+          DadoRed.temas = temasDe('D' + DadoRed.codigo);
           DadoRed.cliente = c; DadoRed.error = false;
           c.subscribe(DadoRed.temas.sube, { qos: 1 });
           c.on('message', function (t, m) { try { DadoRed.recibir(JSON.parse(m.toString())); } catch (e) {} });
@@ -48,10 +51,10 @@ var DadoRed = {
   html: function (grande) {
     if (!DadoRed.activo) return '<div id="dadoRed" data-grande="' + (grande ? 1 : 0) + '"><button class="boton sec" onclick="DadoRed.activar()">📱 Tirar el dado desde los móviles</button></div>';
     var qr = '';
-    if (typeof qrcode !== 'undefined') { var q = qrcode(0, 'M'); q.addData(DadoRed.url()); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
+    if (typeof qrcode !== 'undefined' && DadoRed.codigo) { var q = qrcode(0, 'M'); q.addData(DadoRed.url()); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); }
     return '<div id="dadoRed" class="dado-red ' + (grande ? 'grande' : '') + '" data-grande="' + (grande ? 1 : 0) + '">' + (qr ? '<div class="qr">' + qr + '</div>' : '') +
-      '<div><b>📱 Dado en el móvil</b><br><span class="peq">' + (DadoRed.error ? 'Sin conexión' : grande ? 'Escanead el QR o entrad en<br>' + DadoRed.url().replace(/^https?:\/\//, '').replace(/\?.*$/, '') + ' con el código' : 'Código') + '</span>' +
-      '<div class="cod">' + DadoRed.codigo + '</div></div></div>';
+      '<div><b>📱 Dado en el móvil</b><br><span class="peq">' + (DadoRed.error ? 'Sin conexión. Reintentando…' : !DadoRed.codigo ? 'Conectando…' : grande ? 'Escanead el QR o entrad en<br>' + DadoRed.url().replace(/^https?:\/\//, '').replace(/\?.*$/, '') + ' con el código' : 'Código') + '</span>' +
+      '<div class="cod">' + (DadoRed.codigo || '····') + '</div></div></div>';
   },
   estado: function () {
     var e = { juego: DadoRed.o.juego, inv: invitadosPublicos(), f: Mesa.fase || 'inicio', jug: Mesa.fase === 'inicio' ? [] : Mesa.jugadores, ganador: Mesa.ganadorId || null, sobra: Mesa.sobra(), rodando: Mesa.rodando, sale: Mesa.rodando ? Mesa.sale : null };
