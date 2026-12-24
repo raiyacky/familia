@@ -1,15 +1,25 @@
 /* Conexión entre la tele y los móviles a través de un servidor MQTT público y gratuito.
    La primera letra del código de sala indica qué servidor se usa, para que todos coincidan. */
-var BROKERS = ['wss://broker.hivemq.com:8884/mqtt', 'wss://broker.emqx.io:8084/mqtt'];
-var LETRAS_BROKER = ['ABCDEFGH', 'JKMNPQRS'];
+var BROKERS = [
+  { url: 'wss://broker.hivemq.com:8884/mqtt' },
+  { url: 'wss://broker.emqx.io:8084/mqtt' },
+  { url: 'wss://mqtt.eclipseprojects.io:443/mqtt' },
+  { url: 'wss://public.cloud.shiftr.io:443', username: 'public', password: 'public' }
+];
+var LETRAS_BROKER = ['ABCDEFGH', 'JKMNPQRS', 'TUVW', 'XYZ'];
 var LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+var brokerGanador = 2;   // el último que respondió a la tele
 
 function nuevoCodigo(b) {
-  var L = LETRAS_BROKER[b], c = L.charAt(Math.floor(Math.random() * L.length));
+  var L = LETRAS_BROKER[brokerGanador], c = L.charAt(Math.floor(Math.random() * L.length));
   for (var i = 0; i < 3; i++) c += LETRAS.charAt(Math.floor(Math.random() * LETRAS.length));
   return c;
 }
-function brokerDe(codigo) { return LETRAS_BROKER[1].indexOf(codigo.charAt(0)) >= 0 ? 1 : 0; }
+/* 10 + nº de servidor = «ese en concreto» (sala que ya existe); 0 o 1 = «el primero que responda» (sala nueva) */
+function brokerDe(codigo) {
+  for (var i = 0; i < LETRAS_BROKER.length; i++) if (LETRAS_BROKER[i].indexOf(codigo.charAt(0)) >= 0) return 10 + i;
+  return 10;
+}
 function temasDe(codigo) {
   var base = 'juegos-familia-navidad-2026/' + codigo;
   return { sube: base + '/sube', baja: base + '/baja' };
@@ -56,14 +66,19 @@ function valores(o) { var l = []; for (var k in o) l.push(o[k]); return l; }
 
 /* Conecta al servidor b. cb(cliente) si conecta; cb(null) si no lo consigue en 8 s. */
 function conectarBroker(b, cb) {
-  var listo = false;
-  var c = mqtt.connect(BROKERS[b], {
-    clientId: 'jf_' + Math.random().toString(16).slice(2, 10),
-    keepalive: 30, reconnectPeriod: 2000, connectTimeout: 7000, clean: true
+  var listo = false, cs = [], lista = b >= 10 ? [b - 10] : BROKERS.map(function (x, i) { return i; });
+  function cerrar(menos) { cs.forEach(function (c) { if (c !== menos) try { c.end(true); } catch (e) {} }); }
+  var t = setTimeout(function () { if (!listo) { listo = true; cerrar(); cb(null); } }, 8000);
+  lista.forEach(function (i) {
+    try {
+      var o = { clientId: 'jf_' + Math.random().toString(16).slice(2, 10), keepalive: 30, reconnectPeriod: 2000, connectTimeout: 7000, clean: true };
+      if (BROKERS[i].username) { o.username = BROKERS[i].username; o.password = BROKERS[i].password; }
+      var c = mqtt.connect(BROKERS[i].url, o);
+      cs.push(c);
+      c.on('error', function () {});
+      c.on('connect', function () { if (listo) return; listo = true; clearTimeout(t); brokerGanador = i; cerrar(c); cb(c); });
+    } catch (e) {}
   });
-  var t = setTimeout(function () { if (!listo) { listo = true; c.end(true); cb(null); } }, 8000);
-  c.on('connect', function () { if (!listo) { listo = true; clearTimeout(t); cb(c); } });
-  return c;
 }
 
 /* VOCES: el presentador y cada personaje con su propia voz.
